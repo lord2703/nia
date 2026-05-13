@@ -1,0 +1,1542 @@
+/* ═══════════════════════════════════════════════════════════════
+   farmer/css/farmer.css — NIA Farmer Portal Styles
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --green:   #16a34a;
+    --green2:  #22c55e;
+    --green-bg:#f0fdf4;
+    --orange:  #d97706;
+    --red:     #dc2626;
+    --gray:    #6b7280;
+    --dark:    #1e293b;
+    --card-bg: #ffffff;
+    --body-bg: #f1f5f9;
+    --radius:  14px;
+    --shadow:  0 2px 12px rgba(0,0,0,.08);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--body-bg);
+    color: var(--dark);
+    -webkit-tap-highlight-color: transparent;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ── Auth page ── */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 40px;
+}
+.auth-bg {
+    position: fixed; inset: 0; overflow: hidden; z-index: 0;
+    background: linear-gradient(135deg,#052e16 0%,#166534 60%,#16a34a 100%);
+}
+.auth-bg-circle { position: absolute; border-radius: 50%; opacity: .15; }
+.auth-bg-circle.c1 { width:400px; height:400px; background:#fff; top:-100px; right:-100px; }
+.auth-bg-circle.c2 { width:250px; height:250px; background:#4ade80; bottom:40px; left:-60px; }
+.auth-bg-circle.c3 { width:180px; height:180px; background:#86efac; top:40%; left:30%; }
+
+.auth-back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    color: rgba(255,255,255,.85); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.1); padding: 7px 14px;
+    border-radius: 20px; backdrop-filter: blur(4px);
+    transition: background .2s;
+}
+.auth-back-link:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+.auth-container {
+    position: relative; z-index: 1; width: 100%; max-width: 400px;
+    background: var(--card-bg); border-radius: 24px;
+    padding: 28px 24px 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    transition: max-width .3s;
+}
+.auth-container.wide { max-width: 600px; }
+
+.auth-logo-wrap { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+.auth-logo { width:48px; height:48px; object-fit:contain; }
+.auth-brand h1 { font-size:20px; font-weight:800; color:var(--green); line-height:1.2; }
+.auth-brand p  { font-size:12px; color:var(--gray); margin-top:2px; }
+
+.auth-tabs {
+    display:flex; background:var(--green-bg); border-radius:12px;
+    padding:4px; margin-bottom:18px; gap:4px;
+}
+.auth-tab {
+    flex:1; padding:9px; border:none; background:transparent; border-radius:9px;
+    font-size:13px; font-weight:600; color:var(--gray); cursor:pointer;
+    transition:all .2s; display:flex; align-items:center; justify-content:center; gap:5px;
+}
+.auth-tab.active { background:var(--green); color:#fff; box-shadow:0 2px 8px rgba(22,163,74,.35); }
+
+.auth-panel { display:none; }
+.auth-panel.active { display:block; }
+
+.auth-alert {
+    padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600;
+    margin-bottom:14px; display:flex; align-items:center; gap:8px;
+}
+.auth-alert.error   { background:#fee2e2; color:var(--red); }
+.auth-alert.success { background:#dcfce7; color:var(--green); }
+
+.reg-info-box {
+    background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8;
+    border-radius:10px; padding:10px 14px; font-size:12.5px;
+    margin-bottom:14px; display:flex; gap:8px; align-items:flex-start; line-height:1.5;
+}
+.auth-public-hint {
+    background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;
+    padding:10px 14px; font-size:12.5px; display:flex; gap:8px; align-items:flex-start;
+    color:#166534; margin-bottom:10px; line-height:1.5;
+}
+.auth-public-hint a { color:var(--green); font-weight:700; }
+.auth-divider {
+    display:flex; align-items:center; gap:10px;
+    color:var(--gray); font-size:12px; margin:14px 0;
+}
+.auth-divider::before,.auth-divider::after {
+    content:''; flex:1; border-top:1px solid #e2e8f0;
+}
+
+.reg-scroll-area { max-height:50vh; overflow-y:auto; padding-right:4px; }
+.reg-section-label {
+    font-size:11px; font-weight:800; color:var(--gray);
+    text-transform:uppercase; letter-spacing:.5px;
+    margin:14px 0 8px; display:flex; align-items:center; gap:6px;
+}
+.reg-section-label i { color:var(--green); }
+.reg-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.reg-group { display:flex; flex-direction:column; gap:4px; }
+.reg-group.span-2 { grid-column:span 2; }
+.reg-group label { font-size:11px; font-weight:700; color:var(--gray); }
+.req { color:var(--red); }
+.reg-group input,
+.reg-group select,
+.reg-group textarea {
+    padding:9px 12px; border:2px solid #e2e8f0; border-radius:9px;
+    font-size:13px; color:var(--dark); outline:none; transition:border .2s;
+    font-family:inherit;
+}
+.reg-group input:focus,
+.reg-group select:focus,
+.reg-group textarea:focus { border-color:var(--green); }
+.reg-group textarea { resize:vertical; min-height:72px; }
+
+.form-group { margin-bottom:14px; }
+.form-group label {
+    display:flex; align-items:center; gap:6px; font-size:12px;
+    font-weight:700; color:var(--gray); margin-bottom:6px;
+    text-transform:uppercase; letter-spacing:.4px;
+}
+.form-input {
+    width:100%; padding:11px 14px; border:2px solid #e2e8f0;
+    border-radius:10px; font-size:14px; color:var(--dark);
+    transition:border .2s; outline:none; font-family:inherit;
+}
+.form-input:focus { border-color:var(--green); }
+
+.pw-wrap { position:relative; }
+.pw-wrap .form-input { padding-right:42px; }
+.pw-toggle {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:var(--gray); cursor:pointer; font-size:14px;
+}
+
+.btn-auth {
+    width:100%; padding:13px;
+    background:linear-gradient(135deg,var(--green),#15803d);
+    color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:700;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 4px 14px rgba(22,163,74,.4); transition:all .2s;
+}
+.btn-auth:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(22,163,74,.5); }
+
+.auth-hint { text-align:center; font-size:12.5px; color:var(--gray); margin-top:14px; }
+.auth-hint a { color:var(--green); font-weight:700; }
+
+/* ── App layout ── */
+.app-page { padding-bottom:calc(64px + var(--safe-bottom)); min-height:100vh; }
+
+.app-topbar {
+    position:sticky; top:0; z-index:100;
+    background:linear-gradient(135deg,#14532d,var(--green));
+    padding:0 14px; height:56px;
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 2px 10px rgba(22,163,74,.35);
+}
+.app-topbar-left { display:flex; align-items:center; gap:9px; }
+.app-logo-sm {
+    width:32px; height:32px; object-fit:contain; flex-shrink:0;
+    background:#ffffff;
+    border-radius:50%;
+    padding:3px;
+    border:3px solid #14532d;
+    box-shadow:0 0 0 1.5px rgba(255,255,255,0.4), 0 2px 8px rgba(0,0,0,0.25);
+}
+.app-brand-name { color:#fff; font-size:16px; font-weight:800; letter-spacing:-.2px; }
+.app-topbar-right { display:flex; align-items:center; gap:8px; position:relative; }
+
+.notif-icon-btn {
+    position:relative; color:#fff; font-size:18px;
+    padding:5px 7px; border-radius:8px;
+    background:rgba(255,255,255,.1);
+    transition:background .2s; display:flex; align-items:center;
+}
+.notif-icon-btn:hover { background:rgba(255,255,255,.2); }
+.notif-dot {
+    position:absolute; top:1px; right:1px;
+    background:#ef4444; color:#fff;
+    font-size:9px; font-weight:700;
+    padding:1px 4px; border-radius:8px;
+    min-width:16px; text-align:center; line-height:1.4;
+}
+
+.app-user-avatar {
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,.2);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px; cursor:pointer;
+    border:2px solid rgba(255,255,255,.4);
+    transition:background .2s; flex-shrink:0;
+}
+.app-user-avatar:hover { background:rgba(255,255,255,.3); }
+
+.user-dropdown {
+    position:absolute; top:calc(100% + 8px); right:0;
+    background:#fff; border-radius:12px;
+    box-shadow:0 8px 24px rgba(0,0,0,.15);
+    padding:6px; min-width:150px; z-index:200;
+    display:none; border:1px solid #e2e8f0;
+}
+.user-dropdown.show { display:block; }
+.user-dropdown a {
+    display:flex; align-items:center; gap:8px;
+    padding:9px 12px; border-radius:8px;
+    color:var(--dark); font-size:13.5px; font-weight:600;
+    transition:background .15s;
+}
+.user-dropdown a:hover { background:var(--green-bg); color:var(--green); }
+.user-dropdown a i { width:14px; text-align:center; }
+
+.app-main { padding:16px 16px 8px; max-width:520px; margin:0 auto; }
+
+/* ── Greeting card ── */
+.greeting-card {
+    background:linear-gradient(135deg,#14532d,var(--green));
+    color:#fff; border-radius:var(--radius); padding:16px;
+    margin-bottom:14px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    box-shadow:0 4px 16px rgba(22,163,74,.4);
+    position:relative; overflow:hidden;
+}
+.greeting-card::before {
+    content:''; position:absolute;
+    width:150px; height:150px; border-radius:50%;
+    background:rgba(255,255,255,.07);
+    top:-50px; right:-30px; pointer-events:none;
+}
+.greeting-left  { display:flex; align-items:center; gap:12px; }
+.greeting-avatar {
+    width:48px; height:48px; border-radius:50%;
+    background:rgba(255,255,255,.2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:900; flex-shrink:0;
+    border:2.5px solid rgba(255,255,255,.35);
+}
+.greeting-name { font-size:17px; font-weight:800; }
+.greeting-id   { font-size:11.5px; opacity:.85; margin-top:3px; }
+
+.greeting-alert {
+    padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700;
+    display:flex; align-items:center; gap:5px; white-space:nowrap; flex-shrink:0;
+}
+.greeting-alert.overdue { background:rgba(220,38,38,.25); color:#fecaca; }
+.greeting-alert.pending { background:rgba(217,119,6,.25);  color:#fed7aa; }
+.greeting-alert.good    { background:rgba(255,255,255,.2);  color:#fff; }
+
+/* ── Stats row ── */
+.stats-row {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:10px; margin-bottom:14px;
+}
+.stat-pill {
+    background:var(--card-bg); border-radius:12px; padding:12px 10px;
+    display:flex; align-items:center; gap:8px;
+    box-shadow:var(--shadow); border:1px solid #e2e8f0;
+    transition:transform .2s, box-shadow .2s;
+}
+.stat-pill:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.1); }
+.stat-pill i { font-size:18px; flex-shrink:0; }
+.stat-pill.green i { color:var(--green); }
+.stat-pill.orange i { color:var(--orange); }
+.stat-pill.red    i { color:var(--red); }
+.stat-num { display:block; font-size:13px; font-weight:800; line-height:1.2; }
+.stat-lbl { display:block; font-size:10px; color:var(--gray); font-weight:600; }
+
+/* ── Alert banner ── */
+.alert-banner {
+    border-radius:12px; padding:12px 14px; font-size:13px;
+    display:flex; gap:10px; align-items:flex-start;
+    margin-bottom:14px; line-height:1.5;
+}
+.alert-banner i { font-size:16px; margin-top:1px; flex-shrink:0; }
+.alert-banner.overdue { background:#fee2e2; color:#991b1b; border-left:4px solid var(--red); }
+.alert-banner.pending  { background:#fef3c7; color:#92400e; border-left:4px solid var(--orange); }
+
+/* ── Quick action buttons ── */
+.qa-btn {
+    background:var(--card-bg); border:1.5px solid #e2e8f0;
+    border-radius:14px; padding:14px 12px;
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    box-shadow:var(--shadow); cursor:pointer;
+    transition:transform .2s, box-shadow .2s, border-color .2s;
+    text-align:center;
+}
+.qa-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.1); border-color:var(--green); }
+.qa-btn i { font-size:22px; }
+.qa-btn span { font-size:12px; font-weight:700; color:var(--dark); }
+.qa-btn.green  i { color:var(--green); }
+.qa-btn.orange i { color:var(--orange); }
+.qa-btn.blue   i { color:#2563eb; }
+.qa-btn.purple i { color:#7c3aed; }
+
+/* ── Section card ── */
+.section-card {
+    background:var(--card-bg); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow);
+    margin-bottom:14px; border:1px solid #e2e8f0;
+}
+.section-card-title {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:8px; font-size:14px; font-weight:800; color:var(--dark);
+    margin-bottom:14px;
+}
+.section-card-title i { color:var(--green); }
+.see-all-link {
+    font-size:12px; color:var(--green); font-weight:700;
+    padding:4px 10px; border-radius:8px; background:var(--green-bg);
+    transition:background .15s;
+}
+.see-all-link:hover { background:#dcfce7; }
+
+/* ── Season list ── */
+.season-list { display:flex; flex-direction:column; gap:10px; }
+.season-item {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; flex-wrap:wrap;
+}
+.season-name {
+    font-size:13px; font-weight:700; flex-shrink:0; max-width:150px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.season-bars { display:flex; gap:6px; flex-wrap:wrap; }
+.season-pill { font-size:11px; font-weight:700; padding:3px 8px; border-radius:20px; }
+.season-pill.paid    { background:#dcfce7; color:#166534; }
+.season-pill.pending { background:#fef3c7; color:#92400e; }
+.season-pill.overdue { background:#fee2e2; color:#991b1b; }
+
+/* ── Contribution list ── */
+.contrib-list { display:flex; flex-direction:column; gap:2px; }
+.contrib-item {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 8px; border-radius:10px; cursor:pointer;
+    transition:background .15s; gap:10px;
+}
+.contrib-item:hover { background:var(--green-bg); }
+.contrib-left  { display:flex; align-items:center; gap:10px; }
+.contrib-icon  {
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; flex-shrink:0;
+}
+.contrib-icon.status-paid    { background:#dcfce7; color:var(--green); }
+.contrib-icon.status-pending { background:#fef3c7; color:var(--orange); }
+.contrib-icon.status-overdue { background:#fee2e2; color:var(--red); }
+.contrib-receipt { font-size:14px; font-weight:700; }
+.contrib-meta    { font-size:11px; color:var(--gray); margin-top:1px; }
+.contrib-right   { text-align:right; flex-shrink:0; }
+.contrib-amount  { font-size:14px; font-weight:800; }
+
+.status-chip {
+    display:inline-block; font-size:10px; font-weight:700;
+    padding:2px 7px; border-radius:8px; margin-top:2px;
+}
+.status-chip.paid    { background:#dcfce7; color:#166534; }
+.status-chip.pending { background:#fef3c7; color:#92400e; }
+.status-chip.overdue { background:#fee2e2; color:#991b1b; }
+
+.empty-msg {
+    text-align:center; padding:24px; color:var(--gray); font-size:14px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.empty-msg i { font-size:28px; opacity:.4; }
+
+/* ── Bottom nav ── */
+.bottom-nav {
+    position:fixed; bottom:0; left:0; right:0;
+    background:var(--card-bg); border-top:1px solid #e2e8f0;
+    display:flex; z-index:100;
+    padding-bottom:var(--safe-bottom);
+    box-shadow:0 -4px 12px rgba(0,0,0,.08);
+    height:64px;
+}
+.bnav-item {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:8px 4px; color:var(--gray);
+    font-size:10px; font-weight:600; gap:3px;
+    transition:color .15s; position:relative;
+}
+.bnav-item i { font-size:18px; }
+.bnav-item.active { color:var(--green); }
+.bnav-item.active::before {
+    content:''; position:absolute;
+    top:0; left:20%; right:20%; height:2.5px;
+    background:var(--green); border-radius:0 0 4px 4px;
+}
+.bnav-item:hover { color:var(--green); }
+
+/* ── Receipt modal ── */
+.modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.5);
+    z-index:500; display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.receipt-card {
+    background:#fff; border-radius:20px 20px 0 0;
+    width:100%; max-width:480px;
+    padding:24px 22px 32px;
+    transform:translateY(100%); transition:transform .3s ease;
+    max-height:85vh; overflow-y:auto;
+}
+.modal-overlay.open .receipt-card { transform:translateY(0); }
+
+.receipt-header { text-align:center; margin-bottom:16px; }
+.receipt-logo-row {
+    display:flex; align-items:center; justify-content:center;
+    gap:8px; margin-bottom:4px;
+}
+.receipt-logo { width:32px; height:32px; object-fit:contain; }
+.receipt-title { font-size:16px; font-weight:800; color:var(--green); }
+.receipt-sub   { font-size:11px; color:var(--gray); }
+.receipt-divider { border:none; border-top:1.5px dashed #bbf7d0; margin:12px 0; }
+.receipt-row {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:8px; font-size:13px; gap:10px;
+}
+.receipt-row .rl { color:var(--gray); }
+.receipt-row .rv { font-weight:700; text-align:right; max-width:55%; word-break:break-word; }
+.receipt-amount-row {
+    display:flex; justify-content:space-between; align-items:center; margin-top:4px;
+}
+.receipt-amount-label { font-size:11px; font-weight:700; color:var(--gray); letter-spacing:.5px; }
+.receipt-amount-val   { font-size:22px; font-weight:900; color:var(--green); }
+.rv-paid    { color:var(--green); }
+.rv-pending { color:var(--orange); }
+.rv-overdue { color:var(--red); }
+.btn-close-receipt {
+    width:100%; margin-top:20px; padding:13px;
+    background:var(--green-bg); color:var(--green);
+    border:none; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer;
+}
+
+/* ── PWA banner ── */
+.pwa-banner {
+    position:fixed; bottom:72px; left:16px; right:16px;
+    background:var(--dark); color:#fff; border-radius:12px;
+    padding:12px 14px; display:flex; align-items:center;
+    gap:10px; z-index:200; font-size:13px;
+    box-shadow:0 4px 20px rgba(0,0,0,.25);
+}
+.pwa-install-btn {
+    margin-left:auto; background:var(--green); color:#fff; border:none;
+    padding:7px 14px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px;
+}
+.pwa-dismiss {
+    background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px;
+}
+
+/* ── Contributions page ── */
+.page-header { padding:16px 16px 0; max-width:520px; margin:0 auto; }
+.filter-chips-row {
+    display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px;
+    scrollbar-width:none;
+}
+.filter-chips-row::-webkit-scrollbar { display:none; }
+.fchip {
+    padding:7px 14px; border-radius:20px; border:1.5px solid #e2e8f0;
+    background:#fff; font-size:12px; font-weight:700; cursor:pointer;
+    white-space:nowrap; color:var(--gray); transition:all .15s;
+}
+.fchip.active { background:var(--green); color:#fff; border-color:var(--green); }
+.contrib-full-list { max-width:520px; margin:0 auto; padding:0 16px; }
+
+/* ── Profile page ── */
+.profile-hero {
+    background:linear-gradient(135deg,var(--green),#14532d);
+    color:#fff; padding:28px 20px 20px; text-align:center;
+}
+.profile-avatar-lg {
+    width:72px; height:72px; border-radius:50%;
+    background:rgba(255,255,255,.2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; font-weight:900;
+    margin:0 auto 12px; border:3px solid rgba(255,255,255,.4);
+}
+.profile-hero-name { font-size:20px; font-weight:800; }
+.profile-hero-id   { font-size:13px; opacity:.8; margin-top:4px; }
+.profile-hero-area {
+    margin-top:8px; display:inline-flex; align-items:center; gap:5px;
+    background:rgba(255,255,255,.15); border-radius:20px;
+    padding:4px 14px; font-size:12px; font-weight:700;
+}
+.profile-info-card {
+    background:var(--card-bg); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow); margin:14px 16px;
+    max-width:488px;
+}
+.profile-info-title {
+    font-size:13px; font-weight:800; color:var(--gray);
+    text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px;
+    display:flex; align-items:center; gap:6px;
+}
+.profile-info-title i { color:var(--green); }
+.profile-row {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:9px 0; border-bottom:1px solid #f1f5f9;
+    font-size:13.5px; gap:10px;
+}
+.profile-row:last-child { border-bottom:none; }
+.pr-label { color:var(--gray); font-weight:600; }
+.pr-value { font-weight:700; text-align:right; max-width:60%; word-break:break-word; }
+
+@media (min-width:480px) {
+    .app-main, .page-header, .contrib-full-list { padding-left:20px; padding-right:20px; }
+    .stats-row { gap:12px; }
+    .stat-num  { font-size:14px; }
+}
+
+/* ============================================================
+   APPEND to the BOTTOM of public/css/farmer/farmer.css
+   Full responsive support: desktop, laptop, tablet, iPad, mobile
+   ============================================================ */
+
+/* ── Base layout for app pages (logged-in farmer) ───────────── */
+.app-page {
+    padding-bottom: calc(64px + var(--safe-bottom));
+    min-height: 100vh;
+}
+
+/* ── Bottom Nav ─────────────────────────────────────────────── */
+.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: calc(60px + var(--safe-bottom));
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 100;
+    padding-bottom: var(--safe-bottom);
+    box-shadow: 0 -2px 12px rgba(0,0,0,.08);
+}
+.bnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 10px;
+    transition: color .2s, background .2s;
+    flex: 1;
+}
+.bnav-item i { font-size: 18px; transition: color .2s; }
+.bnav-item:hover { color: var(--green); }
+.bnav-item.active { color: var(--green); }
+.bnav-item.active i { color: var(--green); }
+
+/* ── Page content padding ───────────────────────────────────── */
+.page-content {
+    padding: 16px;
+    max-width: 100%;
+}
+
+/* ── App Top Bar ─────────────────────────────────────────────── */
+.app-topbar {
+    position: sticky; top: 0; z-index: 100;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+    box-shadow: 0 2px 10px rgba(22,163,74,.35);
+}
+.app-topbar-left {
+    display: flex; align-items: center; gap: 9px;
+}
+.app-topbar-right {
+    display: flex; align-items: center; gap: 10px;
+    position: relative;
+}
+.app-topbar-title {
+    font-size: 15px; font-weight: 800; color: #fff; letter-spacing: .5px;
+}
+.app-logo-sm {
+    width: 32px; height: 32px; object-fit: contain; flex-shrink: 0;
+    background: #fff; border-radius: 50%; padding: 3px;
+}
+.app-user-avatar {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #fff; font-size: 14px;
+    border: 2px solid rgba(255,255,255,.5);
+    transition: background .2s;
+}
+.app-user-avatar:hover { background: rgba(255,255,255,.35); }
+
+.user-dropdown {
+    display: none;
+    position: absolute; top: calc(100% + 10px); right: 0;
+    background: #fff;
+    border: 1px solid #e2f0e8;
+    border-radius: 12px;
+    min-width: 160px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    z-index: 500;
+}
+.user-dropdown.show { display: block; }
+.user-dropdown a {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #374537;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background .15s;
+}
+.user-dropdown a:hover { background: #f0fdf4; }
+.user-dropdown a i { width: 14px; color: var(--green); }
+
+/* ── Dashboard / page cards ─────────────────────────────────── */
+.page-header {
+    padding: 16px 16px 0;
+}
+.page-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--dark);
+}
+.page-header p {
+    font-size: 13px;
+    color: var(--gray);
+    margin-top: 3px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid #e2f0e8;
+    overflow: hidden;
+}
+.card-body { padding: 16px; }
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Large Desktop (1440px+) ─────────────────────────────── */
+@media (min-width: 1440px) {
+    .auth-container { max-width: 420px; }
+    .auth-container.wide { max-width: 660px; }
+    .reg-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .app-page { max-width: 900px; margin: 0 auto; }
+    .page-content { padding: 24px; }
+}
+
+/* ── 2. Desktop / Laptop (1024px – 1439px) ─────────────────── */
+@media (min-width: 1024px) and (max-width: 1439px) {
+    .auth-container { max-width: 400px; }
+    .auth-container.wide { max-width: 640px; }
+    .app-page { max-width: 860px; margin: 0 auto; }
+    .page-content { padding: 22px; }
+
+    /* On large screens show nav as sidebar instead of bottom bar */
+    .bottom-nav {
+        position: fixed;
+        top: 56px; left: 0; bottom: 0; right: auto;
+        width: 200px;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        height: auto;
+        border-top: none;
+        border-right: 1px solid #e2e8f0;
+        padding: 16px 8px;
+        gap: 4px;
+        box-shadow: 2px 0 8px rgba(0,0,0,.06);
+    }
+    .bnav-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        flex: 0 0 auto;
+    }
+    .bnav-item i { font-size: 16px; }
+    .app-page {
+        padding-bottom: 0;
+        padding-left: 200px;
+    }
+    .page-content { padding: 24px; }
+}
+
+/* ── 3. iPad Pro / Large Tablet (900px – 1023px) ────────────── */
+@media (min-width: 900px) and (max-width: 1023px) {
+    .auth-container { max-width: 480px; }
+    .auth-container.wide { max-width: 700px; }
+    .reg-grid { grid-template-columns: 1fr 1fr; }
+    .page-content { padding: 20px; }
+    .app-topbar { height: 60px; }
+    .bottom-nav { height: calc(64px + var(--safe-bottom)); }
+    .bnav-item { padding: 8px 16px; }
+}
+
+/* ── 4. iPad / Tablet Portrait (600px – 899px) ──────────────── */
+@media (min-width: 600px) and (max-width: 899px) {
+    .auth-container { max-width: 520px; }
+    .auth-container.wide { max-width: 94vw; }
+    .reg-grid { grid-template-columns: 1fr 1fr; }
+    .page-content { padding: 18px; }
+
+    .bottom-nav {
+        height: calc(62px + var(--safe-bottom));
+    }
+    .bnav-item {
+        font-size: 11px;
+        padding: 6px 8px;
+    }
+    .bnav-item i { font-size: 20px; }
+
+    /* Auth form wider inputs */
+    .form-input { font-size: 15px; padding: 13px 16px; }
+    .btn-auth   { font-size: 16px; padding: 14px; }
+}
+
+/* ── 5. Large Mobile / Small Tablet (480px – 599px) ─────────── */
+@media (min-width: 480px) and (max-width: 599px) {
+    .auth-container,
+    .auth-container.wide { max-width: 95vw; padding: 24px 20px 28px; }
+    .reg-grid { grid-template-columns: 1fr 1fr; }
+    .auth-logo-wrap { gap: 10px; }
+    .auth-brand h1 { font-size: 18px; }
+
+    .bottom-nav { height: calc(58px + var(--safe-bottom)); }
+    .bnav-item  { font-size: 10px; gap: 2px; }
+    .bnav-item i { font-size: 18px; }
+
+    .page-content { padding: 14px; }
+    .page-header { padding: 14px 14px 0; }
+}
+
+/* ── 6. Standard Mobile (375px – 479px) ─────────────────────── */
+@media (max-width: 479px) {
+    /* Auth page */
+    .auth-page { padding: 16px 12px 32px; }
+    .auth-container,
+    .auth-container.wide {
+        max-width: 100%;
+        padding: 22px 16px 28px;
+        border-radius: 18px;
+    }
+    .auth-logo-wrap { gap: 8px; }
+    .auth-logo  { width: 40px; height: 40px; }
+    .auth-brand h1 { font-size: 17px; }
+    .auth-brand p  { font-size: 11px; }
+
+    /* Registration form: single column on small phones */
+    .reg-grid { grid-template-columns: 1fr; }
+    .reg-group.span-2 { grid-column: span 1; }
+    .reg-scroll-area { max-height: 45vh; }
+
+    /* Tabs */
+    .auth-tab { font-size: 12px; padding: 8px 4px; }
+
+    /* Inputs */
+    .form-input { font-size: 14px; padding: 11px 13px; }
+    .btn-auth   { font-size: 14px; padding: 13px; }
+
+    /* App pages */
+    .app-topbar { padding: 0 12px; }
+    .app-topbar-title { font-size: 14px; }
+
+    .bottom-nav { height: calc(56px + var(--safe-bottom)); }
+    .bnav-item  { font-size: 9.5px; gap: 2px; padding: 4px 6px; }
+    .bnav-item i { font-size: 17px; }
+
+    .page-content { padding: 12px; }
+    .page-header  { padding: 12px 12px 0; }
+    .page-header h2 { font-size: 18px; }
+}
+
+/* ── 7. Very small phones (< 360px) ─────────────────────────── */
+@media (max-width: 360px) {
+    .auth-container { padding: 18px 12px 24px; border-radius: 14px; }
+    .auth-brand h1 { font-size: 15px; }
+    .bnav-item { padding: 4px; font-size: 9px; }
+    .bnav-item i { font-size: 16px; }
+    .auth-tab { font-size: 11px; }
+}
+
+/* ── Receipt modal — bottom-sheet on mobile, centered on desktop ── */
+.modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(4px);
+    z-index: 300;
+    display: flex;
+    align-items: flex-end;      /* bottom-sheet on mobile */
+    justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+}
+.modal-overlay.open {
+    opacity: 1; pointer-events: all;
+}
+.receipt-card {
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    width: 100%; max-width: 480px;
+    padding: 24px 22px 32px;
+    transform: translateY(100%);
+    transition: transform .3s ease;
+    max-height: 88vh; overflow-y: auto;
+}
+.modal-overlay.open .receipt-card {
+    transform: translateY(0);
+}
+
+/* On tablet+ center it instead */
+@media (min-width: 600px) {
+    .modal-overlay { align-items: center; }
+    .receipt-card {
+        border-radius: 20px;
+        max-width: 420px;
+        transform: scale(0.92);
+        transition: transform .25s ease;
+    }
+    .modal-overlay.open .receipt-card { transform: scale(1); }
+}
+
+/* ── Print ───────────────────────────────────────────────────── */
+@media print {
+    .bottom-nav, .app-topbar, .modal-overlay { display: none !important; }
+    .app-page { padding: 0 !important; }
+    body { background: #fff !important; }
+}
+
+/* ============================================================
+   APPEND TO END OF farmer.css
+   Fixes: double scrollbar on register panel + email hint style
+   ============================================================ */
+
+/*
+ * FIX: Double scrollbar
+ * The old code had a fixed-height overflow-y:auto div INSIDE the
+ * register panel, which created a second scroll surface alongside
+ * the page scroll. That inner div has been removed from the blade.
+ * These rules make sure the auth-container and auth-panel never
+ * introduce their own scroll — the page itself handles scrolling.
+ */
+.auth-container {
+    overflow: visible;
+    /* Remove any accidental max-height that clips long register forms */
+    max-height: none;
+}
+
+.auth-panel {
+    overflow: visible;
+    max-height: none;
+}
+
+/*
+ * On mobile the auth-page body already uses align-items:center,
+ * which can clip a tall register form. Override to flex-start so
+ * the card starts at the top and the page scrolls down naturally.
+ */
+.auth-page {
+    align-items: flex-start;
+    padding-top: 32px;
+    padding-bottom: 48px;
+}
+
+/* Only center vertically on desktop where the form fits in viewport */
+@media (min-width: 1024px) {
+    .auth-page {
+        align-items: center;
+        padding-top: 24px;
+    }
+}
+
+/* ============================================================
+   FARMER PORTAL — Desktop Sidebar + Mobile Fixes
+   APPEND TO BOTTOM of public/css/farmer/farmer.css
+   ============================================================ */
+
+/* ── Desktop Sidebar ─────────────────────────────────────────── */
+.farmer-sidebar {
+    display: none; /* hidden on mobile */
+}
+
+.farmer-sidebar-header {
+    padding: 24px 20px 18px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.farmer-sidebar-logo {
+    width: 56px; height: 56px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 50%;
+    padding: 6px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.2), 0 4px 14px rgba(0,0,0,0.2);
+    margin-bottom: 10px;
+    display: block;
+    margin-left: auto; margin-right: auto;
+}
+
+.farmer-sidebar-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+.farmer-sidebar-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 3px;
+}
+
+.farmer-sidebar-nav {
+    flex: 1;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+}
+
+.farmer-sidebar-footer {
+    padding: 10px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+}
+
+.farmer-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.80);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+}
+
+.farmer-nav-item i {
+    width: 18px;
+    text-align: center;
+    font-size: 15px;
+    color: rgba(255,255,255,0.60);
+    flex-shrink: 0;
+}
+
+.farmer-nav-item:hover {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border-left-color: #86efac;
+}
+
+.farmer-nav-item:hover i { color: #86efac; }
+
+.farmer-nav-item.active {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-weight: 700;
+    border-left-color: #fff;
+}
+
+.farmer-nav-item.active i { color: #fff; }
+
+.farmer-nav-item.danger { color: rgba(255,180,180,0.85); }
+.farmer-nav-item.danger i { color: #fca5a5; }
+.farmer-nav-item.danger:hover {
+    background: rgba(239,68,68,0.2);
+    color: #fecaca;
+    border-left-color: #f87171;
+}
+
+/* ── Main Wrapper ────────────────────────────────────────────── */
+.farmer-main-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.farmer-content {
+    flex: 1;
+}
+
+/* ── Bottom Nav: hide on desktop ─────────────────────────────── */
+/* (bottom-nav already exists — we just control visibility) */
+
+/* ── Top Bar: hide on desktop, show sidebar title instead ─────── */
+
+/* ============================================================
+   DESKTOP BREAKPOINT (≥ 900px)
+   ============================================================ */
+@media (min-width: 900px) {
+
+    /* Show sidebar */
+    .farmer-sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0; left: 0;
+        width: 230px;
+        height: 100vh;
+        background: linear-gradient(180deg, #14532d 0%, #166534 60%, #15803d 100%);
+        z-index: 200;
+        box-shadow: 3px 0 16px rgba(0,0,0,0.18);
+    }
+
+    /* Push main content right */
+    .farmer-main-wrap {
+        margin-left: 230px;
+    }
+
+    /* Hide mobile bottom nav on desktop */
+    .bottom-nav {
+        display: none !important;
+    }
+
+    /* Remove bottom padding for bottom nav */
+    .app-page {
+        padding-bottom: 0;
+    }
+
+    /* Hide topbar on desktop — sidebar is the nav */
+    .app-topbar {
+        display: none;
+    }
+
+    /* Content padding on desktop */
+    .farmer-content {
+        padding: 28px 32px;
+        max-width: 960px;
+    }
+}
+
+/* ============================================================
+   MOBILE FIXES (< 900px)
+   ============================================================ */
+@media (max-width: 899px) {
+
+    /* Sidebar stays hidden on mobile */
+    .farmer-sidebar {
+        display: none !important;
+    }
+
+    /* Bottom nav: 4 items only (no logout) — even spacing */
+    .bottom-nav {
+        display: flex;
+    }
+
+    .bnav-item {
+        flex: 1;
+        padding: 6px 4px;
+        font-size: 10px;
+    }
+
+    .bnav-item i {
+        font-size: 20px;
+    }
+
+    /* Top bar on mobile */
+    .app-topbar {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: 54px;
+        padding: 0 16px;
+        background: #16a34a;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .app-topbar-title {
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    .app-logo-sm {
+        width: 30px; height: 30px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+    }
+
+    .app-user-avatar {
+        width: 34px; height: 34px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    /* Page content padding above bottom nav */
+    .farmer-content {
+        padding: 14px 14px calc(72px + env(safe-area-inset-bottom));
+    }
+
+    /* Greeting card full width on mobile */
+    .greeting-card {
+        border-radius: 14px;
+        margin: 0 0 12px;
+    }
+
+    /* Stats row tighter on very small screens */
+    .stats-row {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .bnav-item { font-size: 9px; }
+    .bnav-item i { font-size: 18px; }
+    .farmer-content { padding: 12px 10px calc(70px + env(safe-area-inset-bottom)); }
+}
+/* ============================================================
+   FARMER PORTAL — Sidebar + Desktop + Mobile Layout
+   APPEND TO THE VERY BOTTOM of public/css/farmer/farmer.css
+   ============================================================ */
+
+/* ── CSS variables ───────────────────────────────────────────── */
+:root {
+    --fsd-w: 224px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PROGRESS BAR
+   ══════════════════════════════════════════════════════════════ */
+#farmerNavBar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2ecc71, #40c4ff);
+    z-index: 99999;
+    width: 0%;
+    opacity: 0;
+    transition: width 0.25s ease;
+    pointer-events: none;
+    border-radius: 0 2px 2px 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DESKTOP SIDEBAR
+   ══════════════════════════════════════════════════════════════ */
+.farmer-sidebar {
+    display: none; /* hidden by default — shown only on desktop */
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--fsd-w);
+    height: 100vh;
+    background: linear-gradient(180deg, #14532d 0%, #166534 55%, #15803d 100%);
+    z-index: 200;
+    box-shadow: 3px 0 20px rgba(0,0,0,0.18);
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.fsd-header {
+    padding: 22px 16px 16px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+}
+
+.fsd-logo {
+    width: 50px; height: 50px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 50%;
+    padding: 5px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.2), 0 4px 14px rgba(0,0,0,0.2);
+    display: block;
+    margin: 0 auto 10px;
+}
+
+.fsd-title {
+    font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.4px;
+}
+
+.fsd-sub {
+    font-size: 10px; color: rgba(255,255,255,0.55);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-top: 3px;
+}
+
+.fsd-nav {
+    flex: 1;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+}
+.fsd-nav::-webkit-scrollbar { display: none; }
+
+.fsd-footer {
+    padding: 10px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+    flex-shrink: 0;
+}
+
+.fsd-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.78);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+}
+
+.fsd-item i {
+    width: 18px;
+    text-align: center;
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    flex-shrink: 0;
+    transition: color 0.2s;
+}
+
+.fsd-item:hover {
+    background: rgba(255,255,255,0.13);
+    color: #fff;
+    border-left-color: #86efac;
+}
+.fsd-item:hover i { color: #86efac; }
+
+.fsd-item.active {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-weight: 700;
+    border-left-color: #fff;
+}
+.fsd-item.active i { color: #fff; }
+
+.fsd-item.danger { color: rgba(255,180,180,0.85); }
+.fsd-item.danger i { color: #fca5a5; }
+.fsd-item.danger:hover {
+    background: rgba(239,68,68,0.18);
+    color: #fecaca;
+    border-left-color: #f87171;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN WRAPPER
+   ══════════════════════════════════════════════════════════════ */
+.farmer-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ── Desktop top bar ─────────────────────────────────────────── */
+.farmer-deskbar {
+    display: none; /* shown only on desktop */
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 56px;
+    background: #fff;
+    border-bottom: 1px solid #e2f0e8;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+}
+
+.farmer-deskbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #166534;
+}
+
+.farmer-deskbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.farmer-deskbar-user {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.farmer-deskbar-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dc2626;
+    text-decoration: none;
+    padding: 6px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+.farmer-deskbar-logout:hover { background: #fef2f2; }
+
+/* ── Page content ────────────────────────────────────────────── */
+.farmer-content {
+    flex: 1;
+    /* Mobile default padding — overridden by media query below */
+    padding: 12px 14px calc(68px + env(safe-area-inset-bottom, 0px));
+    transition: opacity 0.1s ease;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DESKTOP (≥ 900px)
+   ══════════════════════════════════════════════════════════════ */
+@media (min-width: 900px) {
+
+    /* Show sidebar */
+    .farmer-sidebar { display: flex; }
+
+    /* Shift main content right to clear sidebar */
+    .farmer-wrap { margin-left: var(--fsd-w); }
+
+    /* Hide mobile elements */
+    .app-topbar  { display: none !important; }
+    .bottom-nav  { display: none !important; }
+    .app-page    { padding-bottom: 0 !important; }
+
+    /* Show desktop top bar */
+    .farmer-deskbar { display: flex; }
+
+    /* Desktop content padding — no bottom-nav space needed */
+    .farmer-content {
+        padding: 28px 36px;
+    }
+
+    /* Progress bar starts after sidebar */
+    #farmerNavBar { left: var(--fsd-w); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MOBILE (< 900px)
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 899px) {
+
+    /* Sidebar stays hidden */
+    .farmer-sidebar { display: none !important; }
+
+    /* Desktop topbar stays hidden */
+    .farmer-deskbar { display: none !important; }
+
+    /* Mobile topbar visible */
+    .app-topbar {
+        display: flex !important;
+        position: sticky;
+        top: 0; z-index: 100;
+        height: 54px;
+        padding: 0 16px;
+        background: linear-gradient(135deg, #14532d, #16a34a);
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    /* Bottom nav — 4 items */
+    .bottom-nav {
+        display: flex !important;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        background: #fff;
+        border-top: 1px solid #e2e8f0;
+        align-items: center;
+        justify-content: space-around;
+        z-index: 100;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+    }
+
+    .bnav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 6px 8px;
+        flex: 1;
+        transition: color 0.2s;
+    }
+    .bnav-item i { font-size: 20px; }
+    .bnav-item.active, .bnav-item:hover { color: #16a34a; }
+
+    /* Mobile content padding accounts for topbar + bottom nav */
+    .farmer-content {
+        padding: 14px 14px calc(70px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Progress bar full width on mobile */
+    #farmerNavBar { left: 0; }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+    .bnav-item { font-size: 9px; padding: 4px 2px; }
+    .bnav-item i { font-size: 18px; }
+}
+
+/* Print */
+@media print {
+    .farmer-sidebar, .app-topbar, .farmer-deskbar, .bottom-nav, #farmerNavBar {
+        display: none !important;
+    }
+    .farmer-wrap { margin-left: 0 !important; }
+    .farmer-content { padding: 0 !important; }
+}
+
+/* ============================================================
+   FARMER PORTAL — Desktop content width overrides
+   ADD TO VERY BOTTOM of public/css/farmer/farmer.css
+   ============================================================ */
+
+@media (min-width: 900px) {
+
+    /* Remove mobile max-width constraint on all farmer page wrappers */
+    .app-main,
+    .farmer-content,
+    .farmer-content > *,
+    .page-header,
+    .contrib-full-list,
+    .profile-info-card,
+    .notif-page-list {
+        max-width: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* Greeting card — full width on desktop */
+    .greeting-card {
+        border-radius: 16px;
+        padding: 22px 28px;
+        margin-bottom: 20px;
+    }
+
+    .greeting-name { font-size: 20px; }
+    .greeting-avatar { width: 56px; height: 56px; font-size: 24px; }
+
+    /* Stats row — bigger pills on desktop */
+    .stats-row {
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .stat-pill {
+        padding: 16px 18px;
+        border-radius: 14px;
+    }
+
+    .stat-num { font-size: 16px; }
+    .stat-lbl { font-size: 11px; }
+
+    /* Quick action buttons — 4 per row on desktop */
+    .qa-grid-desktop {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    /* Section cards — more padding on desktop */
+    .section-card {
+        border-radius: 16px;
+        margin-bottom: 20px;
+    }
+
+    .section-card-title {
+        padding: 16px 22px;
+        font-size: 15px;
+    }
+
+    /* Profile page full width */
+    .profile-hero { padding: 32px 28px 24px; }
+    .profile-avatar-lg { width: 88px; height: 88px; font-size: 38px; }
+    .profile-hero-name { font-size: 24px; }
+
+    /* Notifications full width */
+    .notif-entry { border-radius: 12px; padding: 16px 20px; }
+
+    /* Contributions list full width */
+    .contrib-item { padding: 14px 20px; }
+
+    /* Desktop layout: two-column grid for dashboard */
+    .farmer-desktop-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .farmer-desktop-grid .full-width {
+        grid-column: 1 / -1;
+    }
+}

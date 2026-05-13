@@ -1,0 +1,195 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\SystemSetting;
+use App\Models\Contribution;
+use App\Models\Farmer;
+use App\Models\IrrigationArea;
+use App\Models\PendingRegistration;
+use App\Helpers\AuditHelper;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\DB;
+
+class SettingController extends Controller
+{
+    private array $defaults = [
+        'site_name'           => 'NIA Portal',
+        'site_email'          => 'info@nia.gov.ph',
+        'hotline'             => '(02) 8929-6071',
+        'maintenance_mode'    => '0',
+        'login_attempts'      => '5',
+        'session_timeout'     => '3600',
+        'default_rate'        => '1500',
+        'grace_period'        => '30',
+        'late_penalty'        => '2',
+        'fiscal_year'         => '',
+        'email_notifications' => '1',
+        'payment_reminders'   => '1',
+        'delinquency_alerts'  => '1',
+        'auto_reports'        => '0',
+    ];
+
+    public function index()
+    {
+        $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
+
+        foreach ($this->defaults as $k => $v) {
+            SystemSetting::firstOrCreate(
+                ['setting_key' => $k],
+                ['setting_value' => $k === 'fiscal_year' ? now()->year : $v]
+            );
+        }
+
+        $settings = SystemSetting::all()->pluck('setting_value', 'setting_key')->toArray();
+
+        $default_rate = (float)($settings['default_rate'] ?? 1500);
+        $grace_period = (int)  ($settings['grace_period'] ?? 30);
+        $fiscal_year  = (int)  ($settings['fiscal_year']  ?? now()->year);
+
+        $delinquent_count = Farmer::where('status', 'Active')
+            ->whereNotNull('farm_size')
+            ->whereRaw('total_paid < (farm_size * ?)', [$default_rate])
+            ->count();
+
+        $overdue_grace_count = Contribution::where('status', 'Pending')
+            ->whereRaw("contribution_date < DATE_SUB(CURDATE(), INTERVAL ? DAY)", [$grace_period])
+            ->count();
+
+        $annual_collected = Contribution::where('status', 'Paid')
+            ->whereYear('contribution_date', $fiscal_year)
+            ->sum('amount');
+
+        return view('admin.settings', compact(
+            'settings', 'pending_reg_count', 'delinquent_count',
+            'overdue_grace_count', 'annual_collected', 'default_rate',
+            'grace_period', 'fiscal_year'
+        ));
+    }
+
+    public function save(Request $request)
+    {
+        $adminId = Session::get('admin_id');
+
+        $map = [
+            'site_name'           => $request->org_name      ?? '',
+            'site_email'          => $request->contact_email  ?? '',
+            'hotline'             => $request->contact_phone  ?? '',
+            'default_rate'        => $request->default_rate   ?? '1500',
+            'grace_period'        => $request->grace_period   ?? '30',
+            'late_penalty'        => $request->late_penalty   ?? '2',
+            'fiscal_year'         => $request->fiscal_year    ?? now()->year,
+            'email_notifications' => $request->email_notifications === '1' ? '1' : '0',
+            'payment_reminders'   => $request->payment_reminders   === '1' ? '1' : '0',
+            'delinquency_alerts'  => $request->delinquency_alerts  === '1' ? '1' : '0',
+            'auto_reports'        => $request->auto_reports        === '1' ? '1' : '0',
+        ];
+
+        foreach ($map as $k => $v) {
+            SystemSetting::updateOrCreate(['setting_key' => $k], ['setting_value' => $v]);
+        }
+
+        AuditHelper::log('Update Settings', 'Settings',
+            "Updated system settings — Org: {$map['site_name']}, Rate: ₱{$map['default_rate']}/ha, Grace: {$map['grace_period']}d, FY: {$map['fiscal_year']}",
+            $adminId);
+
+        // Naga Return JSON for AJAX
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Settings saved successfully.']);
+        }
+
+        // Fallback for non-AJAX 
+        return redirect()->route('admin.settings.index', ['msg' => 'saved']);
+    }
+
+    public function getSetting(Request $request)
+    {
+        $key = $request->get('key', '');
+        $row = SystemSetting::where('setting_key', $key)->first();
+        return response()->json([
+            'success' => (bool)$row,
+            'value'   => $row ? $row->setting_value : null,
+        ]);
+    }
+
+    public function getAreas()
+    {
+        $areas = IrrigationArea::orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")->get();
+        return response()->json(['success' => true, 'areas' => $areas]);
+    }
+
+    public function addArea(Request $request)
+    {
+        $adminId   = Session::get('admin_id');
+        $area_code = strtoupper(trim($request->area_code ?? ''));
+        $area_name = trim($request->area_name ?? '');
+        $location  = trim($request->location  ?? '');
+
+        if (!$area_code || !$area_name) {
+            return response()->json(['success' => false, 'message' => 'Area code and name are required.']);
+        }
+
+        if (IrrigationArea::where('area_code', $area_code)->exists()) {
+            return response()->json(['success' => false, 'message' => "Area code '$area_code' already exists."]);
+        }
+
+        IrrigationArea::create([
+            'area_code' => $area_code,
+            'area_name' => $area_name,
+            'location'  => $location ?: null,
+            'status'    => 'active',
+        ]);
+
+        AuditHelper::log('Add Irrigation Area', 'Settings',
+            "Added irrigation area: $area_code — $area_name" . ($location ? " ($location)" : ''),
+            $adminId);
+
+        return response()->json(['success' => true, 'message' => "Area $area_code added successfully."]);
+    }
+
+    public function deleteArea(Request $request)
+    {
+        $adminId   = Session::get('admin_id');
+        $area_code = trim($request->area_code ?? '');
+
+        if (!$area_code) {
+            return response()->json(['success' => false, 'message' => 'No area code provided.']);
+        }
+
+        $farmerCount = Farmer::where('irrigation_area', $area_code)->count();
+        if ($farmerCount > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => "Cannot delete $area_code — $farmerCount farmer(s) are assigned to it.",
+            ]);
+        }
+
+        IrrigationArea::where('area_code', $area_code)->delete();
+
+        AuditHelper::log('Delete Irrigation Area', 'Settings',
+            "Deleted irrigation area: $area_code", $adminId);
+
+        return response()->json(['success' => true, 'message' => "Area $area_code deleted."]);
+    }
+
+    public function toggleArea(Request $request)
+    {
+        $adminId   = Session::get('admin_id');
+        $area_code = trim($request->area_code ?? '');
+        $area      = IrrigationArea::where('area_code', $area_code)->first();
+
+        if (!$area) {
+            return response()->json(['success' => false, 'message' => 'Area not found.']);
+        }
+
+        $newStatus = $area->status === 'active' ? 'inactive' : 'active';
+        $area->update(['status' => $newStatus]);
+
+        AuditHelper::log('Toggle Irrigation Area', 'Settings',
+            "Set area $area_code to $newStatus", $adminId);
+
+        return response()->json(['success' => true, 'status' => $newStatus, 'message' => "Area $area_code set to $newStatus."]);
+    }
+}
