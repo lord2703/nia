@@ -140,6 +140,8 @@
                 window.scrollTo(0, 0);
                 curMain.style.opacity = '1';
                 finishBar();
+                document.dispatchEvent(new CustomEvent('page:loaded', { detail: { url: url } }));
+                finishBar();
 
             }, 120);
         })
