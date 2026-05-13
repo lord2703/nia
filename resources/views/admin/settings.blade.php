@@ -352,7 +352,7 @@ function renderAreas(areas) {
     var list = document.getElementById('areasList');
     if (!areas || !areas.length) {
         list.innerHTML = '<div style="text-align:center;padding:28px;color:#7f8c8d;">'
-            + '<i class="fas fa-map-marker-alt" style="font-size:28px;opacity:.3;display:block;margin-bottom:8px;"></i>'
+            + '<i class="fas fa-map-marker-alt" style="font-size:28px;opacity:.3;display:block;margin:0 auto 8px;"></i>'
             + 'No irrigation areas yet. Add one above.</div>';
         return;
     }
