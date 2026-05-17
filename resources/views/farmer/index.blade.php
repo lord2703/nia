@@ -107,7 +107,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('farmer.register') }}" id="farmerRegForm">
+        <form method="POST" action="{{ route('farmer.register') }}" id="farmerRegForm" novalidate>
             @csrf
 
             {{-- ══ STEP 1 ══ --}}
