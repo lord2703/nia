@@ -9,7 +9,6 @@ use App\Models\Notification;
 use App\Models\PendingRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 
 class DashboardController extends Controller
@@ -58,31 +57,6 @@ class DashboardController extends Controller
 
     public function register(Request $request)
     {
-        $d = $request->all();
-
-        // ── Validate portal credentials ───────────────────────────
-        $username = trim($d['portal_username'] ?? '');
-        $password = $d['portal_password'] ?? '';
-
-        if (empty($username)) {
-            return back()->withInput()->withErrors(['portal_username' => 'Username is required.']);
-        }
-        if (strlen($username) < 4) {
-            return back()->withInput()->withErrors(['portal_username' => 'Username must be at least 4 characters.']);
-        }
-        if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
-            return back()->withInput()->withErrors(['portal_username' => 'Username can only contain letters, numbers, and underscores.']);
-        }
-        if (empty($password) || strlen($password) < 6) {
-            return back()->withInput()->withErrors(['portal_password' => 'Password must be at least 6 characters.']);
-        }
-
-        // Check if username is already taken in admin_users
-        $usernameTaken = \App\Models\AdminUser::where('username', $username)->exists();
-        if ($usernameTaken) {
-            return back()->withInput()->withErrors(['portal_username' => 'This username is already taken. Please choose another.']);
-        }
-
         // ── Generate next farmer ID ───────────────────────────────
         $lastFarmer  = Farmer::orderBy('id', 'desc')->value('farmer_id');
         $lastPending = PendingRegistration::orderBy('id', 'desc')->value('farmer_id');
@@ -98,45 +72,42 @@ class DashboardController extends Controller
         }
         $tenurialStatus = !empty($tenurialArr) ? implode(', ', $tenurialArr) : null;
 
-        // ── Save pending registration with hashed credentials ─────
+        // ── Save pending registration ─────────────────────────────
         PendingRegistration::create([
             'farmer_id'           => $farmerId,
-            'name'                => $d['name']                 ?? null,
-            'irrigation_area'     => $d['irrigation_area']      ?? null,
-            'contact'             => $d['contact']              ?? null,
-            'email'               => $d['email']                ?: null,
-            'date_of_birth'       => $d['date_of_birth']        ?: null,
-            'address'             => $d['address']              ?: null,
-            'farm_size'           => $d['farm_size']            ?: null,
-            'crop_type'           => $d['crop_type']            ?: null,
-            'notes'               => $d['notes']                ?: null,
-            'civil_status'        => $d['civil_status']         ?: null,
-            'occupation'          => $d['occupation']           ?: null,
-            'education'           => $d['education']            ?: null,
-            'spouse_name'         => $d['spouse_name']          ?: null,
-            'num_children'        => $d['num_children']         ?: null,
-            'birthplace'          => $d['birthplace']           ?: null,
+            'name'                => $request->input('name'),
+            'irrigation_area'     => $request->input('irrigation_area'),
+            'contact'             => $request->input('contact'),
+            'email'               => $request->input('email')               ?: null,
+            'date_of_birth'       => $request->input('date_of_birth')       ?: null,
+            'address'             => $request->input('address')             ?: null,
+            'farm_size'           => $request->input('farm_size')           ?: null,
+            'crop_type'           => $request->input('crop_type')           ?: null,
+            'notes'               => $request->input('notes')               ?: null,
+            'civil_status'        => $request->input('civil_status')        ?: null,
+            'occupation'          => $request->input('occupation')          ?: null,
+            'education'           => $request->input('education')           ?: null,
+            'spouse_name'         => $request->input('spouse_name')         ?: null,
+            'num_children'        => $request->input('num_children')        ?: null,
+            'birthplace'          => $request->input('birthplace')          ?: null,
             'tenurial_status'     => $tenurialStatus,
-            'position_in_ia'      => $d['position_in_ia']       ?: null,
-            'owner_name'          => $d['owner_name']           ?: null,
-            'owner_address'       => $d['owner_address']        ?: null,
-            'membership_fee_paid' => $d['membership_fee_paid']  ?: null,
-            'receipt_no'          => $d['receipt_no']           ?: null,
-            'date_of_payment'     => $d['date_of_payment']      ?: null,
+            'position_in_ia'      => $request->input('position_in_ia')      ?: null,
+            'owner_name'          => $request->input('owner_name')          ?: null,
+            'owner_address'       => $request->input('owner_address')       ?: null,
+            'membership_fee_paid' => $request->input('membership_fee_paid') ?: null,
+            'receipt_no'          => $request->input('receipt_no')          ?: null,
+            'date_of_payment'     => $request->input('date_of_payment')     ?: null,
             'status'              => 'Active',
             'submitted_by'        => null,
             'submitted_at'        => now(),
             'review_status'       => 'pending',
-            // Portal credentials — stored hashed; account created on admin approval
-            'portal_username'     => $username,
-            'portal_password_hash'=> Hash::make($password),
         ]);
 
         // ── Notify admins ─────────────────────────────────────────
         Notification::create([
             'type'        => 'new_registration',
-            'title'       => 'New Self-Registration Pending',
-            'message'     => "A farmer ({$d['name']}) submitted a self-registration. Please review.",
+            'title'       => 'New Farmer Registration Pending',
+            'message'     => "A farmer ({$request->input('name')}) submitted a registration. Please review.",
             'link'        => 'admin/farmers?tab=pending',
             'for_role'    => 'admin',
             'for_user_id' => null,
@@ -144,7 +115,6 @@ class DashboardController extends Controller
             'created_at'  => now(),
         ]);
 
-        return redirect()->route('farmer.login')
-            ->with('success', 'Registration submitted! Please wait for admin approval. You will be able to log in using your chosen username and password once approved.');
+        return back()->with('success', 'Registration submitted successfully! Please wait for admin approval.');
     }
 }

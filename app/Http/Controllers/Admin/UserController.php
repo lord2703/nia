@@ -4,11 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
-use App\Models\Farmer;
 use App\Models\CollectorArea;
 use App\Models\IrrigationArea;
 use App\Models\Notification;
-use App\Models\PendingRegistration;
 use App\Helpers\AuditHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,10 +16,9 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $pending_reg_count   = PendingRegistration::where('review_status', 'pending')->count();
-        $users               = AdminUser::orderBy('created_at', 'desc')->get();
-        $all_areas           = IrrigationArea::where('status', 'active')->get();
-        $area_codes          = $all_areas->pluck('area_code')->toArray();
+        $users      = AdminUser::orderBy('created_at', 'desc')->get();
+        $all_areas  = IrrigationArea::where('status', 'active')->get();
+        $area_codes = $all_areas->pluck('area_code')->toArray();
 
         $areas_map = CollectorArea::all()
             ->groupBy('collector_id')
@@ -29,22 +26,10 @@ class UserController extends Controller
                 (int) $collectorId => $rows->pluck('area_code')->toArray()
             ]);
 
-        $farmers_no_account = Farmer::where('status', 'Active')
-            ->whereNotExists(function($q) {
-                $q->from('admin_users as u')
-                  ->whereColumn('u.farmer_id', 'farmers.farmer_id')
-                  ->where('u.role', 'farmer');
-            })->orderBy('farmer_id')->get();
-
-        $pending_self_reg = PendingRegistration::with('submittedBy')
-            ->where('review_status', 'pending')
-            ->orderBy('submitted_at', 'desc')->get();
-
-        $active_tab = $request->get('tab', 'users');
+        $active_tab = 'users';
 
         return view('admin.users', compact(
-            'users', 'all_areas', 'area_codes', 'areas_map',
-            'farmers_no_account', 'pending_self_reg', 'pending_reg_count', 'active_tab'
+            'users', 'all_areas', 'area_codes', 'areas_map', 'active_tab'
         ));
     }
 
@@ -125,10 +110,9 @@ class UserController extends Controller
     public function destroy(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $selfId  = $adminId;
         $delId   = (int)$request->id;
 
-        if ($delId !== $selfId) {
+        if ($delId !== $adminId) {
             $u = AdminUser::find($delId);
             AdminUser::destroy($delId);
             AuditHelper::log('Delete User', 'Users',
@@ -137,58 +121,5 @@ class UserController extends Controller
         }
 
         return redirect()->route('admin.users.index', ['msg' => 'deleted']);
-    }
-
-    public function createFarmerAccount(Request $request)
-    {
-        $adminId  = Session::get('admin_id');
-        $farmerId = trim($request->farmer_id ?? '');
-        $username = trim($request->fa_username ?? '');
-        $password = $request->fa_password ?? '';
-        $email    = trim($request->fa_email ?? '');
-
-        $farmer = Farmer::where('farmer_id', $farmerId)->where('status', 'Active')->first();
-        if (!$farmer) return redirect()->route('admin.users.index', ['err' => 'farmer_not_found']);
-
-        $dup = AdminUser::where('username', $username)->orWhere('email', $email)->exists();
-        if ($dup) return redirect()->route('admin.users.index', ['err' => 'duplicate']);
-
-        AdminUser::create([
-            'username'  => $username,
-            'password'  => Hash::make($password),
-            'full_name' => $farmer->name,
-            'email'     => $email,
-            'role'      => 'farmer',
-            'status'    => 'active',
-            'farmer_id' => $farmerId,
-        ]);
-
-        if ($farmer->email !== $email) {
-            $farmer->update(['email' => $email]);
-        }
-
-        // Send welcome email
-        try {
-            $farmerName = $farmer->name;
-            $loginUrl   = url('/login');
-
-            $html = view('emails.farmer_account_created', compact(
-                'farmerName', 'username', 'password', 'loginUrl'
-            ))->render();
-
-            \Mail::html($html, function ($message) use ($email, $farmerName) {
-                $message->to($email, $farmerName)
-                        ->subject('Your NIA Portal Account Has Been Created');
-            });
-
-        } catch (\Exception $e) {
-            \Log::warning('Farmer account email failed for ' . $email . ': ' . $e->getMessage());
-        }
-
-        AuditHelper::log('Create Farmer Account', 'Users',
-            "Created portal account for {$farmer->name} ($farmerId) — username: $username",
-            $adminId);
-
-        return redirect()->route('admin.users.index', ['msg' => 'farmer_account_created']);
     }
 }

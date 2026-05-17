@@ -168,13 +168,51 @@
 
         {{-- ══ HISTORY TAB ══ --}}
         <div class="tab-content {{ request('tab')==='history'?'active':'' }}" id="tab-history">
+
+            {{-- Bulk Actions Bar --}}
+            <div id="historyBulkBar" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:#fff8f0;border-bottom:1px solid #fde68a;flex-wrap:wrap;">
+                <span id="historySelectedCount" style="font-size:13px;font-weight:700;color:#92400e;">0 selected</span>
+                <form method="POST" action="{{ route('admin.farmers.deleteHistory') }}" style="display:inline;" onsubmit="return prepareHistoryDelete(this, false)">
+                    @csrf
+                    <input type="hidden" name="ids" id="historyDeleteIds">
+                    <button type="submit" style="padding:6px 14px;background:#ef4444;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+                        <i class="fas fa-trash"></i> Delete Selected
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('admin.farmers.deleteHistory') }}" style="display:inline;" onsubmit="return confirm('Delete ALL registration history? This cannot be undone.')">
+                    @csrf
+                    <input type="hidden" name="delete_all" value="1">
+                    <button type="submit" style="padding:6px 14px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+                        <i class="fas fa-trash-alt"></i> Delete All
+                    </button>
+                </form>
+                <button type="button" onclick="clearHistorySelection()" style="padding:6px 14px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">
+                    Cancel
+                </button>
+            </div>
+
             <div class="table-container">
-                <table class="data-table">
-                    <thead><tr><th>Farmer ID</th><th>Name</th><th>Area</th><th>Submitted By</th><th>Submitted</th><th>Status</th><th>Reviewed By</th><th>Actions</th></tr></thead>
+                <table class="data-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;text-align:center;">
+                                <input type="checkbox" id="selectAllHistory" title="Select all"
+                                    style="width:16px;height:16px;accent-color:#16a34a;cursor:pointer;"
+                                    onchange="toggleAllHistory(this)">
+                            </th>
+                            <th>Farmer ID</th><th>Name</th><th>Area</th><th>Submitted By</th>
+                            <th>Submitted</th><th>Status</th><th>Reviewed By</th><th>Actions</th>
+                        </tr>
+                    </thead>
                     <tbody>
                     @forelse($all_registrations as $reg)
                         @php $colors=['approved'=>'#27ae60','rejected'=>'#e74c3c','pending'=>'#e67e22'];$bgs=['approved'=>'rgba(46,204,113,.12)','rejected'=>'rgba(231,76,60,.12)','pending'=>'rgba(243,156,18,.12)']; @endphp
                         <tr>
+                            <td style="text-align:center;">
+                                <input type="checkbox" class="history-cb" value="{{ $reg->id }}"
+                                    style="width:16px;height:16px;accent-color:#16a34a;cursor:pointer;"
+                                    onchange="updateHistorySelection()">
+                            </td>
                             <td><strong>{{ $reg->farmer_id }}</strong></td>
                             <td>{{ $reg->name }}</td>
                             <td>{{ $reg->irrigation_area }}</td>
@@ -185,7 +223,7 @@
                             <td><button class="btn-action btn-edit" onclick='openEditHistory(@json($reg))'><i class="fas fa-edit"></i></button></td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="no-records">No registration history.</td></tr>
+                        <tr><td colspan="9" class="no-records">No registration history.</td></tr>
                     @endforelse
                     </tbody>
                 </table>
@@ -466,6 +504,34 @@
 
 @section('scripts')
 <script>
+// ── History bulk selection ────────────────────────────────────
+function toggleAllHistory(masterCb) {
+    document.querySelectorAll('.history-cb').forEach(function(cb) { cb.checked = masterCb.checked; });
+    updateHistorySelection();
+}
+function updateHistorySelection() {
+    var checked = document.querySelectorAll('.history-cb:checked');
+    var all     = document.querySelectorAll('.history-cb');
+    var bar     = document.getElementById('historyBulkBar');
+    var master  = document.getElementById('selectAllHistory');
+    document.getElementById('historySelectedCount').textContent = checked.length + ' selected';
+    bar.style.display = checked.length > 0 ? 'flex' : 'none';
+    document.getElementById('historyDeleteIds').value = Array.from(checked).map(function(c){return c.value;}).join(',');
+    if (master) master.checked = all.length > 0 && checked.length === all.length;
+}
+function clearHistorySelection() {
+    document.querySelectorAll('.history-cb').forEach(function(cb){ cb.checked = false; });
+    var master = document.getElementById('selectAllHistory');
+    if (master) master.checked = false;
+    updateHistorySelection();
+}
+function prepareHistoryDelete(form, all) {
+    var ids = document.getElementById('historyDeleteIds').value;
+    if (!ids) { alert('Please select at least one record to delete.'); return false; }
+    return confirm('Delete ' + document.querySelectorAll('.history-cb:checked').length + ' selected record(s)?');
+}
+
+// ── Approve form reject URLs ──────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[id^="approveForm"]').forEach(function (form) {
         form.dataset.rejectUrl = '{{ route('admin.farmers.reject') }}';

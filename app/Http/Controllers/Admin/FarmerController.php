@@ -310,6 +310,27 @@ class FarmerController extends Controller
         return redirect()->route('admin.farmers.index', ['tab' => 'pending', 'msg' => 'rejected']);
     }
 
+    public function deleteHistory(Request $request)
+    {
+        $adminId = Session::get('admin_id');
+
+        if ($request->delete_all) {
+            $count = PendingRegistration::count();
+            PendingRegistration::truncate();
+            AuditHelper::log('Delete All Registration History', 'Farmers',
+                "Deleted all {$count} registration history record(s).", $adminId);
+        } else {
+            $ids = array_filter(explode(',', $request->ids ?? ''));
+            if (!empty($ids)) {
+                PendingRegistration::whereIn('id', $ids)->delete();
+                AuditHelper::log('Delete Registration History', 'Farmers',
+                    'Deleted ' . count($ids) . ' registration history record(s).', $adminId);
+            }
+        }
+
+        return redirect()->route('admin.farmers.index', ['tab' => 'history', 'msg' => 'history_updated']);
+    }
+
     public function editHistory(Request $request)
     {
         $adminId   = Session::get('admin_id');

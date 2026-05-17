@@ -1,7 +1,6 @@
 // ============================================================
 // public/js/admin/notification.js
-// Also copy this same file to: public/js/collector/notification.js
-// FIX: formatNotifTime now uses Asia/Manila (UTC+8) timezone
+// Copy this same file to: public/js/collector/notification.js
 // ============================================================
 
 let adminNotifInterval = null;
@@ -38,7 +37,6 @@ function initAdminNotifications() {
     const bell = getBellEl();
     if (!bell) return;
 
-    // Clone to remove any stale listeners added by previous AJAX swap
     const newBell = bell.cloneNode(true);
     bell.parentNode.replaceChild(newBell, bell);
 
@@ -105,7 +103,7 @@ function renderAdminNotifications(notifications, unreadCount) {
     };
 
     const html = notifications.map(function (n) {
-        const icon = iconMap[n.type] || 'info-circle';
+        const icon = iconMap[n.type] || 'bell';
         const time = formatNotifTime(n.created_at);
         let href = n.link || '';
         if (!href.startsWith('/')) href = '/' + href;
@@ -163,34 +161,36 @@ function adminMarkAllRead() {
     .catch(() => {});
 }
 
-// ── Time formatter — Philippines timezone (Asia/Manila, UTC+8) ─
-// FIX: Old version parsed the timestamp without a timezone offset,
-// causing JS to treat it as UTC — making times appear 8h in the past.
-// Fix: append +08:00 so Date() correctly interprets it as PH time,
-// then diff against Date.now() (which is always UTC milliseconds).
+// ── Time formatter ────────────────────────────────────────────
+// ROOT CAUSE: Laravel stores `created_at` as UTC in the database.
+// When JS does new Date("2026-05-17T02:52:00") with NO timezone suffix,
+// browsers treat it as LOCAL time (PH = UTC+8), so a UTC timestamp
+// looks 8 hours older than it actually is → "8h ago" when it's "Just now".
+//
+// FIX: append "Z" so JS correctly parses it as UTC, then diff
+// against Date.now() (which is always UTC milliseconds).
 function formatNotifTime(datetimeStr) {
     if (!datetimeStr) return '—';
 
-    // Normalize "2026-05-06 17:30:00" → "2026-05-06T17:30:00"
+    // Normalize "2026-05-17 02:52:00" → "2026-05-17T02:52:00"
     let normalized = String(datetimeStr).replace(' ', 'T');
 
-    // If no timezone info present, treat as Asia/Manila (UTC+8)
+    // Append Z (UTC) only if no timezone info is present
     if (!normalized.includes('+') && !normalized.toLowerCase().includes('z')) {
-        normalized = normalized + '+08:00';
+        normalized += 'Z';
     }
 
     const then = new Date(normalized);
     if (isNaN(then.getTime())) return '—';
 
-    const diffMs = Math.max(0, Date.now() - then.getTime());
-    const diff   = Math.floor(diffMs / 1000); // seconds
+    const diff = Math.floor(Math.max(0, Date.now() - then.getTime()) / 1000);
 
     if (diff < 60)     return 'Just now';
     if (diff < 3600)   return Math.floor(diff / 60)    + 'm ago';
     if (diff < 86400)  return Math.floor(diff / 3600)  + 'h ago';
     if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
 
-    // Older than 7 days — show actual PH date
+    // Older than 7 days — show actual date in PH timezone
     return then.toLocaleDateString('en-PH', {
         timeZone : 'Asia/Manila',
         month    : 'short',
@@ -202,12 +202,9 @@ function formatNotifTime(datetimeStr) {
 // ── HTML escape ───────────────────────────────────────────────
 function escHtml(str) {
     return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
 
-// ── Auto-init on page load ────────────────────────────────────
 document.addEventListener('DOMContentLoaded', initAdminNotifications);

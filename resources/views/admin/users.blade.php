@@ -18,8 +18,6 @@
 .utab-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:20px; border:none; background:rgba(52,152,219,0.10); color:#2980b9; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; white-space:nowrap; font-family:inherit; }
 .utab-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
 .utab-btn.active { background:rgba(46,204,113,0.15); color:#27ae60; }
-.utab-badge { background:#e74c3c; color:#fff; font-size:10px; font-weight:800; border-radius:10px; padding:1px 6px; min-width:18px; text-align:center; }
-.utab-badge.orange { background:#f39c12; }
 .btn-add-user-top { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(46,204,113,0.35); transition:transform 0.2s,opacity 0.2s; white-space:nowrap; font-family:inherit; }
 .btn-add-user-top:hover { transform:translateY(-1px); opacity:0.92; }
 .users-filter-bar { display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
@@ -29,21 +27,6 @@
 .role-chip-group { display:flex; gap:6px; flex-wrap:wrap; }
 .role-chip { padding:6px 14px; border-radius:20px; border:1.5px solid rgba(0,0,0,0.10); background:#fff; color:#2c3e50; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:inherit; }
 .role-chip.active, .role-chip:hover { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border-color:transparent; }
-.fac-card { background:#fff; border:1px solid rgba(0,0,0,0.07); border-radius:12px; padding:14px 18px; margin-bottom:10px; display:flex; align-items:center; gap:14px; box-shadow:0 2px 8px rgba(0,0,0,0.05); flex-wrap:wrap; }
-.fac-avatar { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.fac-info { flex:1; min-width:0; }
-.fac-name { font-size:14px; font-weight:700; color:#1e293b; }
-.fac-meta { font-size:12px; color:#7f8c8d; margin-top:2px; }
-.btn-create-account { padding:7px 16px; background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; transition:opacity 0.2s; white-space:nowrap; font-family:inherit; }
-.btn-create-account:hover { opacity:0.9; }
-.empty-tab-msg { text-align:center; padding:48px 24px; color:#94a3b8; }
-.empty-tab-msg i { font-size:40px; opacity:0.3; display:block; margin-bottom:12px; }
-.coll-areas-section { display:none; margin-top:14px; padding:14px; background:rgba(46,204,113,0.04); border:1px solid rgba(46,204,113,0.20); border-radius:10px; }
-.coll-areas-title { font-size:12px; font-weight:700; color:#27ae60; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px; }
-.area-cb-grid { display:flex; flex-wrap:wrap; gap:8px; }
-.area-cb-lbl { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; border:1.5px solid rgba(0,0,0,0.10); background:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; color:#2c3e50; }
-.area-cb-lbl input[type="checkbox"] { accent-color:#27ae60; }
-.area-cb-lbl.checked { background:rgba(46,204,113,0.12); border-color:rgba(46,204,113,0.40); color:#27ae60; }
 .role-badge { display:inline-block; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:700; }
 .role-badge.admin     { background:rgba(10,77,140,0.10);  color:#0a4d8c; }
 .role-badge.collector { background:rgba(46,204,113,0.12); color:#27ae60; }
@@ -92,6 +75,12 @@
 .btn-submit:hover { transform:translateY(-1px); opacity:0.92; }
 .btn-cancel { display:inline-flex; align-items:center; gap:7px; padding:10px 20px; background:rgba(0,0,0,0.05); color:#4a5568; border:1px solid rgba(0,0,0,0.10); border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:background 0.2s; font-family:inherit; }
 .btn-cancel:hover { background:rgba(0,0,0,0.09); }
+.coll-areas-section { display:none; margin-top:14px; padding:14px; background:rgba(46,204,113,0.04); border:1px solid rgba(46,204,113,0.20); border-radius:10px; }
+.coll-areas-title { font-size:12px; font-weight:700; color:#27ae60; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px; }
+.area-cb-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.area-cb-lbl { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; border:1.5px solid rgba(0,0,0,0.10); background:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; color:#2c3e50; }
+.area-cb-lbl input[type="checkbox"] { accent-color:#27ae60; }
+.area-cb-lbl.checked { background:rgba(46,204,113,0.12); border-color:rgba(46,204,113,0.40); color:#27ae60; }
 .toast-success { position:fixed; top:80px; right:24px; background:#27ae60; color:#fff; padding:12px 20px; border-radius:8px; z-index:9999; font-weight:600; display:flex; align-items:center; gap:8px; box-shadow:0 4px 20px rgba(39,174,96,0.40); }
 .toast-error   { position:fixed; top:80px; right:24px; background:#e74c3c; color:#fff; padding:12px 20px; border-radius:8px; z-index:9999; font-weight:600; display:flex; align-items:center; gap:8px; }
 </style>
@@ -99,7 +88,7 @@
 @if(request('msg'))
 <div id="pageToast" class="toast-success">
     <i class="fas fa-check-circle"></i>
-    @php $msgs=['added'=>'User created successfully.','updated'=>'User updated successfully.','deleted'=>'User deleted.','farmer_account_created'=>'Portal account created for farmer.']; @endphp
+    @php $msgs=['added'=>'User created successfully.','updated'=>'User updated successfully.','deleted'=>'User deleted.']; @endphp
     {{ $msgs[request('msg')] ?? 'Action completed.' }}
 </div>
 <script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
@@ -108,7 +97,7 @@
 @if(request('err'))
 <div id="pageToast" class="toast-error">
     <i class="fas fa-exclamation-circle"></i>
-    @php $errs=['duplicate'=>'Username or email already exists.','invalid'=>'Invalid role or status.','farmer_not_found'=>'Farmer not found or inactive.']; @endphp
+    @php $errs=['duplicate'=>'Username or email already exists.','invalid'=>'Invalid role or status.']; @endphp
     {{ $errs[request('err')] ?? 'Something went wrong.' }}
 </div>
 <script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
@@ -118,23 +107,8 @@
 
     <div class="users-top-bar">
         <div class="users-tabs-group">
-            <button class="utab-btn {{ $active_tab === 'users' ? 'active' : '' }}"
-                    onclick="switchUsersTab('upane-all', this)">
+            <button class="utab-btn active" onclick="switchUsersTab('upane-all', this)">
                 <i class="fas fa-users"></i> All Users
-            </button>
-            <button class="utab-btn {{ $active_tab === 'self_reg' ? 'active' : '' }}"
-                    onclick="switchUsersTab('upane-selfreg', this)">
-                <i class="fas fa-user-clock"></i> Self-Registrations
-                @if($pending_self_reg->count() > 0)
-                    <span class="utab-badge">{{ $pending_self_reg->count() }}</span>
-                @endif
-            </button>
-            <button class="utab-btn {{ $active_tab === 'no_account' ? 'active' : '' }}"
-                    onclick="switchUsersTab('upane-noaccount', this)">
-                <i class="fas fa-user-slash"></i> No Portal Account
-                @if($farmers_no_account->count() > 0)
-                    <span class="utab-badge orange">{{ $farmers_no_account->count() }}</span>
-                @endif
             </button>
         </div>
         <button class="btn-add-user-top"
@@ -144,7 +118,7 @@
     </div>
 
     {{-- ══ ALL USERS TAB ══ --}}
-    <div class="users-tab-pane {{ $active_tab === 'users' ? 'active' : '' }}" id="upane-all">
+    <div class="users-tab-pane active" id="upane-all">
         <div class="users-filter-bar">
             <div class="users-search-box">
                 <i class="fas fa-search"></i>
@@ -234,89 +208,6 @@
                 </table>
             </div>
         </div>
-    </div>
-
-    {{-- ══ SELF-REGISTRATIONS TAB ══ --}}
-    <div class="users-tab-pane {{ $active_tab === 'self_reg' ? 'active' : '' }}" id="upane-selfreg">
-        @if($pending_self_reg->isEmpty())
-        <div class="empty-tab-msg"><i class="fas fa-inbox"></i><p>No pending self-registrations.</p></div>
-        @else
-        @foreach($pending_self_reg as $reg)
-        <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-left:4px solid #f39c12;border-radius:12px;padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-                <div>
-                    <div style="font-size:15px;font-weight:800;color:#1e293b;">
-                        {{ $reg->name }} <span style="font-weight:400;font-size:13px;color:#7f8c8d;">({{ $reg->farmer_id }})</span>
-                    </div>
-                    <div style="font-size:12px;color:#7f8c8d;margin-top:3px;">
-                        <i class="fas fa-clock"></i>
-                        {{ \Carbon\Carbon::parse($reg->submitted_at)->timezone('Asia/Manila')->format('M d, Y g:i A') }}
-                    </div>
-                </div>
-                <span style="background:rgba(243,156,18,.15);color:#e67e22;border:1px solid rgba(243,156,18,.4);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">
-                    <i class="fas fa-hourglass-half"></i> Pending Review
-                </span>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;font-size:12px;margin-bottom:12px;">
-                <div><label style="font-weight:700;color:#64748b;display:block;font-size:11px;">Email</label>{{ $reg->email ?? '—' }}</div>
-                <div><label style="font-weight:700;color:#64748b;display:block;font-size:11px;">Contact</label>{{ $reg->contact }}</div>
-                <div><label style="font-weight:700;color:#64748b;display:block;font-size:11px;">Irrigation Area</label>{{ $reg->irrigation_area }}</div>
-                <div><label style="font-weight:700;color:#64748b;display:block;font-size:11px;">Farm Size</label>{{ $reg->farm_size ? number_format($reg->farm_size,2).' ha' : '—' }}</div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <form method="POST" action="{{ route('admin.farmers.approve') }}"
-                      style="display:flex;gap:8px;align-items:center;flex:1;min-width:200px;">
-                    @csrf
-                    <input type="hidden" name="reg_id" value="{{ $reg->id }}">
-                    <input type="text" name="review_note"
-                           style="flex:1;padding:7px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;font-family:inherit;"
-                           placeholder="Optional note...">
-                    <button type="submit"
-                            style="padding:7px 18px;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;"
-                            onclick="return confirm('Approve registration for {{ addslashes($reg->name) }}?')">
-                        <i class="fas fa-check"></i> Approve
-                    </button>
-                </form>
-                <form method="POST" action="{{ route('admin.farmers.reject') }}" style="display:flex;gap:8px;">
-                    @csrf
-                    <input type="hidden" name="reg_id" value="{{ $reg->id }}">
-                    <button type="submit"
-                            style="padding:7px 18px;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;"
-                            onclick="return confirm('Reject this registration?')">
-                        <i class="fas fa-times"></i> Reject
-                    </button>
-                </form>
-            </div>
-        </div>
-        @endforeach
-        @endif
-    </div>
-
-    {{-- ══ NO PORTAL ACCOUNT TAB ══ --}}
-    <div class="users-tab-pane {{ $active_tab === 'no_account' ? 'active' : '' }}" id="upane-noaccount">
-        @if($farmers_no_account->isEmpty())
-        <div class="empty-tab-msg"><i class="fas fa-check-circle"></i><p>All active farmers have portal accounts.</p></div>
-        @else
-        @foreach($farmers_no_account as $f)
-        <div class="fac-card">
-            <div class="fac-avatar">{{ strtoupper(substr($f->name,0,1)) }}</div>
-            <div class="fac-info">
-                <div class="fac-name">{{ $f->name }}</div>
-                <div class="fac-meta">
-                    <i class="fas fa-id-card"></i> {{ $f->farmer_id }}
-                    &nbsp;·&nbsp;<i class="fas fa-map-marker-alt"></i> {{ $f->irrigation_area }}
-                    @if($f->email) &nbsp;·&nbsp;<i class="fas fa-envelope"></i> {{ $f->email }}
-                    @else &nbsp;·&nbsp;<span style="color:#e67e22;"><i class="fas fa-exclamation-circle"></i> No email</span>
-                    @endif
-                </div>
-            </div>
-            <button class="btn-create-account"
-                    onclick="openCreateAccountModal('{{ $f->farmer_id }}','{{ addslashes($f->name) }}','{{ $f->email ?? '' }}')">
-                <i class="fas fa-key"></i> Create Account
-            </button>
-        </div>
-        @endforeach
-        @endif
     </div>
 
 </section>
@@ -439,38 +330,6 @@
 </div>
 </div>
 
-{{-- ══ CREATE FARMER ACCOUNT MODAL ══ --}}
-<div class="modal-overlay" id="createAccountModal">
-<div class="modal-content modal-sm">
-    <div class="modal-header"><h3><i class="fas fa-key"></i> Create Portal Account</h3>
-        <button class="btn-close" onclick="closeModal('createAccountModal')"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="modal-form">
-        <form method="POST" action="{{ route('admin.users.createFarmerAccount') }}" autocomplete="off">
-            @csrf
-            <input type="hidden" name="farmer_id" id="cfa_farmer_id">
-            <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:10px;padding:12px 16px;margin-bottom:16px;">
-                <div style="font-weight:800;color:#15803d;font-size:14px;margin-bottom:2px;" id="cfa_farmer_name"></div>
-                <div style="color:#166534;font-size:12px;" id="cfa_farmer_id_display"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group full-width"><label>Email Address *</label>
-                    <input type="email" name="fa_email" id="cfa_email" required placeholder="farmer@email.com">
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Username *</label><input type="text" name="fa_username" id="cfa_username" required minlength="4" placeholder="e.g. jdelacruz"></div>
-                <div class="form-group"><label>Password *</label><input type="password" name="fa_password" id="cfa_password" required minlength="8" placeholder="Min. 8 characters"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="closeModal('createAccountModal')"><i class="fas fa-times"></i> Cancel</button>
-                <button type="submit" class="btn-submit"><i class="fas fa-key"></i> Create Account</button>
-            </div>
-        </form>
-    </div>
-</div>
-</div>
-
 @endsection
 
 @section('scripts')
@@ -523,25 +382,6 @@ function openModal(id) {
     if (el) el.classList.add('active');
 }
 
-// ── Create farmer account modal ───────────────────────────────
-function openCreateAccountModal(farmerId, farmerName, farmerEmail) {
-    var idEl   = document.getElementById('cfa_farmer_id');
-    var nameEl = document.getElementById('cfa_farmer_name');
-    var dispEl = document.getElementById('cfa_farmer_id_display');
-    var emailEl = document.getElementById('cfa_email');
-    var userEl  = document.getElementById('cfa_username');
-    var passEl  = document.getElementById('cfa_password');
-
-    if (idEl)    idEl.value           = farmerId;
-    if (nameEl)  nameEl.textContent   = farmerName;
-    if (dispEl)  dispEl.textContent   = 'Farmer ID: ' + farmerId;
-    if (emailEl) emailEl.value        = farmerEmail || '';
-    if (userEl)  userEl.value         = farmerName.toLowerCase().replace(/[^a-z0-9]/g,'').substring(0,15);
-    if (passEl)  passEl.value         = '';
-
-    openModal('createAccountModal');
-}
-
 // ── View user modal ───────────────────────────────────────────
 function openViewUserModal(userId) {
     fetch('{{ route("admin.users.index") }}?view=' + userId, {
@@ -580,24 +420,13 @@ function openEditUserModal(id, username, fullName, email, role, status, assigned
     openModal('editUserModal');
 }
 
-// ── Auto-switch tab from URL param ────────────────────────────
+// ── Toast messages from URL param ────────────────────────────
 (function () {
     var params = new URLSearchParams(window.location.search);
-    var tab    = params.get('tab');
     var msg    = params.get('msg');
     var err    = params.get('err');
 
-    if (tab === 'self_reg') {
-        var btn = document.querySelector('[onclick*="upane-selfreg"]');
-        if (btn) switchUsersTab('upane-selfreg', btn);
-    } else if (tab === 'no_account') {
-        var btn = document.querySelector('[onclick*="upane-noaccount"]');
-        if (btn) switchUsersTab('upane-noaccount', btn);
-    }
-
-    if (msg === 'farmer_account_created') {
-        showUsersToast('✅ Account created and welcome email sent!', 'success');
-    } else if (msg === 'added') {
+    if (msg === 'added') {
         showUsersToast('✅ User created successfully.', 'success');
     } else if (msg === 'updated') {
         showUsersToast('✅ User updated successfully.', 'success');
@@ -605,8 +434,8 @@ function openEditUserModal(id, username, fullName, email, role, status, assigned
         showUsersToast('✅ User deleted.', 'success');
     } else if (err === 'duplicate') {
         showUsersToast('❌ Username or email already exists.', 'error');
-    } else if (err === 'farmer_not_found') {
-        showUsersToast('❌ Farmer not found or inactive.', 'error');
+    } else if (err === 'invalid') {
+        showUsersToast('❌ Invalid role or status.', 'error');
     }
 })();
 
