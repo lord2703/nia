@@ -551,7 +551,6 @@
     box-shadow: 0 6px 20px rgba(46,204,113,0.4);
 }
 
-/* ---- View Modal Details ---- */
 .detail-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -595,9 +594,7 @@
     border-left-color: var(--primary-blue);
 }
 
-/* ========================================
-   Responsive
-   ======================================== */
+/* para sa responsiveness kang iba iba nga devices awright*/
 @media (max-width: 768px) {
     .section-header {
         flex-direction: column;
@@ -605,33 +602,82 @@
         gap: 15px;
     }
 
-    .btn-add-contribution { width: 100%; justify-content: center; }
+    .btn-add-contribution {
+        width: 100%;
+        justify-content: center;
+    }
 
-    .table-controls { flex-direction: column; }
-    .search-box { max-width: 100%; }
+    .table-controls {
+        flex-direction: column;
+    }
+
+    .search-box {
+        max-width: 100%;
+    }
 
     .btn-date-range,
-    .btn-filter { width: 100%; justify-content: center; }
+    .btn-filter {
+        width: 100%;
+        justify-content: center;
+    }
 
-    .date-filter-inner { flex-direction: column; align-items: stretch; }
-    .date-group { width: 100%; }
+    .date-filter-inner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .date-group {
+        width: 100%;
+    }
+
     .btn-apply,
-    .btn-clear { width: 100%; justify-content: center; }
+    .btn-clear {
+        width: 100%;
+        justify-content: center;
+    }
 
-    .form-row { grid-template-columns: 1fr; gap: 15px; }
-    .modal-footer { flex-direction: column; }
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+    }
+
     .btn-cancel,
-    .btn-submit { width: 100%; justify-content: center; }
-    .action-buttons { gap: 5px; }
-    .btn-action { width: 28px; height: 28px; font-size: 12px; }
+    .btn-submit {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .action-buttons {
+        gap: 5px;
+    }
+    
+    .btn-action {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
 
-    .detail-grid { grid-template-columns: 1fr; }
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 480px) {
-    .section-title { font-size: 22px; }
-    .modal-header h3 { font-size: 18px; }
+    .section-title {
+        font-size: 22px;
+    }
+
+    .modal-header h3 {
+        font-size: 18px;
+    }
+
     .modal-header,
     .modal-form,
-    .modal-body { padding: 20px; }
+    .modal-body {
+        padding: 20px;
+    }
 }

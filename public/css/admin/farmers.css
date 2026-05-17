@@ -149,7 +149,11 @@
     margin-bottom: 20px;
 }
 
-.table-container { overflow-x: auto; }
+.table-container { 
+    overflow-x: auto;
+    position: relative;
+    z-index: 1;
+}
 
 .data-table { width: 100%; border-collapse: collapse; }
 .data-table thead { background: linear-gradient(135deg, #0a4d8c, #1e5fa8); }
@@ -216,6 +220,7 @@
     border: none; border-radius: 8px;
     cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
+    pointer-events: auto !important;
     font-size: 13px; transition: all 0.2s;
 }
 

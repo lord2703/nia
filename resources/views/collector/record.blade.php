@@ -157,7 +157,7 @@
                             <option value="">— Select Method —</option>
                             <option value="Cash">Cash</option>
                             <option value="GCash">GCash</option>
-                            <option value="Check">Check</option>
+                            
                         </select>
                     </div>
                     <div class="form-group">

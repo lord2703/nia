@@ -9,7 +9,7 @@ use App\Models\PendingRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session; 
-
+ 
 class AuditController extends Controller
 {
     public function index(Request $request)

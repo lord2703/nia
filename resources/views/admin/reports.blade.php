@@ -73,7 +73,6 @@
     border-radius:15px;
     box-shadow:0 20px 60px rgba(0,0,0,0.4);
     flex-direction:column;
-    /* Guarantee clicks always work */
     pointer-events:auto !important;
 }
 #rptBox *{
@@ -151,14 +150,16 @@
     </div>
 </section>
 
-{{-- BACKDROP: clicking it closes the modal --}}
-<div id="rptOverlay" onclick="closeModal()"></div>
+{{-- BACKDROP --}}
+<div id="rptOverlay" onclick="document.getElementById('rptOverlay').style.display='none';document.getElementById('rptBox').style.display='none';"></div>
 
-{{-- MODAL BOX: completely independent from backdrop --}}
+{{-- MODAL BOX --}}
 <div id="rptBox" role="dialog" aria-modal="true" aria-labelledby="rptTitle">
     <div class="rpt-header">
         <h3><i class="fas fa-file-alt"></i><span id="rptTitle">Generate Report</span></h3>
-        <button type="button" class="rpt-close" onclick="closeModal()" aria-label="Close">
+        {{-- FIX: proper X close button with inline direct style manipulation --}}
+        <button type="button" class="rpt-close" aria-label="Close"
+            onclick="document.getElementById('rptOverlay').style.display='none';document.getElementById('rptBox').style.display='none';">
             <i class="fas fa-times"></i>
         </button>
     </div>
@@ -215,7 +216,8 @@
             </div>
 
             <div class="rpt-footer">
-                <button type="button" class="rpt-cancel" onclick="closeModal()">
+                <button type="button" class="rpt-cancel"
+                    onclick="document.getElementById('rptOverlay').style.display='none';document.getElementById('rptBox').style.display='none';">
                     <i class="fas fa-times"></i> Cancel
                 </button>
                 <button type="submit" id="genBtn" class="rpt-submit">
@@ -234,36 +236,22 @@
 
 @section('scripts')
 <script>
-// Override closeModal to hide whatever modal IDs exist on this page
 function closeModal() {
-    // Hide ALL possible modal IDs (covers old and new versions)
     ['generateModal','rptOverlay','rptBox','genOverlay','genBox'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
 }
 
-// Also override openGenerateModal to clear main-content pointer-events
 var _origOpenModal = window.openGenerateModal;
 window.openGenerateModal = function(reportId, reportTitle) {
-    // Clear any stuck pointer-events from navigate.js before opening
     var mc = document.querySelector('.main-content');
     if (mc) mc.style.pointerEvents = '';
     if (typeof _origOpenModal === 'function') _origOpenModal(reportId, reportTitle);
 };
 
-// Close on ESC
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeModal();
-});
-
-// Close when clicking the dark backdrop (outside the white box)
-document.addEventListener('click', function(e) {
-    var overlay = document.getElementById('rptOverlay') || document.getElementById('genOverlay');
-    if (overlay && e.target === overlay) closeModal();
-    // Also handle the old single-div modal
-    var oldModal = document.getElementById('generateModal');
-    if (oldModal && e.target === oldModal) closeModal();
 });
 </script>
 @endsection

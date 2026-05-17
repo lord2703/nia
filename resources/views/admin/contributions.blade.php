@@ -327,7 +327,6 @@
                                 <option value="">— Select Method —</option>
                                 <option value="Cash">Cash</option>
                                 <option value="GCash">GCash</option>
-                                <option value="Check">Check</option>
                             </select>
                         </div>
                     </div>
@@ -459,7 +458,6 @@
                             <option value="">— Select Method —</option>
                             <option value="Cash">Cash</option>
                             <option value="GCash">GCash</option>
-                            <option value="Check">Check</option>
                         </select>
                     </div>
                     <div class="form-group full-width"><label>Remarks</label><textarea name="remarks" id="e_remarks" rows="2"></textarea></div>

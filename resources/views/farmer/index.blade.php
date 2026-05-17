@@ -8,14 +8,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/farmer/farmer.css') }}">
 </head>
-{{--
-    ❌ REMOVE THESE — they do NOT belong in the login page head or body.
-       Each span goes inside @section('content') of its OWN blade file:
-         - resources/views/farmer/dashboard.blade.php
-         - resources/views/farmer/contributions.blade.php
-         - resources/views/farmer/notifications.blade.php
-         - resources/views/farmer/profile.blade.php
---}}
 
 <body class="auth-page">
 <div class="auth-bg">
@@ -30,6 +22,7 @@
 
 <div class="auth-container {{ session('tab','') === 'register' ? 'wide' : '' }}" id="authContainer">
 
+    {{-- Logo --}}
     <div class="auth-logo-wrap">
         <img src="{{ asset('images/nia-logo.png') }}" alt="NIA" class="auth-logo">
         <div class="auth-brand">
@@ -38,6 +31,7 @@
         </div>
     </div>
 
+    {{-- Tabs --}}
     <div class="auth-tabs">
         <button class="auth-tab {{ session('tab','login') !== 'register' ? 'active' : '' }}" onclick="switchTab('login')">
             <i class="fas fa-sign-in-alt"></i> Log In
@@ -47,17 +41,23 @@
         </button>
     </div>
 
+    {{-- Alerts --}}
     @if($errors->has('login'))
         <div class="auth-alert error"><i class="fas fa-exclamation-circle"></i> {{ $errors->first('login') }}</div>
     @endif
-    @if($errors->has('register'))
-        <div class="auth-alert error"><i class="fas fa-exclamation-circle"></i> {{ $errors->first('register') }}</div>
+    @if($errors->has('portal_username'))
+        <div class="auth-alert error"><i class="fas fa-exclamation-circle"></i> {{ $errors->first('portal_username') }}</div>
+    @endif
+    @if($errors->has('portal_password'))
+        <div class="auth-alert error"><i class="fas fa-exclamation-circle"></i> {{ $errors->first('portal_password') }}</div>
     @endif
     @if(session('success'))
         <div class="auth-alert success"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
     @endif
 
-    {{-- ══ LOGIN PANEL ══ --}}
+    {{-- ══════════════════════════════════════════
+         LOGIN PANEL
+    ══════════════════════════════════════════ --}}
     <div class="auth-panel {{ session('tab','login') !== 'register' ? 'active' : '' }}" id="panel-login">
         <form method="POST" action="{{ route('farmer.login.post') }}">
             @csrf
@@ -91,7 +91,9 @@
         <p class="auth-hint">Don't have an account? <a href="#" onclick="switchTab('register')">Register here</a></p>
     </div>
 
-    {{-- ══ REGISTER PANEL — NIA 2-Step Form ══ --}}
+    {{-- ══════════════════════════════════════════
+         REGISTER PANEL — NIA 2-Step Form
+    ══════════════════════════════════════════ --}}
     <div class="auth-panel {{ session('tab','') === 'register' ? 'active' : '' }}" id="panel-register">
 
         {{-- Stepper --}}
@@ -118,6 +120,7 @@
                     <div style="font-size:11px;color:#64748b;">Irrigators' Association, Inc.</div>
                 </div>
 
+                {{-- Pledge statement --}}
                 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:11.5px;line-height:1.7;color:#1e293b;">
                     Ako buot magpasakop bilang katapo sang
                     <strong id="fr_pledge_area">_______________</strong>
@@ -126,7 +129,7 @@
                     nga ginkasugtan sang bug-os nga katapo sang asosasyon.
                 </div>
 
-                {{-- Section I --}}
+                {{-- Section I: Personal Information --}}
                 <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
                     <i class="fas fa-user"></i> I. Personal Information
                 </div>
@@ -147,31 +150,20 @@
                     {{-- Email --}}
                     <div style="display:flex;flex-direction:column;gap:4px;">
                         <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
-                            <i class="fas fa-envelope" style="color:#16a34a;"></i>
                             EMAIL ADDRESS <span style="color:#e74c3c;">*</span>
                         </label>
                         <input type="email" name="email" id="fr_email" required
                             placeholder="yourname@gmail.com"
                             style="padding:8px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;background:#f8fffe;transition:border .2s;">
-                        <div style="font-size:10px;color:#64748b;margin-top:2px;display:flex;align-items:center;gap:4px;">
-                            <i class="fas fa-info-circle" style="color:#16a34a;font-size:9px;flex-shrink:0;"></i>
-                            Gamiton para sa portal login kag mga notipikasyon
+                        <div style="font-size:10px;color:#64748b;margin-top:2px;">
+                            <i class="fas fa-info-circle" style="color:#16a34a;font-size:9px;"></i>
+                            Gamiton para sa mga notipikasyon
                         </div>
-                    </div>
-
-                    <div style="grid-column:span 2;display:flex;flex-direction:column;gap:4px;">
-                        <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
-                            <i class="fas fa-sticky-note" style="color:#16a34a;"></i>
-                            PALANGITAN-AN MAGLUWAS SA PAGPANGUMA
-                        </label>
-                        <input type="text" name="remarks_outside_farming"
-                            placeholder="Remarks outside farming..."
-                            style="padding:8px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;background:#f8fffe;">
                     </div>
                 </div>
 
-                {{-- Section II --}}
-                <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
+                {{-- Section II: Farm Information --}}
+                <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
                     <i class="fas fa-seedling"></i> II. Farm Information
                 </div>
 
@@ -192,9 +184,9 @@
                     @include('partials.nia-form-select',['name'=>'crop_type','label'=>'CROP TYPE','options'=>['Rice','Corn','Vegetables','Mixed']])
                 </div>
 
-                {{-- Section III --}}
-                <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
-                    <i class="fas fa-file-signature"></i> III. Tenurial Status &amp; Membership Fee
+                {{-- Section III: Tenurial Status & Membership Fee --}}
+                <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
+                    <i class="fas fa-file-signature"></i> III. Tenurial Status kag Membership Fee
                 </div>
 
                 <div style="margin-bottom:10px;">
@@ -241,13 +233,15 @@
                     <input type="hidden" name="status" value="Active">
                 </div>
 
+                {{-- Ginrekomenda --}}
                 <div style="border-top:1px dashed #d1e8d9;padding-top:10px;margin-bottom:8px;font-size:11px;color:#64748b;">
                     <strong style="color:#1e293b;">Ginrekomenda ni:</strong>
                     <div style="border-bottom:1.5px solid #334155;width:260px;margin:14px 0 4px;"></div>
                     <div style="width:260px;text-align:center;font-size:11px;font-weight:700;color:#334155;">Chairman, Membership, Education and Training Committee</div>
                 </div>
 
-                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:11px;color:#92400e;line-height:1.7;margin-bottom:8px;">
+                {{-- Approval notice --}}
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:11px;color:#92400e;line-height:1.7;margin-bottom:12px;">
                     <i class="fas fa-info-circle" style="color:#d97706;margin-right:4px;"></i>
                     Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang
                     <strong id="fr_approval_area">_______________</strong>
@@ -255,6 +249,72 @@
                     <strong>{{ now()->format('F d, Y') }}</strong>.
                 </div>
 
+                {{-- ══════════════════════════════════════════
+                     Section IV: PAGHIMO SANG IYO ACCOUNT
+                ══════════════════════════════════════════ --}}
+                <div style="font-size:10px;font-weight:800;color:#0a4d8c;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(10,77,140,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
+                    <i class="fas fa-key"></i> IV. Paghimo sang Imo Account
+                </div>
+                <p style="font-size:11px;color:#64748b;margin:0 0 10px;line-height:1.6;">
+                    <i class="fas fa-info-circle" style="color:#0a4d8c;"></i>
+                    Pilion ang imo username kag password para gamiton sa pag-login pagkatapos ma-approve ang imo aplikasyon.
+                </p>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+
+                    {{-- Username (full width) --}}
+                    <div style="display:flex;flex-direction:column;gap:4px;grid-column:span 2;">
+                        <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
+                            USERNAME <span style="color:#e74c3c;">*</span>
+                        </label>
+                        <input type="text" name="portal_username" id="fr_username" required
+                            autocomplete="new-password"
+                            placeholder="e.g. juandelacruz"
+                            value="{{ old('portal_username') }}"
+                            style="padding:8px 10px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:12px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;background:#f0f9ff;">
+                        <div style="font-size:10px;color:#64748b;margin-top:2px;">
+                            <i class="fas fa-info-circle" style="color:#0a4d8c;font-size:9px;"></i>
+                            Letters, numbers, kag underscore lang. Min. 4 characters.
+                        </div>
+                    </div>
+
+                    {{-- Password --}}
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                        <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
+                            PASSWORD <span style="color:#e74c3c;">*</span>
+                        </label>
+                        <div style="position:relative;">
+                            <input type="password" name="portal_password" id="fr_password" required
+                                autocomplete="new-password"
+                                placeholder="Min. 6 characters"
+                                style="padding:8px 36px 8px 10px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:12px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;background:#f0f9ff;">
+                            <button type="button" onclick="frTogglePw('fr_password',this)"
+                                style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748b;font-size:13px;padding:0;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Confirm Password --}}
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                        <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
+                            CONFIRM PASSWORD <span style="color:#e74c3c;">*</span>
+                        </label>
+                        <div style="position:relative;">
+                            <input type="password" id="fr_confirm" required
+                                autocomplete="new-password"
+                                placeholder="Re-enter password"
+                                style="padding:8px 36px 8px 10px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:12px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;background:#f0f9ff;">
+                            <button type="button" onclick="frTogglePw('fr_confirm',this)"
+                                style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748b;font-size:13px;padding:0;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                {{-- Next button --}}
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(22,163,74,.1);">
                     <p style="font-size:12px;color:#94a3b8;margin:0;">
                         Already have an account? <a href="#" onclick="switchTab('login')" style="color:#16a34a;font-weight:700;">Log in here</a>
@@ -267,7 +327,7 @@
 
             </div>{{-- /farmerRegStep1 --}}
 
-            {{-- ══ STEP 2 ══ --}}
+            {{-- ══ STEP 2: Kasugtanan sa Pagpamiembro ══ --}}
             <div id="farmerRegStep2" style="display:none;">
 
                 <div style="background:#fff;border:1px solid #e2f0e8;border-radius:10px;padding:20px 24px;font-size:12px;line-height:1.8;color:#1e293b;max-height:420px;overflow-y:auto;margin-bottom:14px;">
@@ -294,31 +354,26 @@
                         <li>Sa pag-asumer sa mga responsibilidad, pagsunod kag pagsakdag sang mga kondisyones kag kasugtanan nga ginpasar sang NIA kag IA.</li>
                     </ol>
 
-                    <p>Sa pagmatuod, ako nagapirma sang akon ngalan sa sin inga adlaw, petsa ___ sang ___________, ____.</p>
+                    <p>Sa pagmatuod, ako nagapirma sang akon ngalan sa sining adlaw, petsa ___ sang ___________, ____.</p>
 
-                    <div style="display:flex;justify-content:flex-end;margin-top:24px;">
-                        <div style="text-align:center;min-width:200px;">
-                            <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">Aplikante/Mangunguma</div>
-                            <div style="font-weight:800;font-size:13px;" id="fr_ag_sig">_______________</div>
+                    <div style="display:flex;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px dashed #d1e8d9;">
+                        <div style="text-align:center;">
+                            <div style="width:200px;border-bottom:1.5px solid #334155;margin-bottom:4px;"></div>
+                            <div style="font-size:11px;color:#64748b;">NIA Representative</div>
+                            <div style="font-size:12px;font-weight:700;color:#1e293b;">_______________</div>
                         </div>
-                    </div>
-
-                    <div style="margin-top:20px;">
-                        <div style="font-size:11px;font-style:italic;color:#64748b;margin-bottom:12px;">Upod ang akon pahanugot:</div>
-                        <div style="display:flex;justify-content:space-between;gap:20px;">
-                            <div style="text-align:center;flex:1;">
-                                <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">Bana/Asawa</div>
-                            </div>
-                            <div style="text-align:center;flex:1;">
-                                <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">Saksi/Tag-iya</div>
-                            </div>
+                        <div style="text-align:center;">
+                            <div style="width:200px;border-bottom:1.5px solid #334155;margin-bottom:4px;"></div>
+                            <div style="font-size:11px;color:#64748b;">Aplikante/Mangunguma</div>
+                            <div style="font-size:12px;font-weight:700;color:#1e293b;" id="fr_ag_sig">_______________</div>
                         </div>
                     </div>
                 </div>
 
-                <div style="display:flex;gap:10px;">
+                {{-- Step 2 buttons --}}
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
                     <button type="button" onclick="farmerRegGoStep1()"
-                        style="padding:9px 16px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
+                        style="padding:10px 18px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                         <i class="fas fa-arrow-left"></i> Back
                     </button>
                     <button type="submit"
@@ -336,14 +391,25 @@
 
 <script src="{{ asset('js/farmer/farmer.js') }}"></script>
 <script>
-// ── Registration 2-step navigation ───────────────────────────
+// ── Toggle password visibility (registration fields) ──────────
+function frTogglePw(inputId, btn) {
+    var inp = document.getElementById(inputId);
+    if (!inp) return;
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    var icon = btn.querySelector('i');
+    if (icon) icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+
+// ── Step 2: validate then show agreement ──────────────────────
 function farmerRegGoStep2() {
+    // Required personal fields
     var required = ['fr_name', 'fr_dob', 'fr_contact', 'fr_email'];
     var labels   = {
         fr_name:    'Ngalan sang Mangunguma (Full Name)',
         fr_dob:     'Petsa (Date of Birth)',
         fr_contact: 'Contact Number',
-        fr_email:   'Email Address'
+        fr_email:   'Email Address',
     };
     var missing = required.filter(function(id) {
         var el = document.getElementById(id);
@@ -353,8 +419,21 @@ function farmerRegGoStep2() {
         alert('Please fill in:\n• ' + missing.map(function(id) { return labels[id]; }).join('\n• '));
         return;
     }
+
     var area = document.getElementById('fr_area');
     if (!area || !area.value) { alert('Please select Irrigation Area.'); return; }
+
+    // Portal credentials validation
+    var username = (document.getElementById('fr_username')?.value || '').trim();
+    var password = document.getElementById('fr_password')?.value  || '';
+    var confirm  = document.getElementById('fr_confirm')?.value   || '';
+
+    if (!username) { alert('Please enter a username for your account.'); return; }
+    if (username.length < 4) { alert('Username must be at least 4 characters.'); return; }
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) { alert('Username can only contain letters, numbers, and underscores.'); return; }
+    if (!password) { alert('Please enter a password.'); return; }
+    if (password.length < 6) { alert('Password must be at least 6 characters.'); return; }
+    if (password !== confirm) { alert('Passwords do not match. Please re-enter.'); return; }
 
     // Auto-calculate age
     var dob = document.getElementById('fr_dob').value;
@@ -374,12 +453,12 @@ function farmerRegGoStep2() {
     var petsa   = today.getDate() + ' sang ' + months[today.getMonth()] + ', ' + today.getFullYear();
 
     function s(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
-    s('fr_ag_petsa',  petsa);
-    s('fr_ag_name',   name);
-    s('fr_ag_addr',   address);
-    s('fr_ag_area',   areaVal + ' Irrigators\' Association, Inc.');
-    s('fr_ag_area2',  areaVal);
-    s('fr_ag_sig',    name);
+    s('fr_ag_petsa',      petsa);
+    s('fr_ag_name',       name);
+    s('fr_ag_addr',       address);
+    s('fr_ag_area',       areaVal + ' Irrigators\' Association, Inc.');
+    s('fr_ag_area2',      areaVal);
+    s('fr_ag_sig',        name);
     s('fr_pledge_area',   areaVal);
     s('fr_approval_area', areaVal);
 
@@ -397,6 +476,7 @@ function farmerRegGoStep2() {
     document.getElementById('authContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// ── Step 1: go back ───────────────────────────────────────────
 function farmerRegGoStep1() {
     document.getElementById('farmerRegStep1').style.display = 'block';
     document.getElementById('farmerRegStep2').style.display = 'none';
@@ -411,7 +491,7 @@ function farmerRegGoStep1() {
     document.getElementById('authContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// Auto-calculate age + update pledge area on field change
+// ── Auto-calculate age when DOB changes ──────────────────────
 document.addEventListener('DOMContentLoaded', function () {
     var dobEl  = document.getElementById('fr_dob');
     var areaEl = document.getElementById('fr_area');

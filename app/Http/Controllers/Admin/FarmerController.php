@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Farmer;
+use App\Models\AdminUser;
 use App\Models\PendingRegistration;
 use App\Models\IrrigationArea;
-use App\Models\AdminUser;
 use App\Models\Notification;
 use App\Helpers\AuditHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\DB;
 
 class FarmerController extends Controller
 {
@@ -24,14 +24,14 @@ class FarmerController extends Controller
             ->where('review_status', 'pending')
             ->orderBy('submitted_at', 'desc')
             ->get();
-        $all_registrations = PendingRegistration::with('submittedBy')
+        $all_registrations = PendingRegistration::with('submittedBy', 'reviewedBy')
             ->orderBy('submitted_at', 'desc')
             ->get();
 
         $last_farmer  = Farmer::orderBy('id', 'desc')->value('farmer_id');
         $last_pending = PendingRegistration::orderBy('id', 'desc')->value('farmer_id');
         $nums = [1];
-        if ($last_farmer && preg_match('/F(\d+)/', $last_farmer, $m)) $nums[] = (int)$m[1] + 1;
+        if ($last_farmer  && preg_match('/F(\d+)/', $last_farmer,  $m)) $nums[] = (int)$m[1] + 1;
         if ($last_pending && preg_match('/F(\d+)/', $last_pending, $m)) $nums[] = (int)$m[1] + 1;
         $next_farmer_id = 'F' . str_pad(max($nums), 3, '0', STR_PAD_LEFT);
 
@@ -44,33 +44,38 @@ class FarmerController extends Controller
     public function store(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $d = $request->all();
+        $d       = $request->all();
 
-        Farmer::create([
-            'farmer_id'           => $d['farmer_id'] ?? null,
-            'name'                => $d['name'] ?? null,
-            'irrigation_area'     => $d['irrigation_area'] ?? null,
-            'contact'             => $d['contact'] ?? null,
-            'email'               => $d['email'] ?? null,
-            'date_of_birth'       => $d['date_of_birth'] ?? null,
-            'address'             => $d['address'] ?? null,
-            'farm_size'           => $d['farm_size'] ?? null,
-            'crop_type'           => $d['crop_type'] ?? null,
-            'notes'               => $d['notes'] ?? null,
-            'status'              => $d['status'] ?? 'Active',
-            'civil_status'        => $d['civil_status'] ?? null,
-            'occupation'          => $d['occupation'] ?? null,
-            'education'           => $d['education'] ?? null,
-            'spouse_name'         => $d['spouse_name'] ?? null,
-            'num_children'        => $d['num_children'] ?? null,
-            'birthplace'          => $d['birthplace'] ?? null,
-            'tenurial_status'     => $d['tenurial_status'] ?? null,
-            'position_in_ia'      => $d['position_in_ia'] ?? null,
-            'owner_name'          => $d['owner_name'] ?? null,
-            'owner_address'       => $d['owner_address'] ?? null,
-            'membership_fee_paid' => $d['membership_fee_paid'] ?? null,
-            'receipt_no'          => $d['receipt_no'] ?? null,
-            'date_of_payment'     => $d['date_of_payment'] ?? null,
+        // Handle tenurial_status if sent as array
+        if (is_array($d['tenurial_status'] ?? null)) {
+            $d['tenurial_status'] = implode(', ', $d['tenurial_status']);
+        }
+
+        $farmer = Farmer::create([
+            'farmer_id'           => $d['farmer_id']           ?? null,
+            'name'                => $d['name']                 ?? null,
+            'irrigation_area'     => $d['irrigation_area']      ?? null,
+            'contact'             => $d['contact']              ?? null,
+            'email'               => $d['email']                ?: null,
+            'date_of_birth'       => $d['date_of_birth']        ?: null,
+            'address'             => $d['address']              ?: null,
+            'farm_size'           => $d['farm_size']            ?: null,
+            'crop_type'           => $d['crop_type']            ?: null,
+            'notes'               => $d['notes']                ?: null,
+            'status'              => $d['status']               ?? 'Active',
+            'civil_status'        => $d['civil_status']         ?: null,
+            'occupation'          => $d['occupation']           ?: null,
+            'education'           => $d['education']            ?: null,
+            'spouse_name'         => $d['spouse_name']          ?: null,
+            'num_children'        => $d['num_children']         ?: null,
+            'birthplace'          => $d['birthplace']           ?: null,
+            'tenurial_status'     => $d['tenurial_status']      ?: null,
+            'position_in_ia'      => $d['position_in_ia']       ?: null,
+            'owner_name'          => $d['owner_name']           ?: null,
+            'owner_address'       => $d['owner_address']        ?: null,
+            'membership_fee_paid' => $d['membership_fee_paid']  ?: null,
+            'receipt_no'          => $d['receipt_no']           ?: null,
+            'date_of_payment'     => $d['date_of_payment']      ?: null,
             'total_paid'          => 0,
         ]);
 
@@ -78,39 +83,90 @@ class FarmerController extends Controller
             "Registered new farmer: {$d['name']} (ID: {$d['farmer_id']}, Area: {$d['irrigation_area']})",
             $adminId);
 
+        // ── Optional: create portal account ──────────────────────────
+        $username = trim($d['portal_username'] ?? '');
+        $password = $d['portal_password'] ?? '';
+
+        if ($username && $password) {
+            $farmerEmail = $farmer->email;
+
+            // Check for duplicate username
+            $dupUser = AdminUser::where('username', $username)->exists();
+            if ($dupUser) {
+                // Farmer was saved; just skip account creation and warn via redirect
+                return redirect()->route('admin.farmers.index', [
+                    'msg' => 'added',
+                    'warn' => 'username_taken',
+                ]);
+            }
+
+            AdminUser::create([
+                'username'  => $username,
+                'password'  => Hash::make($password),
+                'full_name' => $farmer->name,
+                'email'     => $farmerEmail ?: ($username . '@nia.local'),
+                'role'      => 'farmer',
+                'status'    => 'active',
+                'farmer_id' => $farmer->farmer_id,
+            ]);
+
+            AuditHelper::log('Create Farmer Account', 'Users',
+                "Created portal account '$username' for farmer {$farmer->name} (ID: {$farmer->farmer_id})",
+                $adminId);
+
+            // Send welcome email if farmer has an email address
+            if ($farmerEmail) {
+                try {
+                    $farmerName = $farmer->name;
+                    $loginUrl   = url('/login');
+
+                    $html = view('emails.farmer_account_created', compact(
+                        'farmerName', 'username', 'password', 'loginUrl'
+                    ))->render();
+
+                    \Mail::html($html, function ($message) use ($farmerEmail, $farmerName) {
+                        $message->to($farmerEmail, $farmerName)
+                                ->subject('Your NIA Portal Account Has Been Created');
+                    });
+                } catch (\Exception $e) {
+                    \Log::warning('Farmer account email failed for ' . $farmerEmail . ': ' . $e->getMessage());
+                }
+            }
+        }
+
         return redirect()->route('admin.farmers.index', ['msg' => 'added']);
     }
 
     public function update(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $f = $request->all();
+        $f       = $request->all();
 
         Farmer::where('farmer_id', $f['farmer_id'])->update([
-            'name'                => $f['name'] ?? null,
-            'irrigation_area'     => $f['irrigation_area'] ?? null,
-            'contact'             => $f['contact'] ?? null,
-            'email'               => $f['email'] ?? null,
-            'date_of_birth'       => $f['date_of_birth'] ?? null,
-            'address'             => $f['address'] ?? null,
-            'farm_size'           => $f['farm_size'] ?? null,
-            'crop_type'           => $f['crop_type'] ?? null,
-            'status'              => $f['status'] ?? 'Active',
-            'total_paid'          => $f['total_paid'] ?? 0,
-            'notes'               => $f['notes'] ?? null,
-            'civil_status'        => $f['civil_status'] ?? null,
-            'occupation'          => $f['occupation'] ?? null,
-            'education'           => $f['education'] ?? null,
-            'spouse_name'         => $f['spouse_name'] ?? null,
-            'num_children'        => $f['num_children'] ?? null,
-            'birthplace'          => $f['birthplace'] ?? null,
-            'tenurial_status'     => $f['tenurial_status'] ?? null,
-            'position_in_ia'      => $f['position_in_ia'] ?? null,
-            'owner_name'          => $f['owner_name'] ?? null,
-            'owner_address'       => $f['owner_address'] ?? null,
+            'name'                => $f['name']                ?? null,
+            'irrigation_area'     => $f['irrigation_area']     ?? null,
+            'contact'             => $f['contact']             ?? null,
+            'email'               => $f['email']               ?? null,
+            'date_of_birth'       => $f['date_of_birth']       ?? null,
+            'address'             => $f['address']             ?? null,
+            'farm_size'           => $f['farm_size']           ?? null,
+            'crop_type'           => $f['crop_type']           ?? null,
+            'status'              => $f['status']              ?? 'Active',
+            'total_paid'          => $f['total_paid']          ?? 0,
+            'notes'               => $f['notes']               ?? null,
+            'civil_status'        => $f['civil_status']        ?? null,
+            'occupation'          => $f['occupation']          ?? null,
+            'education'           => $f['education']           ?? null,
+            'spouse_name'         => $f['spouse_name']         ?? null,
+            'num_children'        => $f['num_children']        ?? null,
+            'birthplace'          => $f['birthplace']          ?? null,
+            'tenurial_status'     => $f['tenurial_status']     ?? null,
+            'position_in_ia'      => $f['position_in_ia']      ?? null,
+            'owner_name'          => $f['owner_name']          ?? null,
+            'owner_address'       => $f['owner_address']       ?? null,
             'membership_fee_paid' => $f['membership_fee_paid'] ?? null,
-            'receipt_no'          => $f['receipt_no'] ?? null,
-            'date_of_payment'     => $f['date_of_payment'] ?? null,
+            'receipt_no'          => $f['receipt_no']          ?? null,
+            'date_of_payment'     => $f['date_of_payment']     ?? null,
         ]);
 
         AuditHelper::log('Edit Farmer', 'Farmers',
@@ -129,6 +185,9 @@ class FarmerController extends Controller
 
         Farmer::where('farmer_id', $farmerId)->delete();
 
+        // Also remove linked portal account if it exists
+        AdminUser::where('farmer_id', $farmerId)->where('role', 'farmer')->delete();
+
         AuditHelper::log('Delete Farmer', 'Farmers',
             "Deleted farmer: $fname (ID: $farmerId)", $adminId);
 
@@ -142,21 +201,48 @@ class FarmerController extends Controller
             ->where('review_status', 'pending')->first();
 
         if ($reg) {
+            // ── Create portal account if farmer set credentials during self-registration ──
+            if ($reg->portal_username && $reg->portal_password_hash) {
+                $dupUser = AdminUser::where('username', $reg->portal_username)->exists();
+                if (!$dupUser) {
+                    AdminUser::create([
+                        'username'  => $reg->portal_username,
+                        'password'  => $reg->portal_password_hash, // already hashed
+                        'full_name' => $reg->name,
+                        'email'     => $reg->email ?: ($reg->portal_username . '@nia.local'),
+                        'role'      => 'farmer',
+                        'status'    => 'active',
+                        'farmer_id' => $reg->farmer_id,
+                    ]);
+                }
+            }
+
             Farmer::create([
-                'farmer_id' => $reg->farmer_id, 'name' => $reg->name,
-                'irrigation_area' => $reg->irrigation_area, 'contact' => $reg->contact,
-                'email' => $reg->email, 'date_of_birth' => $reg->date_of_birth,
-                'address' => $reg->address, 'farm_size' => $reg->farm_size,
-                'crop_type' => $reg->crop_type, 'notes' => $reg->notes,
-                'status' => $reg->status, 'civil_status' => $reg->civil_status,
-                'occupation' => $reg->occupation, 'education' => $reg->education,
-                'spouse_name' => $reg->spouse_name, 'num_children' => $reg->num_children,
-                'birthplace' => $reg->birthplace, 'tenurial_status' => $reg->tenurial_status,
-                'position_in_ia' => $reg->position_in_ia, 'owner_name' => $reg->owner_name,
-                'owner_address' => $reg->owner_address,
+                'farmer_id'           => $reg->farmer_id,
+                'name'                => $reg->name,
+                'irrigation_area'     => $reg->irrigation_area,
+                'contact'             => $reg->contact,
+                'email'               => $reg->email,
+                'date_of_birth'       => $reg->date_of_birth,
+                'address'             => $reg->address,
+                'farm_size'           => $reg->farm_size,
+                'crop_type'           => $reg->crop_type,
+                'notes'               => $reg->notes,
+                'status'              => $reg->status,
+                'civil_status'        => $reg->civil_status,
+                'occupation'          => $reg->occupation,
+                'education'           => $reg->education,
+                'spouse_name'         => $reg->spouse_name,
+                'num_children'        => $reg->num_children,
+                'birthplace'          => $reg->birthplace,
+                'tenurial_status'     => $reg->tenurial_status,
+                'position_in_ia'      => $reg->position_in_ia,
+                'owner_name'          => $reg->owner_name,
+                'owner_address'       => $reg->owner_address,
                 'membership_fee_paid' => $reg->membership_fee_paid,
-                'receipt_no' => $reg->receipt_no, 'date_of_payment' => $reg->date_of_payment,
-                'total_paid' => 0,
+                'receipt_no'          => $reg->receipt_no,
+                'date_of_payment'     => $reg->date_of_payment,
+                'total_paid'          => 0,
             ]);
 
             $reg->update([
@@ -242,21 +328,31 @@ class FarmerController extends Controller
                 $exists = Farmer::where('farmer_id', $reg->farmer_id)->exists();
                 if (!$exists) {
                     Farmer::create([
-                        'farmer_id' => $reg->farmer_id, 'name' => $reg->name,
-                        'irrigation_area' => $reg->irrigation_area, 'contact' => $reg->contact,
-                        'email' => $reg->email, 'date_of_birth' => $reg->date_of_birth,
-                        'address' => $reg->address, 'farm_size' => $reg->farm_size,
-                        'crop_type' => $reg->crop_type, 'notes' => $reg->notes,
-                        'status' => $reg->status, 'civil_status' => $reg->civil_status,
-                        'occupation' => $reg->occupation, 'education' => $reg->education,
-                        'spouse_name' => $reg->spouse_name, 'num_children' => $reg->num_children,
-                        'birthplace' => $reg->birthplace, 'tenurial_status' => $reg->tenurial_status,
-                        'position_in_ia' => $reg->position_in_ia, 'owner_name' => $reg->owner_name,
-                        'owner_address' => $reg->owner_address,
+                        'farmer_id'           => $reg->farmer_id,
+                        'name'                => $reg->name,
+                        'irrigation_area'     => $reg->irrigation_area,
+                        'contact'             => $reg->contact,
+                        'email'               => $reg->email,
+                        'date_of_birth'       => $reg->date_of_birth,
+                        'address'             => $reg->address,
+                        'farm_size'           => $reg->farm_size,
+                        'crop_type'           => $reg->crop_type,
+                        'notes'               => $reg->notes,
+                        'status'              => $reg->status,
+                        'civil_status'        => $reg->civil_status,
+                        'occupation'          => $reg->occupation,
+                        'education'           => $reg->education,
+                        'spouse_name'         => $reg->spouse_name,
+                        'num_children'        => $reg->num_children,
+                        'birthplace'          => $reg->birthplace,
+                        'tenurial_status'     => $reg->tenurial_status,
+                        'position_in_ia'      => $reg->position_in_ia,
+                        'owner_name'          => $reg->owner_name,
+                        'owner_address'       => $reg->owner_address,
                         'membership_fee_paid' => $reg->membership_fee_paid,
-                        'receipt_no' => $reg->receipt_no,
-                        'date_of_payment' => $reg->date_of_payment,
-                        'total_paid' => 0,
+                        'receipt_no'          => $reg->receipt_no,
+                        'date_of_payment'     => $reg->date_of_payment,
+                        'total_paid'          => 0,
                     ]);
                 }
             }

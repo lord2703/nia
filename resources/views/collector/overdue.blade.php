@@ -171,7 +171,7 @@
                     <option value="Cash">Cash</option>
                     <option value="Bank Transfer">Bank Transfer</option>
                     <option value="GCash">GCash</option>
-                    <option value="Check">Check</option>
+                    
                 </select>
             </div>
         </div>

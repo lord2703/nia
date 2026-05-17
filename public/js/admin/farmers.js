@@ -1,6 +1,5 @@
 // ============================================================
 // FILE: public/js/admin/farmers.js
-// All admin farmers page functions
 // ============================================================
 
 // ── Modal helpers ─────────────────────────────────────────────
@@ -18,22 +17,27 @@ function switchTab(tabId, btn) {
 }
 
 // ── View farmer details ───────────────────────────────────────
-function openView(f) {
+// Renamed to openFarmerView to avoid collision with contributions.js openView
+function openFarmerView(f) {
     var fields = [
         ['Farmer ID',       f.farmer_id],
         ['Name',            f.name],
         ['Irrigation Area', f.irrigation_area],
         ['Contact',         f.contact],
         ['Email',           f.email || '—'],
+        ['Date of Birth',   f.date_of_birth || '—'],
         ['Farm Size',       f.farm_size ? f.farm_size + ' ha' : '—'],
         ['Crop Type',       f.crop_type || '—'],
         ['Civil Status',    f.civil_status || '—'],
         ['Occupation',      f.occupation || '—'],
         ['Birthplace',      f.birthplace || '—'],
         ['Address',         f.address || '—'],
+        ['Spouse',          f.spouse_name || '—'],
+        ['No. of Children', f.num_children ?? '—'],
         ['Tenurial Status', f.tenurial_status || '—'],
         ['Status',          '<span class="status-badge ' + (f.status||'').toLowerCase() + '">' + (f.status||'—') + '</span>'],
         ['Total Paid',      '₱' + Number(f.total_paid||0).toLocaleString('en-PH', {minimumFractionDigits:2})],
+        ['Portal Account',  f.has_account ? '<span style="color:#27ae60;font-weight:700;"><i class="fas fa-check-circle"></i> Active</span>' : '<span style="color:#94a3b8;">None</span>'],
     ];
     var html = '<div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">';
     fields.forEach(function(pair) {
@@ -46,7 +50,8 @@ function openView(f) {
 }
 
 // ── Edit farmer — populate modal ─────────────────────────────
-function openEdit(f) {
+// Renamed to openFarmerEdit to avoid collision with contributions.js openEdit
+function openFarmerEdit(f) {
     document.getElementById('ef_farmer_id').value  = f.farmer_id  || '';
     document.getElementById('ef_name').value        = f.name       || '';
     document.getElementById('ef_contact').value     = f.contact    || '';
@@ -85,6 +90,134 @@ function openEditHistory(reg) {
     document.getElementById('editHistoryModal')?.classList.add('active');
 }
 
+// ── View submitted registration form ─────────────────────────
+function openViewRegForm(reg) {
+    var fld = function(label, val) {
+        if (!val) return '';
+        return '<div style="margin-bottom:10px;">'
+            + '<span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;">' + label + '</span>'
+            + '<span style="font-size:13px;font-weight:600;color:#1e293b;">' + val + '</span>'
+            + '</div>';
+    };
+    var html = '<div style="padding:16px 20px;">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+        + fld('Farmer ID',      reg.farmer_id)
+        + fld('Full Name',      reg.name)
+        + fld('Contact',        reg.contact)
+        + fld('Email',          reg.email)
+        + fld('Date of Birth',  reg.date_of_birth)
+        + fld('Birthplace',     reg.birthplace)
+        + fld('Civil Status',   reg.civil_status)
+        + fld('Occupation',     reg.occupation)
+        + fld('Education',      reg.education)
+        + fld('Spouse',         reg.spouse_name)
+        + fld('No. of Children',reg.num_children)
+        + fld('Irrigation Area',reg.irrigation_area)
+        + fld('Farm Size',      reg.farm_size ? reg.farm_size + ' ha' : null)
+        + fld('Crop Type',      reg.crop_type)
+        + fld('Tenurial Status',reg.tenurial_status)
+        + fld('Owner Name',     reg.owner_name)
+        + fld('Membership Fee', reg.membership_fee_paid ? '₱' + Number(reg.membership_fee_paid).toLocaleString('en-PH', {minimumFractionDigits:2}) : null)
+        + fld('Receipt No.',    reg.receipt_no)
+        + fld('Date of Payment',reg.date_of_payment)
+        + fld('Status',         reg.status)
+        + '</div>'
+        + '</div>';
+
+    document.getElementById('viewRegFormBody').innerHTML = html;
+    document.getElementById('viewRegFormModal')?.classList.add('active');
+}
+
+// ── Add Farmer: open modal + reset to step 1 ─────────────────
+function openAddFarmerModal() {
+    var form = document.getElementById('addFarmerForm');
+    if (form) form.reset();
+    niaAdminGoStep1();
+    document.getElementById('addFarmerModal')?.classList.add('active');
+}
+
+// ── NIA 2-step: go to step 1 ─────────────────────────────────
+function niaAdminGoStep1() {
+    document.getElementById('niaAdminStep1').style.display = 'block';
+    document.getElementById('niaAdminStep2').style.display = 'none';
+    document.getElementById('niaAdminStep1Btns').style.display = 'flex';
+    document.getElementById('niaAdminStep2Btns').style.display = 'none';
+}
+
+// ── NIA 2-step: go to step 2 ─────────────────────────────────
+function niaAdminGoStep2() {
+    var required = [
+        'admin_reg_farmer_id', 'admin_reg_name', 'admin_reg_address',
+        'admin_reg_contact',   'admin_reg_dob',  'admin_reg_birthplace', 'admin_reg_area'
+    ];
+    var labels = {
+        admin_reg_farmer_id:  'Farmer ID',
+        admin_reg_name:       'Full Name',
+        admin_reg_address:    'Address',
+        admin_reg_contact:    'Contact Number',
+        admin_reg_dob:        'Date of Birth',
+        admin_reg_birthplace: 'Birthplace',
+        admin_reg_area:       'Irrigation Area',
+    };
+    var missing = required.filter(function(id) {
+        var el = document.getElementById(id);
+        return !el || !el.value.trim();
+    });
+    if (missing.length > 0) {
+        alert('Please fill in: ' + missing.map(function(id) { return labels[id]; }).join(', '));
+        return;
+    }
+
+    // Validate portal access fields if username is filled
+    var username = (document.getElementById('admin_reg_username')?.value || '').trim();
+    var password = document.getElementById('admin_reg_password')?.value || '';
+    var confirm  = document.getElementById('admin_reg_confirm')?.value  || '';
+    if (username) {
+        if (!password) {
+            alert('Please enter a password for the portal account.');
+            return;
+        }
+        if (password.length < 6) {
+            alert('Password must be at least 6 characters.');
+            return;
+        }
+        if (password !== confirm) {
+            alert('Passwords do not match.');
+            return;
+        }
+    }
+
+    // Auto-calc age
+    var dob = document.getElementById('admin_reg_dob')?.value;
+    if (dob) {
+        var age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 24 * 3600 * 1000));
+        var ageEl = document.getElementById('admin_reg_age');
+        if (ageEl && (!ageEl.value || parseInt(ageEl.value) === 0)) {
+            ageEl.value = age > 0 ? age : '';
+        }
+    }
+
+    // Populate agreement fields in step 2
+    var name    = document.getElementById('admin_reg_name')?.value.trim()    || '_______________';
+    var address = document.getElementById('admin_reg_address')?.value.trim() || '_______________';
+    var area    = document.getElementById('admin_reg_area')?.value            || '_______________';
+
+    var setEl = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+    setEl('ag2_name',  name);
+    setEl('ag2_addr',  address);
+    setEl('ag2_area',  area);
+    setEl('ag2_area2', area);
+    setEl('ag2_sig',   name);
+
+    document.getElementById('niaAdminStep1').style.display = 'none';
+    document.getElementById('niaAdminStep2').style.display = 'block';
+    document.getElementById('niaAdminStep1Btns').style.display = 'none';
+    document.getElementById('niaAdminStep2Btns').style.display = 'flex';
+}
+
 // ── Reject registration ───────────────────────────────────────
 function rejectReg(regId) {
     var note = prompt('Reason for rejection (optional):');
@@ -116,182 +249,19 @@ function applyFilters() {
     });
 }
 
-// ── Age helper: calculate from date_of_birth string ──────────
-// Used in openViewRegForm() — there is no 'age' column in DB.
-function calcAge(dob) {
-    if (!dob) return null;
-    var age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 24 * 3600 * 1000));
-    return age > 0 ? String(age) : null;
+function toggleEl(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
 }
 
-// ── View submitted registration form (read-only) ─────────────
-function openViewRegForm(reg) {
-    var body = document.getElementById('viewRegFormBody');
-    if (!body) return;
-
-    var fld = function(label, val) {
-        return '<div><span style="font-size:10px;font-weight:700;color:#64748b;display:block;text-transform:uppercase;letter-spacing:.4px;">'
-             + label + '</span><span style="font-size:13px;color:#1e293b;font-weight:600;">' + (val || '—') + '</span></div>';
-    };
-
-    body.innerHTML =
-        '<div style="padding:20px 24px;">'
-        + '<div style="background:linear-gradient(135deg,#16a34a,#2ecc71);color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">'
-        + '<div style="width:42px;height:42px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0;">'
-        + (reg.name || '?').charAt(0).toUpperCase()
-        + '</div>'
-        + '<div><div style="font-size:15px;font-weight:800;">' + (reg.name || '—') + '</div>'
-        + '<div style="font-size:12px;opacity:.85;">' + (reg.farmer_id || '—') + ' · ' + (reg.irrigation_area || '—') + '</div></div>'
-        + '</div>'
-
-        // ── Section I: Personal Information ──
-        + '<div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.8px;padding:6px 0;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:12px;">Personal Information</div>'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">'
-        + fld('Farmer ID',       reg.farmer_id)
-        + fld('Full Name',       reg.name)
-        + fld('Date of Birth',   reg.date_of_birth)
-        + fld('Age',             calcAge(reg.date_of_birth))   // ← FIXED: computed from DOB, not reg.age
-        + fld('Civil Status',    reg.civil_status)
-        + fld('Birthplace',      reg.birthplace)
-        + fld('Contact',         reg.contact)
-        + fld('Email',           reg.email)
-        + '<div style="grid-column:span 2;">' + fld('Address', reg.address) + '</div>'
-        + fld('Occupation',      reg.occupation)
-        + fld('Education',       reg.education)
-        + fld('Spouse Name',     reg.spouse_name)
-        + fld('No. of Children', reg.num_children)
-        + '</div>'
-
-        // ── Section II: Farm Information ──
-        + '<div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.8px;padding:6px 0;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:12px;">Farm Information</div>'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">'
-        + fld('Irrigation Area', reg.irrigation_area)
-        + fld('Farm Size',       reg.farm_size ? reg.farm_size + ' ha' : null)
-        + fld('Crop Type',       reg.crop_type)
-        + fld('Position in IA',  reg.position_in_ia)
-        + '</div>'
-
-        // ── Section III: Tenurial & Membership ──
-        + '<div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.8px;padding:6px 0;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:12px;">Tenurial &amp; Membership</div>'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'
-        + fld('Tenurial Status', reg.tenurial_status)
-        + fld('Owner Name',      reg.owner_name)
-        + fld('Membership Fee',  reg.membership_fee_paid ? '₱' + Number(reg.membership_fee_paid).toLocaleString('en-PH', {minimumFractionDigits:2}) : null)
-        + fld('Receipt No.',     reg.receipt_no)
-        + fld('Date of Payment', reg.date_of_payment)
-        + fld('Status',          reg.status)
-        + '</div>'
-        + '</div>';
-
-    document.getElementById('viewRegFormModal')?.classList.add('active');
-}
-
-// ── Add Farmer: open modal + reset to step 1 ─────────────────
-function openAddFarmerModal() {
-    var form = document.getElementById('addFarmerForm');
-    if (form) form.reset();
-    niaAdminGoStep1();
-    document.getElementById('addFarmerModal')?.classList.add('active');
-}
-
-// ── NIA 2-step: go to step 2 ─────────────────────────────────
-function niaAdminGoStep2() {
-    var required = [
-        'admin_reg_farmer_id', 'admin_reg_name', 'admin_reg_address',
-        'admin_reg_contact',   'admin_reg_dob',  'admin_reg_birthplace', 'admin_reg_area'
-    ];
-    var labels = {
-        admin_reg_farmer_id:  'Farmer ID',
-        admin_reg_name:       'Full Name',
-        admin_reg_address:    'Address',
-        admin_reg_contact:    'Contact Number',
-        admin_reg_dob:        'Date of Birth',
-        admin_reg_birthplace: 'Birthplace',
-        admin_reg_area:       'Irrigation Area',
-    };
-    var missing = required.filter(function(id) {
-        var el = document.getElementById(id);
-        return !el || !el.value.trim();
-    });
-    if (missing.length > 0) {
-        alert('Please fill in: ' + missing.map(function(id) { return labels[id]; }).join(', '));
-        return;
-    }
-
-    // Auto-calc age
-    var dob = document.getElementById('admin_reg_dob')?.value;
-    if (dob) {
-        var age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 24 * 3600 * 1000));
-        var ageEl = document.getElementById('admin_reg_age');
-        if (ageEl) ageEl.value = age;
-    }
-
-    // Fill agreement placeholders
-    var name    = document.getElementById('admin_reg_name')?.value    || '_______________';
-    var areaVal = document.getElementById('admin_reg_area')?.value    || '_______________';
-    ['ag2_name', 'ag2_name2', 'ag2_sig'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = name;
-    });
-    ['ag2_area', 'ag2_area2'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = areaVal + " Irrigators' Association, Inc.";
-    });
-
-    // Show step 2
-    document.getElementById('niaAdminStep1').style.display       = 'none';
-    document.getElementById('niaAdminStep2').style.display       = 'block';
-    document.getElementById('niaAdminStep1Btns').style.display   = 'none';
-    document.getElementById('niaAdminStep2Btns').style.display   = 'flex';
-
-    // Update stepper UI
-    var s2  = document.getElementById('niaStep2Indicator')?.querySelector('div');
-    var lbl = document.getElementById('niaStep2Indicator')?.querySelectorAll('div')[1];
-    var ln  = document.getElementById('niaStepLine');
-    if (s2)  { s2.style.background = 'linear-gradient(135deg,#2ecc71,#16a34a)'; s2.style.color = '#fff'; s2.style.boxShadow = '0 3px 10px rgba(46,204,113,.35)'; }
-    if (lbl) lbl.style.color = '#16a34a';
-    if (ln)  ln.style.background = '#86efac';
-}
-
-// ── NIA 2-step: go back to step 1 ────────────────────────────
-function niaAdminGoStep1() {
-    document.getElementById('niaAdminStep1').style.display     = 'block';
-    document.getElementById('niaAdminStep2').style.display     = 'none';
-    document.getElementById('niaAdminStep1Btns').style.display = 'flex';
-    document.getElementById('niaAdminStep2Btns').style.display = 'none';
-
-    // Reset stepper UI
-    var s2  = document.getElementById('niaStep2Indicator')?.querySelector('div');
-    var lbl = document.getElementById('niaStep2Indicator')?.querySelectorAll('div')[1];
-    var ln  = document.getElementById('niaStepLine');
-    if (s2)  { s2.style.background = '#e2e8f0'; s2.style.color = '#94a3b8'; s2.style.boxShadow = 'none'; }
-    if (lbl) lbl.style.color = '#94a3b8';
-    if (ln)  ln.style.background = '#e2e8f0';
-}
-
-// ── Close modals on outside click / Escape ────────────────────
-document.addEventListener('click', function(e) {
-    ['viewFarmerModal','editFarmerModal','addFarmerModal','editHistoryModal','viewRegFormModal'].forEach(function(id) {
-        var m = document.getElementById(id);
-        if (m && e.target === m) m.classList.remove('active');
-    });
-});
+// ── Close modals on ESC ───────────────────────────────────────
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        ['viewFarmerModal','editFarmerModal','addFarmerModal','editHistoryModal','viewRegFormModal'].forEach(function(id) {
-            document.getElementById(id)?.classList.remove('active');
-        });
-    }
-});
-
-// ── Tab init from URL param ───────────────────────────────────
-document.addEventListener('DOMContentLoaded', function() {
-    var tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'pending') {
-        var btn = document.querySelector('[onclick*="tab-pending"]');
-        if (btn) switchTab('tab-pending', btn);
-    } else if (tab === 'history') {
-        var btn = document.querySelector('[onclick*="tab-history"]');
-        if (btn) switchTab('tab-history', btn);
+        ['addFarmerModal','viewFarmerModal','editFarmerModal',
+         'editHistoryModal','viewRegFormModal']
+            .forEach(function(id) {
+                document.getElementById(id)?.classList.remove('active');
+            });
     }
 });

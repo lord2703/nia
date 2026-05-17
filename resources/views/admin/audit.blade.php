@@ -88,7 +88,9 @@
                 <i class="fas fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
             </button>
             <button class="btn-delete-all" onclick="deleteAll()"><i class="fas fa-trash-alt"></i> Delete All</button>
-            <button class="btn-export" onclick="exportAudit()"><i class="fas fa-download"></i> Export</button>
+            <a href="{{ route('admin.audit.export') }}" class="btn-export" style="text-decoration:none;">
+                <i class="fas fa-download"></i> Export
+            </a>
         </div>
     </div>
 

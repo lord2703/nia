@@ -5,6 +5,7 @@
 //   2. updateAddPreview() reads from hidden input + search box
 //   3. Seasons: Wet Season / Dry Season only
 //   4. Payment Method: no Bank Transfer
+//   5. openView/openEdit guarded — won't conflict with farmers.js
 // ============================================================
 
 // ── Modal helpers ─────────────────────────────────────────────
@@ -12,27 +13,25 @@ function closeModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
-// Alias — some blade templates call openModal() instead of closeModal/openAdd
-// This prevents "openModal is not defined" ReferenceError
 function openModal(id) {
     document.getElementById(id)?.classList.add('active');
 }
 
 function openAdd() {
-    // Reset form
     var form = document.getElementById('addContribForm');
     if (form) form.reset();
-    // Reset custom farmer dropdown
     document.getElementById('farmerSearch').value = '';
     document.getElementById('a_farmer_id').value  = '';
     document.getElementById('farmerDropdown').style.display = 'none';
-    // Reset preview
     updateAddPreview();
     document.getElementById('addContributionModal')?.classList.add('active');
 }
 
 // ── View contribution ─────────────────────────────────────────
 function openView(c) {
+    // Guard: only run on contributions page
+    if (!document.getElementById('viewContributionModal')) return;
+
     var fld = function(label, val) {
         return '<div style="margin-bottom:10px;">'
             + '<span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;">' + label + '</span>'
@@ -55,6 +54,9 @@ function openView(c) {
 
 // ── Edit contribution ─────────────────────────────────────────
 function openEdit(c) {
+    // Guard: only run on contributions page
+    if (!document.getElementById('editContributionModal')) return;
+
     document.getElementById('e_id').value             = c.id;
     document.getElementById('e_receipt').value         = c.receipt_no;
     document.getElementById('e_farmer').value          = c.farmer_id;
@@ -90,8 +92,6 @@ function updateAddPreview() {
     var method   = document.getElementById('a_method')?.value       || '—';
     var status   = document.getElementById('a_status')?.value       || 'Paid';
     var amount   = parseFloat(document.getElementById('a_amount')?.value) || 0;
-
-    // Farmer name comes from the search box display text
     var farmerTxt = document.getElementById('farmerSearch')?.value.trim() || '—';
 
     var setTxt = function(id, val) {
@@ -107,7 +107,6 @@ function updateAddPreview() {
     setTxt('prev_amount',  '₱' + amount.toLocaleString('en-PH', {minimumFractionDigits:2}));
     setTxt('prev_status',  status);
 
-    // Status colour
     var statusEl = document.getElementById('prev_status');
     if (statusEl) {
         statusEl.style.color = status === 'Paid' ? '#16a34a' : status === 'Overdue' ? '#e74c3c' : '#f59e0b';
@@ -115,7 +114,7 @@ function updateAddPreview() {
 }
 
 // ── Searchable Farmer Dropdown ────────────────────────────────
-var _allFarmers = null; // cached once
+var _allFarmers = null;
 
 function _getFarmers() {
     if (_allFarmers) return _allFarmers;
@@ -126,7 +125,7 @@ function _getFarmers() {
     return _allFarmers;
 }
 
-var _ddHighlight = -1; // keyboard nav index
+var _ddHighlight = -1;
 
 function openFarmerDropdown() {
     filterFarmerDropdown(document.getElementById('farmerSearch')?.value || '');
@@ -137,7 +136,6 @@ function filterFarmerDropdown(query) {
     var farmers = _getFarmers();
     var q       = query.trim().toLowerCase();
 
-    // Filter: match name or farmer_id
     var matched = q
         ? farmers.filter(function(f) {
             return f.name.toLowerCase().includes(q) || f.id.toLowerCase().includes(q);
@@ -151,9 +149,8 @@ function filterFarmerDropdown(query) {
         return;
     }
 
-    // Build list — each item is 40px tall, show 5 visible = 200px max-height
     var html = '';
-    matched.forEach(function(f, i) {
+    matched.forEach(function(f) {
         html += '<div class="farmer-dd-item" data-id="' + f.id + '" data-name="' + f.name + '"'
               + ' style="padding:9px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f9f4;'
               + 'display:flex;align-items:center;justify-content:space-between;"'
@@ -184,7 +181,6 @@ function highlightDdItem(el) {
     el.style.background = '#f0fdf4';
 }
 
-// Keyboard navigation (↑ ↓ Enter Escape)
 function farmerSearchKeydown(e) {
     var dd    = document.getElementById('farmerDropdown');
     var items = dd.querySelectorAll('.farmer-dd-item');
@@ -211,11 +207,9 @@ function farmerSearchKeydown(e) {
     items.forEach(function(it, i) {
         it.style.background = i === _ddHighlight ? '#f0fdf4' : '#fff';
     });
-    // Scroll highlighted item into view
     if (_ddHighlight >= 0) items[_ddHighlight].scrollIntoView({ block: 'nearest' });
 }
 
-// Close dropdown when clicking outside
 document.addEventListener('click', function(e) {
     if (!e.target.closest('#farmerSearch') && !e.target.closest('#farmerDropdown')) {
         var dd = document.getElementById('farmerDropdown');
@@ -231,9 +225,9 @@ function setStatus(status, btn) {
 
 // ── Date filter ───────────────────────────────────────────────
 function applyFilters() {
-    var from   = document.getElementById('dateFrom')?.value || '';
-    var to     = document.getElementById('dateTo')?.value   || '';
-    var url    = new URL(window.location.href);
+    var from = document.getElementById('dateFrom')?.value || '';
+    var to   = document.getElementById('dateTo')?.value   || '';
+    var url  = new URL(window.location.href);
     if (from) url.searchParams.set('from', from);
     if (to)   url.searchParams.set('to',   to);
     url.searchParams.set('page', 1);

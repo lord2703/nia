@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
 
         DB::table('admin_users')->insert([
             [
-                //admin account para sa testing
+            //admin account para sa testing
                 'username'   => 'admin',
                 'password'   => Hash::make('admin123'),
                 'full_name'  => 'System Administrator',
