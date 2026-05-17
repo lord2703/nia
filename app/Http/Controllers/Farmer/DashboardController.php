@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Farmer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contribution;
+use App\Models\Farmer;
 use App\Models\Notification;
+use App\Models\PendingRegistration;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 
@@ -12,8 +15,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $farmerId   = Session::get('farmer_id');
-        $userId     = Session::get('farmer_user_id');
+        $farmerId = Session::get('farmer_id');
+        $userId   = Session::get('farmer_user_id');
 
         $stats = (object) [
             'paid_amt'      => (float) Contribution::where('farmer_id', $farmerId)->where('status', 'Paid')->sum('amount'),
@@ -52,8 +55,68 @@ class DashboardController extends Controller
         return view('farmer.dashboard', compact('stats', 'seasonal', 'recent', 'notif_count'));
     }
 
-    public function register(\Illuminate\Http\Request $request)
+    public function register(Request $request)
     {
-        return redirect()->route('farmer.login')->with('msg', 'Registration submitted. Please wait for approval.');
+        $d = $request->all();
+
+        // Generate next farmer ID
+        $lastFarmer  = Farmer::orderBy('id', 'desc')->value('farmer_id');
+        $lastPending = PendingRegistration::orderBy('id', 'desc')->value('farmer_id');
+        $nums = [1];
+        if ($lastFarmer  && preg_match('/F(\d+)/', $lastFarmer,  $m)) $nums[] = (int)$m[1] + 1;
+        if ($lastPending && preg_match('/F(\d+)/', $lastPending, $m)) $nums[] = (int)$m[1] + 1;
+        $farmerId = 'F' . str_pad(max($nums), 3, '0', STR_PAD_LEFT);
+
+        // Handle tenurial_status array
+        $tenurialArr = $request->input('tenurial_status', []);
+        if ($request->filled('tenurial_others')) {
+            $tenurialArr[] = $request->input('tenurial_others');
+        }
+        $tenurialStatus = !empty($tenurialArr) ? implode(', ', $tenurialArr) : null;
+
+        PendingRegistration::create([
+            'farmer_id'           => $farmerId,
+            'name'                => $d['name'] ?? null,
+            'irrigation_area'     => $d['irrigation_area'] ?? null,
+            'contact'             => $d['contact'] ?? null,
+            'email'               => $d['email'] ?? null,
+            'date_of_birth'       => $d['date_of_birth'] ?? null,
+            'address'             => $d['address'] ?? null,
+            'farm_size'           => $d['farm_size'] ?? null,
+            'crop_type'           => $d['crop_type'] ?? null,
+            'notes'               => $d['notes'] ?? null,
+            'civil_status'        => $d['civil_status'] ?? null,
+            'occupation'          => $d['occupation'] ?? null,
+            'education'           => $d['education'] ?? null,
+            'spouse_name'         => $d['spouse_name'] ?? null,
+            'num_children'        => $d['num_children'] ?? null,
+            'birthplace'          => $d['birthplace'] ?? null,
+            'tenurial_status'     => $tenurialStatus,
+            'position_in_ia'      => $d['position_in_ia'] ?? null,
+            'owner_name'          => $d['owner_name'] ?? null,
+            'owner_address'       => $d['owner_address'] ?? null,
+            'membership_fee_paid' => $d['membership_fee_paid'] ?? null,
+            'receipt_no'          => $d['receipt_no'] ?? null,
+            'date_of_payment'     => $d['date_of_payment'] ?? null,
+            'status'              => 'Active',
+            'submitted_by'        => null, // self-registered, no collector
+            'submitted_at'        => now(),
+            'review_status'       => 'pending',
+        ]);
+
+        // Notify admins
+        Notification::create([
+            'type'        => 'new_registration',
+            'title'       => 'New Self-Registration Pending',
+            'message'     => "A farmer ({$d['name']}) submitted a self-registration. Please review.",
+            'link'        => 'admin/farmers?tab=pending',
+            'for_role'    => 'admin',
+            'for_user_id' => null,
+            'ref_id'      => null,
+            'created_at'  => now(),
+        ]);
+
+        return redirect()->route('farmer.login')
+            ->with('success', 'Registration submitted successfully! Please wait for admin approval before logging in.');
     }
 }
