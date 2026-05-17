@@ -4,6 +4,14 @@
 
 (function () {
 
+    // ── Guard: only run on the Record Payment page ────────────
+    // #recordMeta only exists on record.blade.php.
+    // Without this guard, DOMContentLoaded fires on every collector
+    // page and crashes trying to read elements that don't exist.
+    function onRecordPage() {
+        return !!document.getElementById('recordMeta');
+    }
+
     // Read PHP-generated values from the data bridge element
     function getMeta(key) {
         var el = document.getElementById('recordMeta');
@@ -11,14 +19,19 @@
     }
 
     window.updatePreview = function () {
+        if (!onRecordPage()) return;
+
         var receipt    = document.getElementById('receipt_no')?.value || '—';
         var farmerEl   = document.getElementById('farmer_id');
-        var farmerName = farmerEl?.options[farmerEl.selectedIndex]?.dataset.name || '—';
-        var date       = document.getElementById('contribution_date')?.value || '—';
-        var amount     = parseFloat(document.getElementById('amount')?.value) || 0;
-        var status     = document.getElementById('status')?.value            || 'Paid';
-        var method     = document.getElementById('payment_method')?.value    || '—';
-        var season     = document.getElementById('cropping_season')?.value   || '—';
+        var farmerName = '—';
+        if (farmerEl && farmerEl.selectedIndex >= 0 && farmerEl.options[farmerEl.selectedIndex]) {
+            farmerName = farmerEl.options[farmerEl.selectedIndex].dataset.name || '—';
+        }
+        var date    = document.getElementById('contribution_date')?.value || '—';
+        var amount  = parseFloat(document.getElementById('amount')?.value) || 0;
+        var status  = document.getElementById('status')?.value            || 'Paid';
+        var method  = document.getElementById('payment_method')?.value    || '—';
+        var season  = document.getElementById('cropping_season')?.value   || '—';
 
         var rvReceipt = document.getElementById('rv_receipt');
         var rvFarmer  = document.getElementById('rv_farmer');
@@ -42,6 +55,8 @@
     };
 
     window.resetPreview = function () {
+        if (!onRecordPage()) return;
+
         setTimeout(function () {
             var nextReceipt = getMeta('nextReceipt');
             var today       = getMeta('today');
@@ -54,24 +69,20 @@
             var rvAmount  = document.getElementById('rv_amount');
             var rvStatus  = document.getElementById('rv_status');
 
-            if (rvReceipt) rvReceipt.textContent = nextReceipt;
+            if (rvReceipt) rvReceipt.textContent = nextReceipt || '—';
             if (rvFarmer)  rvFarmer.textContent  = '—';
-            if (rvDate)    rvDate.textContent     = today;
+            if (rvDate)    rvDate.textContent     = today || '—';
             if (rvSeason)  rvSeason.textContent   = '—';
             if (rvMethod)  rvMethod.textContent   = '—';
             if (rvAmount)  rvAmount.textContent   = '₱0.00';
-            if (rvStatus) { rvStatus.textContent = 'Paid'; rvStatus.className = 'rv-paid'; }
+            if (rvStatus)  { rvStatus.textContent = 'Paid'; rvStatus.className = 'rv-paid'; }
         }, 50);
     };
 
-    // Init preview on page load (also fires after AJAX navigation via rerunScripts)
+    // ── Init on page load (only on the record page) ───────────
     document.addEventListener('DOMContentLoaded', function () {
-        if (document.getElementById('recordMeta')) {
-            window.updatePreview();
-        }
+        if (!onRecordPage()) return;
+        window.updatePreview();
     });
 
-    function closeModal(id) {
-        document.getElementById(id)?.classList.remove('active');
-    }
 })();
