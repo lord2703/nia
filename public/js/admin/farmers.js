@@ -206,11 +206,13 @@ function niaAdminGoStep2() {
         var el = document.getElementById(id);
         if (el) el.textContent = val;
     };
-    setEl('ag2_name',  name);
-    setEl('ag2_addr',  address);
-    setEl('ag2_area',  area);
-    setEl('ag2_area2', area);
-    setEl('ag2_sig',   name);
+    setEl('ag2_name',             name);
+    setEl('ag2_addr',             address);
+    setEl('ag2_area',             area);
+    setEl('ag2_area2',            area);
+    setEl('ag2_sig',              name);
+    setEl('admin_reg_pledge_area',   area);
+    setEl('admin_reg_approval_area', area);
 
     document.getElementById('niaAdminStep1').style.display = 'none';
     document.getElementById('niaAdminStep2').style.display = 'block';
