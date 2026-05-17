@@ -44,95 +44,45 @@ class FarmerController extends Controller
     public function store(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $d       = $request->all();
 
-        // Handle tenurial_status if sent as array
-        if (is_array($d['tenurial_status'] ?? null)) {
-            $d['tenurial_status'] = implode(', ', $d['tenurial_status']);
+        // Handle tenurial_status array from checkboxes
+        $tenurialArr = $request->input('tenurial_status', []);
+        if ($request->filled('tenurial_others')) {
+            $tenurialArr[] = $request->input('tenurial_others');
         }
+        $tenurialStatus = !empty($tenurialArr) ? implode(', ', $tenurialArr) : null;
 
         $farmer = Farmer::create([
-            'farmer_id'           => $d['farmer_id']           ?? null,
-            'name'                => $d['name']                 ?? null,
-            'irrigation_area'     => $d['irrigation_area']      ?? null,
-            'contact'             => $d['contact']              ?? null,
-            'email'               => $d['email']                ?: null,
-            'date_of_birth'       => $d['date_of_birth']        ?: null,
-            'address'             => $d['address']              ?: null,
-            'farm_size'           => $d['farm_size']            ?: null,
-            'crop_type'           => $d['crop_type']            ?: null,
-            'notes'               => $d['notes']                ?: null,
-            'status'              => $d['status']               ?? 'Active',
-            'civil_status'        => $d['civil_status']         ?: null,
-            'occupation'          => $d['occupation']           ?: null,
-            'education'           => $d['education']            ?: null,
-            'spouse_name'         => $d['spouse_name']          ?: null,
-            'num_children'        => $d['num_children']         ?: null,
-            'birthplace'          => $d['birthplace']           ?: null,
-            'tenurial_status'     => $d['tenurial_status']      ?: null,
-            'position_in_ia'      => $d['position_in_ia']       ?: null,
-            'owner_name'          => $d['owner_name']           ?: null,
-            'owner_address'       => $d['owner_address']        ?: null,
-            'membership_fee_paid' => $d['membership_fee_paid']  ?: null,
-            'receipt_no'          => $d['receipt_no']           ?: null,
-            'date_of_payment'     => $d['date_of_payment']      ?: null,
+            'farmer_id'           => $request->input('farmer_id'),
+            'name'                => $request->input('name'),
+            'irrigation_area'     => $request->input('irrigation_area'),
+            'contact'             => $request->input('contact'),
+            'email'               => $request->input('email')               ?: null,
+            'date_of_birth'       => $request->input('date_of_birth')       ?: null,
+            'address'             => $request->input('address')             ?: null,
+            'farm_size'           => $request->input('farm_size')           ?: null,
+            'crop_type'           => $request->input('crop_type')           ?: null,
+            'notes'               => $request->input('notes')               ?: null,
+            'status'              => $request->input('status', 'Active'),
+            'civil_status'        => $request->input('civil_status')        ?: null,
+            'occupation'          => $request->input('occupation')          ?: null,
+            'education'           => $request->input('education')           ?: null,
+            'spouse_name'         => $request->input('spouse_name')         ?: null,
+            'num_children'        => $request->filled('num_children') ? (int) $request->input('num_children') : null,
+            'birthplace'          => $request->input('birthplace')          ?: null,
+            'tenurial_status'     => $tenurialStatus,
+            'position_in_ia'      => $request->input('position_in_ia')      ?: null,
+            'owner_name'          => $request->input('owner_name')          ?: null,
+            'owner_address'       => $request->input('owner_address')       ?: null,
+            'membership_fee_paid' => $request->input('membership_fee_paid') ?: null,
+            'receipt_no'          => $request->input('receipt_no')          ?: null,
+            'date_of_payment'     => $request->input('date_of_payment')     ?: null,
             'total_paid'          => 0,
         ]);
 
         AuditHelper::log('Add Farmer', 'Farmers',
-            "Registered new farmer: {$d['name']} (ID: {$d['farmer_id']}, Area: {$d['irrigation_area']})",
+            "Registered new farmer: {$farmer->name} (ID: {$farmer->farmer_id}, Area: {$farmer->irrigation_area})",
             $adminId);
-
-        // ── Optional: create portal account ──────────────────────────
-        $username = trim($d['portal_username'] ?? '');
-        $password = $d['portal_password'] ?? '';
-
-        if ($username && $password) {
-            $farmerEmail = $farmer->email;
-
-            // Check for duplicate username
-            $dupUser = AdminUser::where('username', $username)->exists();
-            if ($dupUser) {
-                // Farmer was saved; just skip account creation and warn via redirect
-                return redirect()->route('admin.farmers.index', [
-                    'msg' => 'added',
-                    'warn' => 'username_taken',
-                ]);
-            }
-
-            AdminUser::create([
-                'username'  => $username,
-                'password'  => Hash::make($password),
-                'full_name' => $farmer->name,
-                'email'     => $farmerEmail ?: ($username . '@nia.local'),
-                'role'      => 'farmer',
-                'status'    => 'active',
-                'farmer_id' => $farmer->farmer_id,
-            ]);
-
-            AuditHelper::log('Create Farmer Account', 'Users',
-                "Created portal account '$username' for farmer {$farmer->name} (ID: {$farmer->farmer_id})",
-                $adminId);
-
-            // Send welcome email if farmer has an email address
-            if ($farmerEmail) {
-                try {
-                    $farmerName = $farmer->name;
-                    $loginUrl   = url('/login');
-
-                    $html = view('emails.farmer_account_created', compact(
-                        'farmerName', 'username', 'password', 'loginUrl'
-                    ))->render();
-
-                    \Mail::html($html, function ($message) use ($farmerEmail, $farmerName) {
-                        $message->to($farmerEmail, $farmerName)
-                                ->subject('Your NIA Portal Account Has Been Created');
-                    });
-                } catch (\Exception $e) {
-                    \Log::warning('Farmer account email failed for ' . $farmerEmail . ': ' . $e->getMessage());
-                }
-            }
-        }
 
         return redirect()->route('admin.farmers.index', ['msg' => 'added']);
     }
@@ -201,73 +151,65 @@ class FarmerController extends Controller
             ->where('review_status', 'pending')->first();
 
         if ($reg) {
-            // ── Create portal account if farmer set credentials during self-registration ──
-            if ($reg->portal_username && $reg->portal_password_hash) {
-                $dupUser = AdminUser::where('username', $reg->portal_username)->exists();
-                if (!$dupUser) {
-                    AdminUser::create([
-                        'username'  => $reg->portal_username,
-                        'password'  => $reg->portal_password_hash, // already hashed
-                        'full_name' => $reg->name,
-                        'email'     => $reg->email ?: ($reg->portal_username . '@nia.local'),
-                        'role'      => 'farmer',
-                        'status'    => 'active',
-                        'farmer_id' => $reg->farmer_id,
-                    ]);
-                }
+            // Create the farmer record from the pending registration
+            $existing = Farmer::where('farmer_id', $reg->farmer_id)->exists();
+            if (!$existing) {
+                Farmer::create([
+                    'farmer_id'           => $reg->farmer_id,
+                    'name'                => $reg->name,
+                    'irrigation_area'     => $reg->irrigation_area,
+                    'contact'             => $reg->contact,
+                    'email'               => $reg->email               ?: null,
+                    'date_of_birth'       => $reg->date_of_birth       ?: null,
+                    'address'             => $reg->address             ?: null,
+                    'farm_size'           => $reg->farm_size           ?: null,
+                    'crop_type'           => $reg->crop_type           ?: null,
+                    'notes'               => $reg->notes               ?: null,
+                    'status'              => $reg->status              ?? 'Active',
+                    'civil_status'        => $reg->civil_status        ?: null,
+                    'occupation'          => $reg->occupation          ?: null,
+                    'education'           => $reg->education           ?: null,
+                    'spouse_name'         => $reg->spouse_name         ?: null,
+                    'num_children'        => $reg->num_children        ?: null,
+                    'birthplace'          => $reg->birthplace          ?: null,
+                    'tenurial_status'     => $reg->tenurial_status     ?: null,
+                    'position_in_ia'      => $reg->position_in_ia     ?: null,
+                    'owner_name'          => $reg->owner_name          ?: null,
+                    'owner_address'       => $reg->owner_address       ?: null,
+                    'membership_fee_paid' => $reg->membership_fee_paid ?: null,
+                    'receipt_no'          => $reg->receipt_no          ?: null,
+                    'date_of_payment'     => $reg->date_of_payment     ?: null,
+                    'total_paid'          => 0,
+                ]);
             }
-
-            Farmer::create([
-                'farmer_id'           => $reg->farmer_id,
-                'name'                => $reg->name,
-                'irrigation_area'     => $reg->irrigation_area,
-                'contact'             => $reg->contact,
-                'email'               => $reg->email,
-                'date_of_birth'       => $reg->date_of_birth,
-                'address'             => $reg->address,
-                'farm_size'           => $reg->farm_size,
-                'crop_type'           => $reg->crop_type,
-                'notes'               => $reg->notes,
-                'status'              => $reg->status,
-                'civil_status'        => $reg->civil_status,
-                'occupation'          => $reg->occupation,
-                'education'           => $reg->education,
-                'spouse_name'         => $reg->spouse_name,
-                'num_children'        => $reg->num_children,
-                'birthplace'          => $reg->birthplace,
-                'tenurial_status'     => $reg->tenurial_status,
-                'position_in_ia'      => $reg->position_in_ia,
-                'owner_name'          => $reg->owner_name,
-                'owner_address'       => $reg->owner_address,
-                'membership_fee_paid' => $reg->membership_fee_paid,
-                'receipt_no'          => $reg->receipt_no,
-                'date_of_payment'     => $reg->date_of_payment,
-                'total_paid'          => 0,
-            ]);
 
             $reg->update([
                 'review_status' => 'approved',
                 'reviewed_by'   => $adminId,
                 'reviewed_at'   => now(),
-                'review_note'   => $request->review_note ?: null,
+                'review_note'   => $request->input('review_note') ?: null,
             ]);
 
+            // Notify collector if submitted by one
             if ($reg->submitted_by) {
-                Notification::create([
-                    'type'        => 'approved',
-                    'title'       => 'Registration Approved',
-                    'message'     => "Your registration for {$reg->name} ({$reg->farmer_id}) has been APPROVED by admin.",
-                    'link'        => 'collector/farmers?tab=submissions',
-                    'for_role'    => 'collector',
-                    'for_user_id' => $reg->submitted_by,
-                    'ref_id'      => $reg->id,
-                    'created_at'  => now(),
-                ]);
+                try {
+                    Notification::create([
+                        'type'        => 'approved',
+                        'title'       => 'Registration Approved',
+                        'message'     => "Your registration for {$reg->name} ({$reg->farmer_id}) has been APPROVED.",
+                        'link'        => 'collector/farmers?tab=submissions',
+                        'for_role'    => 'collector',
+                        'for_user_id' => $reg->submitted_by,
+                        'ref_id'      => $reg->id,
+                        'created_at'  => now(),
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::warning('Notification failed: ' . $e->getMessage());
+                }
             }
 
             AuditHelper::log('Approve Registration', 'Farmers',
-                "Approved registration for {$reg->name} (ID: {$reg->farmer_id})" .
-                ($request->review_note ? " — Note: {$request->review_note}" : ''),
+                "Approved registration for {$reg->name} (ID: {$reg->farmer_id})",
                 $adminId);
         }
 
@@ -281,7 +223,8 @@ class FarmerController extends Controller
             ->where('review_status', 'pending')->first();
 
         if ($reg) {
-            $note = $request->review_note ?: 'No reason provided.';
+            $note = $request->input('review_note') ?: 'No reason provided.';
+
             $reg->update([
                 'review_status' => 'rejected',
                 'reviewed_by'   => $adminId,
@@ -290,20 +233,24 @@ class FarmerController extends Controller
             ]);
 
             if ($reg->submitted_by) {
-                Notification::create([
-                    'type'        => 'rejected',
-                    'title'       => 'Registration Rejected',
-                    'message'     => "Your registration for {$reg->name} ({$reg->farmer_id}) was REJECTED. Reason: $note",
-                    'link'        => 'collector/farmers?tab=submissions',
-                    'for_role'    => 'collector',
-                    'for_user_id' => $reg->submitted_by,
-                    'ref_id'      => $reg->id,
-                    'created_at'  => now(),
-                ]);
+                try {
+                    Notification::create([
+                        'type'        => 'rejected',
+                        'title'       => 'Registration Rejected',
+                        'message'     => "Your registration for {$reg->name} ({$reg->farmer_id}) was REJECTED. Reason: {$note}",
+                        'link'        => 'collector/farmers?tab=submissions',
+                        'for_role'    => 'collector',
+                        'for_user_id' => $reg->submitted_by,
+                        'ref_id'      => $reg->id,
+                        'created_at'  => now(),
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::warning('Notification failed: ' . $e->getMessage());
+                }
             }
 
             AuditHelper::log('Reject Registration', 'Farmers',
-                "Rejected registration for {$reg->name} (ID: {$reg->farmer_id}) — Reason: $note",
+                "Rejected registration for {$reg->name} (ID: {$reg->farmer_id}) — Reason: {$note}",
                 $adminId);
         }
 

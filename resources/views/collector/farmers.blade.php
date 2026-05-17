@@ -188,7 +188,7 @@
                 @include('partials.nia-form-field',['id'=>'coll_reg_age','name'=>'age','label'=>'EDAD (AGE)','type'=>'number','placeholder'=>'0'])
                 @include('partials.nia-form-field',['name'=>'education','label'=>'EDUKASYON (EDUCATION)','placeholder'=>'Elementary / High School / College'])
                 @include('partials.nia-form-field',['name'=>'spouse_name','label'=>'NGALAN SANG ASAWA (SPOUSE NAME)','placeholder'=>'Spouse full name'])
-                @include('partials.nia-form-field',['name'=>'num_children','label'=>'PILA ANG KABATAAN (NO. OF CHILDREN)','type'=>'number','placeholder'=>'0'])
+                @include('partials.nia-form-field',['name'=>'num_children','label'=>'PILA ANG KABATAAN (NO. OF CHILDREN)','type'=>'number','placeholder'=>'0','min'=>'0','max'=>'999'])
                 <div style="grid-column:span 2;">
                     @include('partials.nia-form-field',['id'=>'coll_reg_address','name'=>'address','label'=>'PULOY-AN / ADDRESS','placeholder'=>'Complete address','required'=>true])
                 </div>
