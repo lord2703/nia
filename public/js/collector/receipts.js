@@ -1,26 +1,26 @@
 // public/js/collector/receipts.js
 
-function closeModal(id) {
+function receiptsCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
-function openReceipt(r) {
+function receiptsOpenReceipt(r) {
     var statusColor = r.status === 'Paid' ? '#27ae60' : (r.status === 'Overdue' ? '#e74c3c' : '#e67e22');
     document.getElementById('receiptBody').innerHTML =
         '<div style="padding:20px 24px;font-family:inherit;">'
         + '<div style="display:flex;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">'
         +   '<div><div style="font-size:11px;font-weight:700;color:#7f8c8d;text-transform:uppercase;">Receipt #</div>'
-        +     '<div style="font-size:18px;font-weight:800;color:#1e293b;">' + esc(r.receipt_no) + '</div></div>'
+        +     '<div style="font-size:18px;font-weight:800;color:#1e293b;">' + receiptsEsc(r.receipt_no) + '</div></div>'
         +   '<div style="text-align:right;"><div style="font-size:11px;font-weight:700;color:#7f8c8d;text-transform:uppercase;">Status</div>'
-        +     '<div style="font-weight:700;color:' + statusColor + ';font-size:15px;">' + esc(r.status) + '</div></div>'
+        +     '<div style="font-weight:700;color:' + statusColor + ';font-size:15px;">' + receiptsEsc(r.status) + '</div></div>'
         + '</div>'
         + '<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin-bottom:14px;">'
-        + dRow('Farmer',  r.farmer_name || r.farmer_id)
-        + dRow('Area',    r.irrigation_area || '—')
-        + dRow('Date',    r.contribution_date)
-        + dRow('Season',  r.cropping_season || '—')
-        + dRow('Method',  r.payment_method || '—')
-        + dRow('Remarks', r.remarks || '—')
+        + receiptsDRow('Farmer',  r.farmer_name || r.farmer_id)
+        + receiptsDRow('Area',    r.irrigation_area || '—')
+        + receiptsDRow('Date',    r.contribution_date)
+        + receiptsDRow('Season',  r.cropping_season || '—')
+        + receiptsDRow('Method',  r.payment_method || '—')
+        + receiptsDRow('Remarks', r.remarks || '—')
         + '<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:14px 0;">'
         + '<div style="display:flex;justify-content:space-between;align-items:center;">'
         +   '<span style="font-size:13px;font-weight:700;color:#7f8c8d;text-transform:uppercase;">Amount</span>'
@@ -31,20 +31,20 @@ function openReceipt(r) {
     document.getElementById('receiptModal').classList.add('active');
 }
 
-function dRow(label, val) {
+function receiptsDRow(label, val) {
     return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(0,0,0,0.04);">'
         + '<span style="color:#7f8c8d;font-weight:600;">' + label + '</span>'
         + '<span style="color:#1e293b;font-weight:600;text-align:right;max-width:60%;">'
-        + esc(String(val ?? '—')) + '</span></div>';
+        + receiptsEsc(String(val ?? '—')) + '</span></div>';
 }
 
-function esc(str) {
+function receiptsEsc(str) {
     return String(str ?? '')
         .replace(/&/g,'&amp;').replace(/</g,'&lt;')
         .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function printReceipt() {
+function receiptsPrintReceipt() {
     var content = document.getElementById('receiptBody')?.innerHTML || '';
     var win = window.open('', '_blank', 'width=420,height=620');
     win.document.write('<html><head><title>Receipt</title>'
@@ -55,14 +55,14 @@ function printReceipt() {
     win.print();
 }
 
-function toggleEl(id) {
+function receiptsToggleEl(id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
 }
 
 // FIXED: uses window.navigate instead of window.location.href
-function setStatus(val, btn) {
+function receiptsSetStatus(val, btn) {
     document.querySelectorAll('.status-filter .filter-chip, #statusFilter .filter-chip').forEach(function(c) {
         c.classList.remove('active');
     });
@@ -78,7 +78,7 @@ function setStatus(val, btn) {
     }
 }
 
-function applyFilters() {
+function receiptsApplyFilters() {
     var search   = (document.getElementById('searchInput')?.value || '').toUpperCase();
     var dateFrom = document.getElementById('dateFrom')?.value || '';
     var dateTo   = document.getElementById('dateTo')?.value   || '';
@@ -92,12 +92,12 @@ function applyFilters() {
     });
 }
 
-function clearDateFilter() {
+function receiptsClearDateFilter() {
     var f = document.getElementById('dateFrom');
     var t = document.getElementById('dateTo');
     if (f) f.value = '';
     if (t) t.value = '';
-    applyFilters();
+    receiptsApplyFilters();
 }
 
 document.addEventListener('click', function(e) {

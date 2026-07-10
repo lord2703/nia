@@ -25,7 +25,6 @@
 @endif
 
 {{-- ── Stats row ── --}}
-{{-- FIXED: use stats-grid + stat-card which are defined in profile.css --}}
 <div class="stats-grid" style="margin-bottom:22px;">
     <div class="stat-card">
         <div>
@@ -65,7 +64,6 @@
             <div class="stat-value">{{ $overdue_count }}</div>
             <div class="stat-sub"><i class="fas fa-exclamation-circle"></i> Needs follow-up</div>
         </div>
-        {{-- FIXED: use inline style since profile.css has no .red stat-icon --}}
         <div class="stat-icon" style="background:#fff1f2;color:#be123c;"><i class="fas fa-exclamation-circle"></i></div>
     </div>
     <div class="stat-card">
@@ -79,7 +77,6 @@
 </div>
 
 {{-- ── Profile Layout ── --}}
-{{-- FIXED: profile.css defines .profile-layout as grid(320px 1fr) --}}
 <div class="profile-layout">
 
     {{-- Left: Profile Card --}}
@@ -93,7 +90,11 @@
                     <div class="avatar-badge"><i class="fas fa-check"></i></div>
                 </div>
                 <div class="profile-name">{{ $user->full_name }}</div>
-                <div class="profile-username">@{{ $user->username }}</div>
+                {{-- FIX: "@{{ $user->username }}" was Blade's literal-output escape
+                     syntax, so it printed the raw text "{{ $user->username }}"
+                     instead of the actual value. Concatenating the @ in PHP
+                     instead avoids Blade parsing it as an escape directive. --}}
+                <div class="profile-username">{{ '@'.$user->username }}</div>
                 <div class="profile-role-badge"><i class="fas fa-user-tie"></i> Collector</div>
             </div>
             <div class="profile-card-body">
@@ -159,23 +160,22 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('collector.profile.update') }}">
                     @csrf
-                    {{-- FIXED: use form-grid + form-group + form-label + form-input (defined in profile.css) --}}
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label">Username</label>
-                            <input type="text" class="form-input" value="{{ $user->username }}" readonly>
+                            <label class="form-label" for="pf_username">Username</label>
+                            <input type="text" id="pf_username" class="form-input" value="{{ $user->username }}" readonly autocomplete="username">
                         </div>
                         <div class="form-group">
-                            <label class="form-label required">Full Name</label>
-                            <input type="text" name="full_name" class="form-input" value="{{ $user->full_name }}" required>
+                            <label class="form-label required" for="pf_full_name">Full Name</label>
+                            <input type="text" id="pf_full_name" name="full_name" class="form-input" value="{{ $user->full_name }}" required autocomplete="name">
                         </div>
                         <div class="form-group">
-                            <label class="form-label required">Email</label>
-                            <input type="email" name="email" class="form-input" value="{{ $user->email }}" required>
+                            <label class="form-label required" for="pf_email">Email</label>
+                            <input type="email" id="pf_email" name="email" class="form-input" value="{{ $user->email }}" required autocomplete="email">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Role</label>
-                            <input type="text" class="form-input" value="Collector" readonly>
+                            <label class="form-label" for="pf_role">Role</label>
+                            <input type="text" id="pf_role" class="form-input" value="Collector" readonly autocomplete="off">
                         </div>
                     </div>
                     <div class="form-footer">
@@ -203,18 +203,18 @@
                     @csrf
                     <div class="form-grid col-1">
                         <div class="form-group">
-                            <label class="form-label required">Current Password</label>
-                            <input type="password" name="current_password" class="form-input" required>
+                            <label class="form-label required" for="pf_current_password">Current Password</label>
+                            <input type="password" id="pf_current_password" name="current_password" class="form-input" required autocomplete="current-password">
                         </div>
                     </div>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label required">New Password</label>
-                            <input type="password" name="new_password" class="form-input" required minlength="8">
+                            <label class="form-label required" for="pf_new_password">New Password</label>
+                            <input type="password" id="pf_new_password" name="new_password" class="form-input" required minlength="8" autocomplete="new-password">
                         </div>
                         <div class="form-group">
-                            <label class="form-label required">Confirm New Password</label>
-                            <input type="password" name="confirm_password" class="form-input" required minlength="8">
+                            <label class="form-label required" for="pf_confirm_password">Confirm New Password</label>
+                            <input type="password" id="pf_confirm_password" name="confirm_password" class="form-input" required minlength="8" autocomplete="new-password">
                         </div>
                     </div>
                     <div class="form-footer">
@@ -238,7 +238,6 @@
                     </div>
                 </div>
             </div>
-            {{-- FIXED: use activity-list + activity-item classes defined in profile.css --}}
             <div class="activity-list">
                 @foreach($logs as $log)
                 @php
@@ -254,14 +253,8 @@
                         <i class="fas {{ $icon }}"></i>
                     </div>
                     <div class="activity-detail">
-                        <div class="activity-action">{{ $isLogout ? 'Signed out' : ($isSuccess ? 'Signed in successfully' : 'Failed login attempt') }}</div>
-                        <div class="activity-meta">
-                            <i class="fas fa-clock"></i>
-                            {{ date('M d, Y h:i A', strtotime($log->login_time)) }}
-                            &nbsp;·&nbsp;
-                            <i class="fas fa-network-wired"></i>
-                            {{ $log->ip_address }}
-                        </div>
+                        <div class="activity-action">{{ $isLogout ? 'Signed out' : ($isSuccess ? 'Signed in' : 'Failed login attempt') }}</div>
+                        <div class="activity-time">{{ date('M d, Y h:i A', strtotime($log->login_time)) }}</div>
                     </div>
                     <span class="activity-badge {{ $badge }}">{{ $label }}</span>
                 </div>
@@ -270,7 +263,7 @@
         </div>
         @endif
 
-    </div>{{-- /right column --}}
-</div>{{-- /profile-layout --}}
+    </div>
+</div>
 
 @endsection

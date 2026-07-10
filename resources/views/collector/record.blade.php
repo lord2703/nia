@@ -67,7 +67,7 @@
                 {{-- Receipt + Date --}}
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label required">
+                        <label class="form-label required" for="receipt_no">
                             <i class="fas fa-receipt"></i> Receipt Number
                         </label>
                         <input type="text" name="receipt_no" id="receipt_no"
@@ -77,26 +77,26 @@
                             oninput="updatePreview()">
                     </div>
                     <div class="form-group">
-                        <label class="form-label required">
+                        <label class="form-label required" for="contribution_date">
                             <i class="fas fa-calendar-alt"></i> Contribution Date
                         </label>
                         <input type="date" name="contribution_date" id="contribution_date"
                             class="form-input"
                             value="{{ old('contribution_date', date('Y-m-d')) }}"
-                            required onchange="updatePreview()">
+                            required onchange="autoSetStatus(); updatePreview()">
                     </div>
                 </div>
 
                 {{-- Farmer — Searchable Dropdown --}}
                 <div class="form-group" style="position:relative;">
-                    <label class="form-label required">
+                    <label class="form-label required" for="collFarmerSearch">
                         <i class="fas fa-user"></i> Farmer
                     </label>
 
                     {{-- Hidden input submitted with form --}}
                     <input type="hidden" id="farmer_id" name="farmer_id" required>
 
-                    {{-- Search box --}}
+                    {{-- Search box + dropdown share the same positioning context --}}
                     <div style="position:relative;">
                         <input type="text" id="collFarmerSearch"
                             placeholder="Search by name or farmer ID..."
@@ -107,11 +107,12 @@
                             onfocus="collOpenFarmerDd()"
                             onkeydown="collFarmerKeydown(event)">
                         <i class="fas fa-search" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none;font-size:13px;"></i>
-                    </div>
 
-                    {{-- Dropdown list --}}
-                    <div id="collFarmerDd"
-                         style="display:none;position:absolute;z-index:999;width:100%;background:#fff;border:1.5px solid #d1e8d9;border-top:none;border-radius:0 0 8px 8px;max-height:200px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.12);">
+                        {{-- Dropdown list — nested here so top:100% is relative
+                             to the search box itself, not the whole form-group --}}
+                        <div id="collFarmerDd"
+                             style="display:none;position:absolute;top:100%;left:0;margin-top:2px;z-index:999;width:100%;background:#fff;border:1.5px solid #d1e8d9;border-radius:8px;max-height:200px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.12);">
+                        </div>
                     </div>
 
                     {{-- Farmer data for JS --}}
@@ -123,7 +124,7 @@
                 {{-- Amount + Status --}}
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label required">
+                        <label class="form-label required" for="amount">
                             <i class="fas fa-money-bill-wave"></i> Amount (₱)
                         </label>
                         <div class="input-with-prefix">
@@ -136,10 +137,11 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label required">
+                        <label class="form-label required" for="status">
                             <i class="fas fa-info-circle"></i> Status
+                            <span id="statusAutoHint" style="font-weight:600;color:#94a3b8;text-transform:none;letter-spacing:0;">(auto-set from date)</span>
                         </label>
-                        <select name="status" id="status" class="form-input" required onchange="updatePreview()">
+                        <select name="status" id="status" class="form-input" required onchange="markStatusOverridden(); updatePreview()">
                             <option value="Paid"    {{ old('status','Paid')==='Paid'    ? 'selected' : '' }}>Paid</option>
                             <option value="Pending" {{ old('status')==='Pending'        ? 'selected' : '' }}>Pending</option>
                             <option value="Overdue" {{ old('status')==='Overdue'        ? 'selected' : '' }}>Overdue</option>
@@ -150,7 +152,7 @@
                 {{-- Payment Method + Season --}}
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">
+                        <label class="form-label" for="payment_method">
                             <i class="fas fa-credit-card"></i> Payment Method
                         </label>
                         <select name="payment_method" id="payment_method" class="form-input" onchange="updatePreview()">
@@ -161,7 +163,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">
+                        <label class="form-label" for="cropping_season">
                             <i class="fas fa-seedling"></i> Cropping Season
                         </label>
                         <select name="cropping_season" id="cropping_season" class="form-input" onchange="updatePreview()">
@@ -174,7 +176,7 @@
 
                 {{-- Remarks --}}
                 <div class="form-group">
-                    <label class="form-label">
+                    <label class="form-label" for="remarks">
                         <i class="fas fa-sticky-note"></i> Remarks
                     </label>
                     <textarea name="remarks" id="remarks" class="form-input" rows="2"
@@ -282,79 +284,4 @@
 
 @endsection
 
-@section('scripts')
-<script>
-// ── Searchable farmer dropdown ────────────────────────────────────────────────
-(function () {
-    var _farmers = null;
-    var _hi = -1;
-
-    function getFarmers() {
-        if (_farmers) return _farmers;
-        try { _farmers = JSON.parse(document.getElementById('collFarmerData')?.textContent || '[]'); }
-        catch (e) { _farmers = []; }
-        return _farmers;
-    }
-
-    window.collOpenFarmerDd = function () {
-        collFilterFarmer(document.getElementById('collFarmerSearch')?.value || '');
-    };
-
-    window.collFilterFarmer = function (query) {
-        var dd      = document.getElementById('collFarmerDd');
-        var farmers = getFarmers();
-        var q       = query.trim().toLowerCase();
-        var matched = q ? farmers.filter(function (f) {
-            return f.name.toLowerCase().includes(q) || f.id.toLowerCase().includes(q);
-        }) : farmers;
-
-        if (!matched.length) {
-            dd.innerHTML = '<div style="padding:10px 14px;color:#94a3b8;font-size:13px;text-align:center;">No farmers found</div>';
-        } else {
-            dd.innerHTML = matched.map(function (f) {
-                return '<div class="coll-dd-item" data-id="' + f.id + '" data-name="' + f.name.replace(/'/g, "\\'") + '"'
-                    + ' style="padding:9px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f9f4;'
-                    + 'display:flex;align-items:center;justify-content:space-between;"'
-                    + ' onmousedown="collSelectFarmer(\'' + f.id + '\',\'' + f.name.replace(/'/g, "\\'") + '\')"'
-                    + ' onmouseover="this.style.background=\'#f0fdf4\'"'
-                    + ' onmouseout="this.style.background=\'#fff\'">'
-                    + '<span style="font-weight:600;color:#1e293b;">' + f.name + '</span>'
-                    + '<span style="font-size:11px;color:#94a3b8;background:#f1f5f9;padding:2px 7px;border-radius:10px;">' + f.id + '</span>'
-                    + '</div>';
-            }).join('');
-        }
-        dd.style.display = 'block';
-        _hi = -1;
-    };
-
-    window.collSelectFarmer = function (id, name) {
-        document.getElementById('farmer_id').value        = id;
-        document.getElementById('collFarmerSearch').value = name + ' — ' + id;
-        document.getElementById('collFarmerDd').style.display = 'none';
-        _hi = -1;
-        if (typeof updatePreview === 'function') updatePreview();
-    };
-
-    window.collFarmerKeydown = function (e) {
-        var dd    = document.getElementById('collFarmerDd');
-        var items = dd.querySelectorAll('.coll-dd-item');
-        if (!items.length) return;
-        if (e.key === 'ArrowDown')      { e.preventDefault(); _hi = Math.min(_hi + 1, items.length - 1); }
-        else if (e.key === 'ArrowUp')   { e.preventDefault(); _hi = Math.max(_hi - 1, 0); }
-        else if (e.key === 'Enter')     { e.preventDefault(); if (_hi >= 0) { var it = items[_hi]; collSelectFarmer(it.dataset.id, it.dataset.name); } return; }
-        else if (e.key === 'Escape')    { dd.style.display = 'none'; return; }
-        items.forEach(function (it, i) { it.style.background = i === _hi ? '#f0fdf4' : '#fff'; });
-        if (_hi >= 0) items[_hi].scrollIntoView({ block: 'nearest' });
-    };
-
-    document.addEventListener('click', function (e) {
-        if (!e.target.closest('#collFarmerSearch') && !e.target.closest('#collFarmerDd')) {
-            var dd = document.getElementById('collFarmerDd');
-            if (dd) dd.style.display = 'none';
-        }
-    });
-})();
-</script>
-@endsection
-
-{{-- updatePreview/resetPreview live in record.js, reads data from #recordMeta --}}
+{{-- updatePreview/resetPreview/collFilterFarmer/collOpenFarmerDd/collSelectFarmer/collFarmerKeydown all live in record.js --}}

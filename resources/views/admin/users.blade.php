@@ -2,88 +2,8 @@
 @section('title', 'Users')
 @section('page_title', 'User Management')
 
-@section('styles')
-{{-- intentionally empty - styles are inline below for AJAX nav compatibility --}}
-@endsection
-
 @section('content')
-<style>
-/* ── FIX: Tab panels — only one visible at a time ── */
-.users-tab-pane { display: none !important; }
-.users-tab-pane.active { display: block !important; }
-
-/* ── Users page styles (inline so AJAX nav reloads them) ── */
-.users-top-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:rgba(255,255,255,0.97); border-radius:14px; box-shadow:0 4px 18px rgba(0,0,0,0.10); border:1px solid rgba(46,204,113,0.20); padding:12px 16px; margin-bottom:16px; }
-.users-tabs-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.utab-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:20px; border:none; background:rgba(52,152,219,0.10); color:#2980b9; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; white-space:nowrap; font-family:inherit; }
-.utab-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
-.utab-btn.active { background:rgba(46,204,113,0.15); color:#27ae60; }
-.btn-add-user-top { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(46,204,113,0.35); transition:transform 0.2s,opacity 0.2s; white-space:nowrap; font-family:inherit; }
-.btn-add-user-top:hover { transform:translateY(-1px); opacity:0.92; }
-.users-filter-bar { display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
-.users-search-box { display:flex; align-items:center; gap:8px; flex:1; min-width:200px; padding:10px 14px; background:#f8fafc; border:1.5px solid rgba(46,204,113,0.25); border-radius:10px; }
-.users-search-box i { color:#7f8c8d; font-size:14px; flex-shrink:0; }
-.users-search-box input { border:none; outline:none; font-size:14px; color:#2c3e50; background:transparent; width:100%; font-family:inherit; }
-.role-chip-group { display:flex; gap:6px; flex-wrap:wrap; }
-.role-chip { padding:6px 14px; border-radius:20px; border:1.5px solid rgba(0,0,0,0.10); background:#fff; color:#2c3e50; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:inherit; }
-.role-chip.active, .role-chip:hover { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border-color:transparent; }
-.role-badge { display:inline-block; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:700; }
-.role-badge.admin     { background:rgba(10,77,140,0.10);  color:#0a4d8c; }
-.role-badge.collector { background:rgba(46,204,113,0.12); color:#27ae60; }
-.role-badge.farmer    { background:rgba(243,156,18,0.12); color:#e67e22; }
-.status-badge { display:inline-block; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:700; }
-.status-badge.active    { background:rgba(46,204,113,0.12); color:#27ae60; }
-.status-badge.inactive  { background:rgba(149,165,166,0.15); color:#7f8c8d; }
-.status-badge.suspended { background:rgba(231,76,60,0.10);  color:#e74c3c; }
-.action-buttons { display:flex; gap:6px; align-items:center; }
-.btn-action { width:32px; height:32px; border:none; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:13px; transition:all 0.2s; }
-.btn-view   { background:rgba(155,89,182,0.10); color:#9b59b6; }
-.btn-edit   { background:rgba(52,152,219,0.10);  color:#3498db; }
-.btn-delete { background:rgba(231,76,60,0.10);   color:#e74c3c; }
-.btn-view:hover   { background:#9b59b6; color:#fff; }
-.btn-edit:hover   { background:#3498db; color:#fff; }
-.btn-delete:hover { background:#e74c3c; color:#fff; }
-.table-card { background:rgba(255,255,255,0.98); border-radius:14px; box-shadow:0 4px 20px rgba(0,0,0,0.10); border:1px solid rgba(46,204,113,0.15); overflow:hidden; margin-bottom:20px; }
-.table-container { overflow-x:auto; }
-.data-table { width:100%; border-collapse:collapse; }
-.data-table thead { background:linear-gradient(135deg,#0a4d8c,#1e5fa8); }
-.data-table th { padding:14px 16px; text-align:left; color:#fff; font-weight:600; font-size:13px; letter-spacing:0.4px; white-space:nowrap; }
-.data-table tbody tr { border-bottom:1px solid rgba(0,0,0,0.05); transition:background 0.2s; }
-.data-table tbody tr:last-child { border-bottom:none; }
-.data-table tbody tr:hover { background:rgba(46,204,113,0.04); }
-.data-table td { padding:13px 16px; font-size:14px; color:#2c3e50; vertical-align:middle; }
-.no-records { text-align:center; padding:48px 20px; color:#7f8c8d; font-size:14px; }
-.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); z-index:2000; display:none; align-items:center; justify-content:center; padding:20px; }
-.modal-overlay.active { display:flex; }
-.modal-content { background:#fff; border-radius:18px; width:100%; max-width:700px; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,0.25); overflow:hidden; }
-.modal-content.modal-sm { max-width:460px; }
-.modal-header { flex-shrink:0; display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid rgba(46,204,113,0.18); background:linear-gradient(135deg,rgba(10,77,140,0.04),rgba(46,204,113,0.05)); }
-.modal-header h3 { font-size:17px; font-weight:700; color:#0a4d8c; display:flex; align-items:center; gap:9px; margin:0; }
-.modal-header h3 i { color:#2ecc71; }
-.btn-close { width:34px; height:34px; border:none; border-radius:8px; background:rgba(231,76,60,0.10); color:#e74c3c; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; flex-shrink:0; }
-.btn-close:hover { background:#e74c3c; color:#fff; transform:rotate(90deg); }
-.modal-form, .modal-body { flex:1; overflow-y:auto; padding:22px 24px; }
-.modal-footer { flex-shrink:0; display:flex; justify-content:flex-end; gap:10px; padding:14px 24px; border-top:1px solid rgba(0,0,0,0.07); background:rgba(248,250,252,0.80); }
-.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
-.form-group { display:flex; flex-direction:column; gap:6px; }
-.form-group.full-width { grid-column:1/-1; }
-.form-group label { font-size:11px; font-weight:700; color:#4a5568; text-transform:uppercase; letter-spacing:0.5px; }
-.form-group input, .form-group select { padding:10px 13px; border:1.5px solid rgba(46,204,113,0.22); border-radius:9px; font-size:14px; color:#2c3e50; background:#fff; outline:none; font-family:inherit; transition:border-color 0.2s; }
-.form-group input:focus, .form-group select:focus { border-color:rgba(46,204,113,0.60); box-shadow:0 0 0 3px rgba(46,204,113,0.10); }
-.input-readonly { background:rgba(0,0,0,0.03)!important; color:#7f8c8d!important; cursor:not-allowed; }
-.btn-submit { display:inline-flex; align-items:center; gap:7px; padding:10px 22px; background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(46,204,113,0.35); transition:transform 0.2s,opacity 0.2s; font-family:inherit; }
-.btn-submit:hover { transform:translateY(-1px); opacity:0.92; }
-.btn-cancel { display:inline-flex; align-items:center; gap:7px; padding:10px 20px; background:rgba(0,0,0,0.05); color:#4a5568; border:1px solid rgba(0,0,0,0.10); border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:background 0.2s; font-family:inherit; }
-.btn-cancel:hover { background:rgba(0,0,0,0.09); }
-.coll-areas-section { display:none; margin-top:14px; padding:14px; background:rgba(46,204,113,0.04); border:1px solid rgba(46,204,113,0.20); border-radius:10px; }
-.coll-areas-title { font-size:12px; font-weight:700; color:#27ae60; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px; }
-.area-cb-grid { display:flex; flex-wrap:wrap; gap:8px; }
-.area-cb-lbl { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; border:1.5px solid rgba(0,0,0,0.10); background:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; color:#2c3e50; }
-.area-cb-lbl input[type="checkbox"] { accent-color:#27ae60; }
-.area-cb-lbl.checked { background:rgba(46,204,113,0.12); border-color:rgba(46,204,113,0.40); color:#27ae60; }
-.toast-success { position:fixed; top:80px; right:24px; background:#27ae60; color:#fff; padding:12px 20px; border-radius:8px; z-index:9999; font-weight:600; display:flex; align-items:center; gap:8px; box-shadow:0 4px 20px rgba(39,174,96,0.40); }
-.toast-error   { position:fixed; top:80px; right:24px; background:#e74c3c; color:#fff; padding:12px 20px; border-radius:8px; z-index:9999; font-weight:600; display:flex; align-items:center; gap:8px; }
-</style>
+<link rel="stylesheet" href="{{ asset('css/admin/users.css') }}">
 
 @if(request('msg'))
 <div id="pageToast" class="toast-success">
@@ -122,13 +42,12 @@
         <div class="users-filter-bar">
             <div class="users-search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Search users…" onkeyup="applyFilters()">
+                <input type="text" id="searchInput" aria-label="Search users" placeholder="Search users…" onkeyup="usersApplyFilters()">
             </div>
             <div class="role-chip-group">
                 <button class="role-chip active" onclick="setRole('all', this)">All</button>
                 <button class="role-chip" onclick="setRole('admin', this)">Admin</button>
                 <button class="role-chip" onclick="setRole('collector', this)">Collector</button>
-                <button class="role-chip" onclick="setRole('farmer', this)">Farmer</button>
             </div>
         </div>
         <div class="table-card">
@@ -146,9 +65,6 @@
                     <tr data-role="{{ $u->role }}">
                         <td>
                             {{ $u->username }}
-                            @if($is_self)
-                                <span style="font-size:10px;background:rgba(46,204,113,.15);color:#27ae60;border:1px solid rgba(46,204,113,.3);border-radius:8px;padding:1px 6px;margin-left:4px;font-weight:600;">You</span>
-                            @endif
                         </td>
                         <td>{{ $u->full_name }}</td>
                         <td>{{ $u->email }}</td>
@@ -216,28 +132,28 @@
 <div class="modal-overlay" id="addUserModal">
 <div class="modal-content">
     <div class="modal-header"><h3><i class="fas fa-user-plus"></i> Add New User</h3>
-        <button class="btn-close" onclick="closeModal('addUserModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="usersCloseModal('addUserModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-form">
         <form method="POST" action="{{ route('admin.users.store') }}" autocomplete="off">
             @csrf
             <div class="form-row">
-                <div class="form-group"><label>Username *</label><input type="text" name="username" required minlength="4" placeholder="e.g. collector2" autocomplete="off"></div>
-                <div class="form-group"><label>Full Name *</label><input type="text" name="full_name" required placeholder="Full name"></div>
+                <div class="form-group"><label for="au_username">Username *</label><input type="text" id="au_username" name="username" required minlength="4" placeholder="e.g. collector2" autocomplete="off"></div>
+                <div class="form-group"><label for="au_full_name">Full Name *</label><input type="text" id="au_full_name" name="full_name" required placeholder="Full name" autocomplete="name"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label>Email *</label><input type="email" name="email" required placeholder="email@nia.gov.ph"></div>
-                <div class="form-group"><label>Password *</label><input type="password" name="password" required minlength="8" placeholder="Min. 8 characters"></div>
+                <div class="form-group"><label for="au_email">Email *</label><input type="email" id="au_email" name="email" required placeholder="email@nia.gov.ph" autocomplete="email"></div>
+                <div class="form-group"><label for="au_password">Password *</label><input type="password" id="au_password" name="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label>Role *</label>
+                <div class="form-group"><label for="add_role">Role *</label>
                     <select name="role" id="add_role" required onchange="toggleAreaSection('add_areas_section',this.value)">
                         <option value="">— Select Role —</option>
-                        <option value="admin">Admin</option><option value="collector">Collector</option><option value="farmer">Farmer</option>
+                        <option value="admin">Admin</option><option value="collector">Collector</option>
                     </select>
                 </div>
-                <div class="form-group"><label>Status *</label>
-                    <select name="status" required>
+                <div class="form-group"><label for="au_status">Status *</label>
+                    <select name="status" id="au_status" required>
                         <option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option>
                     </select>
                 </div>
@@ -255,7 +171,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="closeModal('addUserModal')"><i class="fas fa-times"></i> Cancel</button>
+                <button type="button" class="btn-cancel" onclick="usersCloseModal('addUserModal')"><i class="fas fa-times"></i> Cancel</button>
                 <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Create User</button>
             </div>
         </form>
@@ -267,11 +183,11 @@
 <div class="modal-overlay" id="viewUserModal">
 <div class="modal-content modal-sm">
     <div class="modal-header"><h3><i class="fas fa-eye"></i> User Details</h3>
-        <button class="btn-close" onclick="closeModal('viewUserModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="usersCloseModal('viewUserModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body" id="viewUserBody"></div>
     <div class="modal-footer">
-        <button class="btn-cancel" onclick="closeModal('viewUserModal')"><i class="fas fa-times"></i> Close</button>
+        <button class="btn-cancel" onclick="usersCloseModal('viewUserModal')"><i class="fas fa-times"></i> Close</button>
     </div>
 </div>
 </div>
@@ -280,29 +196,29 @@
 <div class="modal-overlay" id="editUserModal">
 <div class="modal-content">
     <div class="modal-header"><h3><i class="fas fa-edit"></i> Edit User</h3>
-        <button class="btn-close" onclick="closeModal('editUserModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="usersCloseModal('editUserModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-form">
         <form method="POST" action="{{ route('admin.users.update') }}" autocomplete="off">
             @csrf
             <input type="hidden" name="id" id="eu_id">
             <div class="form-row">
-                <div class="form-group"><label>Username</label><input type="text" id="eu_username_display" class="input-readonly" readonly></div>
-                <div class="form-group"><label>Full Name *</label><input type="text" name="full_name" id="eu_name" required></div>
+                <div class="form-group"><label for="eu_username_display">Username</label><input type="text" id="eu_username_display" class="input-readonly" readonly autocomplete="off"></div>
+                <div class="form-group"><label for="eu_name">Full Name *</label><input type="text" name="full_name" id="eu_name" required autocomplete="name"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label>Email *</label><input type="email" name="email" id="eu_email" required></div>
-                <div class="form-group"><label>New Password <small style="font-weight:400;">(leave blank to keep)</small></label>
-                    <input type="password" name="password" id="eu_pass" minlength="8" placeholder="Min. 8 characters">
+                <div class="form-group"><label for="eu_email">Email *</label><input type="email" name="email" id="eu_email" required autocomplete="email"></div>
+                <div class="form-group"><label for="eu_pass">New Password <small style="font-weight:400;">(leave blank to keep)</small></label>
+                    <input type="password" name="password" id="eu_pass" minlength="8" placeholder="Min. 8 characters" autocomplete="new-password">
                 </div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label>Role *</label>
+                <div class="form-group"><label for="eu_role">Role *</label>
                     <select name="role" id="eu_role" required onchange="toggleAreaSection('edit_areas_section',this.value)">
-                        <option value="admin">Admin</option><option value="collector">Collector</option><option value="farmer">Farmer</option>
+                        <option value="admin">Admin</option><option value="collector">Collector</option>
                     </select>
                 </div>
-                <div class="form-group"><label>Status *</label>
+                <div class="form-group"><label for="eu_status">Status *</label>
                     <select name="status" id="eu_status" required>
                         <option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option>
                     </select>
@@ -322,132 +238,11 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="closeModal('editUserModal')"><i class="fas fa-times"></i> Cancel</button>
+                <button type="button" class="btn-cancel" onclick="usersCloseModal('editUserModal')"><i class="fas fa-times"></i> Cancel</button>
                 <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Update User</button>
             </div>
         </form>
     </div>
 </div>
 </div>
-
-@endsection
-
-@section('scripts')
-<script>
-// ── Tab switching ─────────────────────────────────────────────
-function switchUsersTab(paneId, btn) {
-    document.querySelectorAll('.users-tab-pane').forEach(function(p){ p.classList.remove('active'); });
-    document.querySelectorAll('.utab-btn').forEach(function(b){ b.classList.remove('active'); });
-    document.getElementById(paneId).classList.add('active');
-    btn.classList.add('active');
-}
-
-// ── Area section toggle ───────────────────────────────────────
-function toggleAreaSection(sectionId, role) {
-    var sec = document.getElementById(sectionId);
-    if (sec) sec.style.display = role === 'collector' ? 'block' : 'none';
-}
-
-// ── Checkbox label styling ────────────────────────────────────
-function toggleCbLabel(cb, labelId) {
-    var lbl = document.getElementById(labelId);
-    if (lbl) lbl.classList.toggle('checked', cb.checked);
-}
-
-// ── Role filter ───────────────────────────────────────────────
-function setRole(role, btn) {
-    document.querySelectorAll('.role-chip').forEach(function(c){ c.classList.remove('active'); });
-    btn.classList.add('active');
-    document.querySelectorAll('#usersTable tbody tr').forEach(function(row){
-        row.style.display = (role === 'all' || row.dataset.role === role) ? '' : 'none';
-    });
-}
-
-// ── Search filter ─────────────────────────────────────────────
-function applyFilters() {
-    var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
-    document.querySelectorAll('#usersTable tbody tr').forEach(function(row){
-        row.style.display = (!search || row.textContent.toUpperCase().includes(search)) ? '' : 'none';
-    });
-}
-
-// ── Open/close modals ─────────────────────────────────────────
-function closeModal(id) {
-    var el = document.getElementById(id);
-    if (el) el.classList.remove('active');
-}
-
-function openModal(id) {
-    var el = document.getElementById(id);
-    if (el) el.classList.add('active');
-}
-
-// ── View user modal ───────────────────────────────────────────
-function openViewUserModal(userId) {
-    fetch('{{ route("admin.users.index") }}?view=' + userId, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-    })
-    .then(function(r){ return r.text(); })
-    .catch(function(){ });
-    openModal('viewUserModal');
-}
-
-// ── Edit user modal ───────────────────────────────────────────
-function openEditUserModal(id, username, fullName, email, role, status, assignedAreas) {
-    document.getElementById('eu_id').value                = id;
-    document.getElementById('eu_username_display').value  = username;
-    document.getElementById('eu_name').value              = fullName;
-    document.getElementById('eu_email').value             = email;
-    document.getElementById('eu_role').value              = role;
-    document.getElementById('eu_status').value            = status;
-    document.getElementById('eu_pass').value              = '';
-
-    toggleAreaSection('edit_areas_section', role);
-
-    // Uncheck all area checkboxes first
-    document.querySelectorAll('[id^="edit_cb_"]').forEach(function(cb){
-        cb.checked = false;
-        toggleCbLabel(cb, 'edit_cb_label_' + cb.value);
-    });
-
-    // Check assigned areas
-    var areas = assignedAreas ? assignedAreas.split(',') : [];
-    areas.forEach(function(ac){
-        var cb = document.getElementById('edit_cb_' + ac.trim());
-        if (cb) { cb.checked = true; toggleCbLabel(cb, 'edit_cb_label_' + ac.trim()); }
-    });
-
-    openModal('editUserModal');
-}
-
-// ── Toast messages from URL param ────────────────────────────
-(function () {
-    var params = new URLSearchParams(window.location.search);
-    var msg    = params.get('msg');
-    var err    = params.get('err');
-
-    if (msg === 'added') {
-        showUsersToast('✅ User created successfully.', 'success');
-    } else if (msg === 'updated') {
-        showUsersToast('✅ User updated successfully.', 'success');
-    } else if (msg === 'deleted') {
-        showUsersToast('✅ User deleted.', 'success');
-    } else if (err === 'duplicate') {
-        showUsersToast('❌ Username or email already exists.', 'error');
-    } else if (err === 'invalid') {
-        showUsersToast('❌ Invalid role or status.', 'error');
-    }
-})();
-
-function showUsersToast(msg, type) {
-    var t = document.createElement('div');
-    t.textContent = msg;
-    t.style.cssText = 'position:fixed;top:80px;right:24px;padding:12px 20px;border-radius:8px;'
-        + 'font-weight:600;font-size:14px;z-index:999999;color:#fff;'
-        + 'background:' + (type === 'error' ? '#e74c3c' : '#27ae60') + ';'
-        + 'box-shadow:0 4px 20px rgba(0,0,0,0.2);transition:opacity 0.4s;';
-    document.body.appendChild(t);
-    setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); },400); }, 3500);
-}
-</script>
 @endsection

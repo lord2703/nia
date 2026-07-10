@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
 use App\Models\CollectorArea;
 use App\Models\IrrigationArea;
-use App\Models\Notification;
 use App\Helpers\AuditHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -36,7 +35,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $adminId    = Session::get('admin_id');
-        $validRoles = ['admin', 'collector', 'farmer'];
+        $validRoles = ['admin', 'collector'];
         $validStats = ['active', 'inactive', 'suspended'];
 
         if (!in_array($request->role, $validRoles) || !in_array($request->status, $validStats)) {

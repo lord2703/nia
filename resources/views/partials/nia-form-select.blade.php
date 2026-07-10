@@ -12,16 +12,18 @@
     ])
 --}}
 @php
+    $sId      = $id ?? $name;
     $sReq     = $required ?? false;
     $sDefault = $default  ?? '';
     $sSpan    = $span     ?? null;
     // $options MUST be passed — if missing, blade will error. Always pass it.
 @endphp
 <div style="display:flex;flex-direction:column;gap:4px;{{ $sSpan ? 'grid-column:span '.$sSpan.';' : '' }}">
-    <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
+    <label for="{{ $sId }}" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
         {{ $label }}@if($sReq)<span style="color:#e74c3c;margin-left:2px;">*</span>@endif
     </label>
     <select
+        id="{{ $sId }}"
         name="{{ $name }}"
         {{ $sReq ? 'required' : '' }}
         style="padding:8px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;

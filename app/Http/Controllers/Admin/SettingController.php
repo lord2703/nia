@@ -45,9 +45,10 @@ class SettingController extends Controller
 
         $settings = SystemSetting::all()->pluck('setting_value', 'setting_key')->toArray();
 
-        $default_rate = (float)($settings['default_rate'] ?? 1500);
-        $grace_period = (int)  ($settings['grace_period'] ?? 30);
-        $fiscal_year  = (int)  ($settings['fiscal_year']  ?? now()->year);
+        $default_rate    = (float)($settings['default_rate'] ?? 1500);
+        $grace_period    = (int)  ($settings['grace_period'] ?? 30);
+        $fiscal_year     = (int)  ($settings['fiscal_year']  ?? now()->year);
+        $gcash_qr_image  = $settings['gcash_qr_image'] ?? null;
 
         $delinquent_count = Farmer::where('status', 'Active')
             ->whereNotNull('farm_size')
@@ -65,7 +66,7 @@ class SettingController extends Controller
         return view('admin.settings', compact(
             'settings', 'pending_reg_count', 'delinquent_count',
             'overdue_grace_count', 'annual_collected', 'default_rate',
-            'grace_period', 'fiscal_year'
+            'grace_period', 'fiscal_year', 'gcash_qr_image'
         ));
     }
 
@@ -73,14 +74,32 @@ class SettingController extends Controller
     {
         $adminId = Session::get('admin_id');
 
+        $validated = $request->validate([
+            'org_name'      => 'required|string|max:150',
+            'contact_email' => 'nullable|email|max:150',
+            'contact_phone' => 'nullable|string|max:30',
+            'default_rate'  => 'required|numeric|min:0',
+            'grace_period'  => 'required|integer|min:0',
+            'late_penalty'  => 'required|numeric|min:0',
+            'fiscal_year'   => 'required|integer|min:2000|max:2100',
+        ], [], [
+            'org_name'      => 'Organisation Name',
+            'contact_email' => 'Contact Email',
+            'contact_phone' => 'Contact Phone',
+            'default_rate'  => 'Default Rate',
+            'grace_period'  => 'Grace Period',
+            'late_penalty'  => 'Late Payment Penalty',
+            'fiscal_year'   => 'Current Fiscal Year',
+        ]);
+
         $map = [
-            'site_name'           => $request->org_name      ?? '',
-            'site_email'          => $request->contact_email  ?? '',
-            'hotline'             => $request->contact_phone  ?? '',
-            'default_rate'        => $request->default_rate   ?? '1500',
-            'grace_period'        => $request->grace_period   ?? '30',
-            'late_penalty'        => $request->late_penalty   ?? '2',
-            'fiscal_year'         => $request->fiscal_year    ?? now()->year,
+            'site_name'           => $validated['org_name'],
+            'site_email'          => $validated['contact_email'] ?? '',
+            'hotline'             => $validated['contact_phone'] ?? '',
+            'default_rate'        => $validated['default_rate'],
+            'grace_period'        => $validated['grace_period'],
+            'late_penalty'        => $validated['late_penalty'],
+            'fiscal_year'         => $validated['fiscal_year'],
             'email_notifications' => $request->email_notifications === '1' ? '1' : '0',
             'payment_reminders'   => $request->payment_reminders   === '1' ? '1' : '0',
             'delinquency_alerts'  => $request->delinquency_alerts  === '1' ? '1' : '0',
@@ -106,12 +125,49 @@ class SettingController extends Controller
 
     public function getSetting(Request $request)
     {
-        $key = $request->get('key', '');
+        $key = $request->input('key', '');
         $row = SystemSetting::where('setting_key', $key)->first();
         return response()->json([
             'success' => (bool)$row,
             'value'   => $row ? $row->setting_value : null,
         ]);
+    }
+
+    // ── GCash QR code (stored as base64 in the DB, not a file) ────────
+    // This app is deployed on Vercel, whose serverless functions have an
+    // ephemeral filesystem — a normal file upload would very likely be
+    // wiped on the next cold start/deployment. Storing it as a data URI
+    // in system_settings persists correctly regardless of hosting platform.
+    public function uploadGcashQr(Request $request)
+    {
+        $adminId = Session::get('admin_id');
+
+        $request->validate([
+            'qr_image' => 'required|image|mimes:png,jpg,jpeg|max:2048', // 2MB raw upload limit
+        ]);
+
+        $file     = $request->file('qr_image');
+        $mime     = $file->getMimeType();
+        $base64   = base64_encode(file_get_contents($file->getRealPath()));
+        $dataUri  = "data:{$mime};base64,{$base64}";
+
+        SystemSetting::set('gcash_qr_image', $dataUri);
+
+        AuditHelper::log('Update Settings', 'Settings', 'Uploaded GCash QR code', $adminId);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'GCash QR code uploaded successfully.',
+            'qr'      => $dataUri,
+        ]);
+    }
+
+    public function removeGcashQr(Request $request)
+    {
+        $adminId = Session::get('admin_id');
+        SystemSetting::set('gcash_qr_image', null);
+        AuditHelper::log('Update Settings', 'Settings', 'Removed GCash QR code', $adminId);
+        return response()->json(['success' => true, 'message' => 'GCash QR code removed.']);
     }
 
     public function getAreas()

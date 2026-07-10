@@ -63,30 +63,30 @@
         <div class="search-box">
             <i class="fas fa-search"></i>
             <input type="text" id="searchInput" placeholder="Search receipt #, farmer..."
-                value="{{ $search }}" onkeyup="applyFilters()">
+                value="{{ $search }}" onkeyup="overdueApplyFilters()">
         </div>
-        <button class="btn-filter" onclick="toggleEl('areaFilter')">
+        <button class="btn-filter" onclick="overdueToggleEl('areaFilter')">
             <i class="fas fa-map-marker-alt"></i> Area
         </button>
-        <button class="btn-date-range" onclick="toggleEl('dateFilter')">
+        <button class="btn-date-range" onclick="overdueToggleEl('dateFilter')">
             <i class="fas fa-calendar-alt"></i> Date Range
         </button>
     </div>
 
     <div id="areaFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_area==='' ? 'active':'' }}" onclick="setArea('',this)">All Areas</button>
+            <button class="filter-chip {{ $filter_area==='' ? 'active':'' }}" onclick="overdueSetArea('',this)">All Areas</button>
             @foreach($areas as $a)
-            <button class="filter-chip {{ $filter_area===$a ? 'active':'' }}" onclick="setArea('{{ $a }}',this)">{{ $a }}</button>
+            <button class="filter-chip {{ $filter_area===$a ? 'active':'' }}" onclick="overdueSetArea('{{ $a }}',this)">{{ $a }}</button>
             @endforeach
         </div>
     </div>
 
     <div class="date-filter" id="dateFilter" style="display:none;">
         <div class="date-filter-inner">
-            <div class="date-group"><label>From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="applyFilters()"></div>
-            <div class="date-group"><label>To</label><input type="date" id="dateTo" value="{{ $filter_to }}" onchange="applyFilters()"></div>
-            <button class="btn-clear" onclick="clearDateFilter()"><i class="fas fa-times"></i> Clear</button>
+            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="overdueApplyFilters()"></div>
+            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to }}" onchange="overdueApplyFilters()"></div>
+            <button class="btn-clear" onclick="overdueClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
@@ -102,7 +102,7 @@
                 </thead>
                 <tbody>
                 @forelse($overdue_list as $i => $r)
-                    <tr>
+                    <tr data-date="{{ $r->contribution_date }}">
                         <td>{{ $i + 1 }}</td>
                         <td><strong>{{ $r->receipt_no }}</strong></td>
                         <td>
@@ -120,15 +120,15 @@
                         <td>
                             <div class="action-group">
                                 <button class="btn-icon btn-icon-edit" title="Mark as Paid"
-                                    onclick='openMarkPaid(@json($r))' style="color:#27ae60;">
+                                    onclick='overdueOpenMarkPaid(@json($r))' style="color:#27ae60;">
                                     <i class="fas fa-check-circle"></i>
                                 </button>
                                 <button class="btn-icon" title="Move to Pending"
-                                    onclick='markPending({{ $r->id }})' style="color:#f39c12;">
+                                    onclick='overdueMarkPending({{ $r->id }})' style="color:#f39c12;">
                                     <i class="fas fa-clock"></i>
                                 </button>
                                 <button class="btn-icon btn-icon-delete" title="Delete"
-                                    onclick='confirmDelete({{ $r->id }}, "{{ $r->receipt_no }}")'>
+                                    onclick='overdueConfirmDelete({{ $r->id }}, "{{ $r->receipt_no }}")'>
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -136,8 +136,8 @@
                     </tr>
                 @empty
                     <tr><td colspan="8" class="no-records">
-                        <div style="text-align:center;padding:32px;color:#27ae60;">
-                            <i class="fas fa-check-circle" style="font-size:32px;display:block;margin-bottom:8px;"></i>
+                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;color:#27ae60;">
+                            <i class="fas fa-check-circle" style="font-size:32px;margin-bottom:8px;"></i>
                             No overdue accounts. Great job!
                         </div>
                     </td></tr>
@@ -153,7 +153,7 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-check-circle"></i> Mark as Paid</h3>
-        <button class="btn-modal-close" onclick="closeModal('markPaidModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="overdueCloseModal('markPaidModal')"><i class="fas fa-times"></i></button>
     </div>
     <form method="POST" action="{{ route('collector.overdue.markPaid') }}">
         @csrf
@@ -165,7 +165,7 @@
                 Mark receipt <strong id="mp_receipt" style="color:#27ae60;"></strong> as Paid?
             </p>
             <div class="form-field">
-                <label class="form-label"><i class="fas fa-credit-card"></i> Payment Method</label>
+                <label class="form-label" for="mp_method"><i class="fas fa-credit-card"></i> Payment Method</label>
                 <select name="payment_method" id="mp_method" class="form-select">
                     <option value="">— Select Method —</option>
                     <option value="Cash">Cash</option>
@@ -176,7 +176,7 @@
             </div>
         </div>
         <div class="modal-foot">
-            <button type="button" class="btn-modal-cancel" onclick="closeModal('markPaidModal')"><i class="fas fa-times"></i> Cancel</button>
+            <button type="button" class="btn-modal-cancel" onclick="overdueCloseModal('markPaidModal')"><i class="fas fa-times"></i> Cancel</button>
             <button type="submit" class="btn-modal-submit" style="background:linear-gradient(135deg,#2ecc71,#27ae60);">
                 <i class="fas fa-check"></i> Confirm Paid
             </button>

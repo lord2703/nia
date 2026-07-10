@@ -11,10 +11,10 @@ class OverdueController extends Controller
 {
     public function index(Request $request)
     {
-        $filter_area = $request->get('area','');
-        $filter_from = $request->get('from','');
-        $filter_to   = $request->get('to','');
-        $search      = trim($request->get('search',''));
+        $filter_area = $request->input('area','');
+        $filter_from = $request->input('from','');
+        $filter_to   = $request->input('to','');
+        $search      = trim($request->input('search',''));
 
         $query = DB::table('contributions as c')
             ->leftJoin('farmers as f','c.farmer_id','=','f.farmer_id')

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Login | NIA Portal</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
 </head>
 <body>
 
@@ -95,7 +95,7 @@ body {
             rgba(5, 28, 12, 0.88) 0%,
             rgba(8, 30, 48, 0.82) 55%,
             rgba(5, 15, 30, 0.88) 100%),
-        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&q=80');
+        url('{{ asset("images/bg.jpg") }}');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

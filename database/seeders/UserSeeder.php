@@ -30,19 +30,6 @@ class UserSeeder extends Seeder
                 'created_at' => $now,
                 'last_login' => null,
             ],
-            
-            //superadmin account para sa testing
-            [
-                'username'   => 'superadmin',
-                'password'   => Hash::make('superadmin123'),
-                'full_name'  => 'Super Administrator',
-                'email'      => 'superadmin@nia.gov.ph',
-                'role'       => 'admin',
-                'status'     => 'active',
-                'farmer_id'  => null,
-                'created_at' => $now,
-                'last_login' => null,
-            ],
 
             //collectors account para sa testing
             [
@@ -74,7 +61,6 @@ class UserSeeder extends Seeder
             ['Role', 'Username', 'Password'],
             [
                 ['Admin',     'admin',      'admin123'],
-                ['Admin',     'superadmin', 'superadmin123'],
                 ['Collector', 'collector1', 'collector123'],
                 ['Collector', 'collector2', 'collector123'],
             ]

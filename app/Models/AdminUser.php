@@ -15,9 +15,4 @@ class AdminUser extends Authenticatable
     {
         return $this->hasMany(CollectorArea::class, 'collector_id');
     }
-
-    public function farmer()
-    {
-        return $this->belongsTo(Farmer::class, 'farmer_id', 'farmer_id');
-    }
 }

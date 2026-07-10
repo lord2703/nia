@@ -78,21 +78,21 @@
                         @if($c->cropping_season)
                             <span class="badge badge-season">{{ $c->cropping_season }}</span>
                         @else
-                            <span class="td-muted">—</span>
+                            <span class="td-muted">&mdash;</span>
                         @endif
                     </td>
                     <td>{{ $c->contribution_date }}</td>
                     <td class="td-amount">&#8369;{{ number_format($c->amount, 2) }}</td>
                     <td><span class="badge badge-{{ strtolower($c->status) }}">{{ $c->status }}</span></td>
-                    <td>{{ $c->payment_method ?? '—' }}</td>
+                    <td>{{ $c->payment_method ?? '&mdash;' }}</td>
                     <td>
                         <div class="action-group">
                             <button class="btn-icon btn-icon-receipt" title="View Receipt"
-                                onclick='openReceipt(@json($c))'>
+                                onclick='collContribOpenReceipt(@json($c))'>
                                 <i class="fas fa-receipt"></i>
                             </button>
                             <button class="btn-icon btn-icon-edit" title="Update Status"
-                                onclick='openUpdateStatus(@json($c))'>
+                                onclick='collContribOpenUpdateStatus(@json($c))'>
                                 <i class="fas fa-edit"></i>
                             </button>
                         </div>
@@ -113,12 +113,12 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-receipt"></i> Official Receipt</h3>
-        <button class="btn-modal-close" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('receiptModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body" id="receiptBody"></div>
     <div class="modal-foot">
-        <button type="button" class="btn-modal-cancel" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i> Close</button>
-        <button type="button" class="btn-modal-submit" onclick="printReceipt()"><i class="fas fa-print"></i> Print Receipt</button>
+        <button type="button" class="btn-modal-cancel" onclick="collContribCloseModal('receiptModal')"><i class="fas fa-times"></i> Close</button>
+        <button type="button" class="btn-modal-submit" onclick="collContribPrintReceipt()"><i class="fas fa-print"></i> Print Receipt</button>
     </div>
 </div>
 </div>
@@ -128,7 +128,7 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-edit"></i> Update Payment Status</h3>
-        <button class="btn-modal-close" onclick="closeModal('statusModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('statusModal')"><i class="fas fa-times"></i></button>
     </div>
     <form method="POST" action="{{ route('collector.dashboard.updateStatus') }}">
         @csrf
@@ -138,7 +138,7 @@
                 <strong id="us_receipt" style="color:#1a2e1a;"></strong>
             </p>
             <div class="form-field">
-                <label class="form-label"><i class="fas fa-toggle-on"></i> New Status</label>
+                <label class="form-label" for="us_status"><i class="fas fa-toggle-on"></i> New Status</label>
                 <select name="status" id="us_status" class="form-select" required>
                     <option value="Paid">Paid</option>
                     <option value="Pending">Pending</option>
@@ -147,10 +147,11 @@
             </div>
         </div>
         <div class="modal-foot">
-            <button type="button" class="btn-modal-cancel" onclick="closeModal('statusModal')"><i class="fas fa-times"></i> Cancel</button>
+            <button type="button" class="btn-modal-cancel" onclick="collContribCloseModal('statusModal')"><i class="fas fa-times"></i> Cancel</button>
             <button type="submit" class="btn-modal-submit"><i class="fas fa-save"></i> Update Status</button>
         </div>
     </form>
 </div>
 </div>
 @endsection
+{{-- No @section('scripts') — openReceipt/openUpdateStatus/printReceipt live in contribution.js --}}

@@ -16,7 +16,8 @@ class AuditController extends Controller
     {
         $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
         $per_page          = 10;
-        $current_page      = max(1, (int)$request->get('page', 1));
+        $current_page      = max(1, (int)$request->input('page', 1));
+        $type              = (string) $request->input('type', 'all');
 
         $base = DB::table('audit_logs as al')
             ->leftJoin('admin_users as u', 'al.performed_by', '=', 'u.id')
@@ -27,7 +28,8 @@ class AuditController extends Controller
                 'al.module',
                 DB::raw("COALESCE(u.full_name, 'System') as user"),
                 'al.description',
-                'al.ip_address'
+                'al.ip_address',
+                DB::raw("'audit' as source")
             )
             ->unionAll(
                 DB::table('login_logs as ll')
@@ -39,20 +41,33 @@ class AuditController extends Controller
                         DB::raw("'System' as module"),
                         DB::raw("COALESCE(u2.full_name, ll.username) as user"),
                         DB::raw("CONCAT(IF(ll.login_status='success','Successful','Failed'),' login from IP ', ll.ip_address) as description"),
-                        'll.ip_address'
+                        'll.ip_address',
+                        DB::raw("'login' as source")
                     )
             );
 
-        $total_logs   = DB::table(DB::raw("({$base->toSql()}) as combined"))
-            ->mergeBindings($base)
-            ->count();
+        $applyTypeFilter = function ($q) use ($type) {
+            if ($type === 'actions') {
+                $q->where('source', 'audit');
+            } elseif ($type === 'logins') {
+                $q->where('source', 'login');
+            } elseif ($type === 'failed') {
+                $q->where('source', 'login')->where('action', 'Failed Login');
+            }
+            return $q;
+        };
+
+        $total_logs = $applyTypeFilter(
+            DB::table(DB::raw("({$base->toSql()}) as combined"))->mergeBindings($base)
+        )->count();
 
         $total_pages  = max(1, (int)ceil($total_logs / $per_page));
         $current_page = min($current_page, $total_pages);
         $offset       = ($current_page - 1) * $per_page;
 
-        $logs = DB::table(DB::raw("({$base->toSql()}) as combined"))
-            ->mergeBindings($base)
+        $logs = $applyTypeFilter(
+            DB::table(DB::raw("({$base->toSql()}) as combined"))->mergeBindings($base)
+        )
             ->orderBy('ts', 'desc')
             ->offset($offset)
             ->limit($per_page)
@@ -67,14 +82,14 @@ class AuditController extends Controller
         return view('admin.audit', compact(
             'logs', 'pending_reg_count', 'total_logs', 'total_pages',
             'current_page', 'per_page', 'offset', 'totalLogs',
-            'loginLogs', 'actionLogs', 'failedLogins', 'modules'
+            'loginLogs', 'actionLogs', 'failedLogins', 'modules', 'type'
         ));
     }
 
     public function destroy(Request $request)
     {
         $ids    = $request->ids;
-        $source = $request->get('source', 'all');
+        $source = $request->input('source', 'all');
 
         if ($ids === 'all') {
             if (in_array($source, ['login', 'all'])) LoginLog::truncate();

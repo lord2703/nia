@@ -38,7 +38,7 @@
         <div class="stat-card">
             <div class="stat-info">
                 <span class="stat-label">Total Records</span>
-                <span class="stat-value">{{ number_format($total) }}</span>
+                <span class="stat-value">{{ number_format($total_records) }}</span>
                 <span class="stat-change"><i class="fas fa-list"></i> All entries</span>
             </div>
             <div class="stat-icon" style="background:linear-gradient(135deg,#3498db,#2980b9);"><i class="fas fa-database"></i></div>
@@ -66,44 +66,44 @@
         <div class="search-box">
             <i class="fas fa-search"></i>
             <input type="text" id="searchInput" placeholder="Receipt #, farmer name..."
-                value="{{ $search }}" onkeyup="applyFilters()">
+                value="{{ $search }}" onkeyup="collContribApplyFilters()">
         </div>
-        <button class="btn-filter" onclick="toggleEl('statusFilter')">
+        <button class="btn-filter" onclick="collContribToggleEl('statusFilter')">
             <i class="fas fa-filter"></i> Status
         </button>
-        <button class="btn-filter" onclick="toggleEl('seasonFilter')">
+        <button class="btn-filter" onclick="collContribToggleEl('seasonFilter')">
             <i class="fas fa-seedling"></i> Season
         </button>
-        <button class="btn-date-range" onclick="toggleEl('dateFilter')">
+        <button class="btn-date-range" onclick="collContribToggleEl('dateFilter')">
             <i class="fas fa-calendar-alt"></i> Date Range
         </button>
     </div>
 
     <div id="statusFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_status === 'all' ? 'active' : '' }}" onclick="setStatus('all',this)">All</button>
-            <button class="filter-chip {{ $filter_status === 'Paid' ? 'active' : '' }}" onclick="setStatus('Paid',this)">Paid</button>
-            <button class="filter-chip {{ $filter_status === 'Pending' ? 'active' : '' }}" onclick="setStatus('Pending',this)">Pending</button>
-            <button class="filter-chip {{ $filter_status === 'Overdue' ? 'active' : '' }}" onclick="setStatus('Overdue',this)">Overdue</button>
+            <button class="filter-chip {{ $filter_status === 'all' ? 'active' : '' }}" onclick="collContribSetStatus('all',this)">All</button>
+            <button class="filter-chip {{ $filter_status === 'Paid' ? 'active' : '' }}" onclick="collContribSetStatus('Paid',this)">Paid</button>
+            <button class="filter-chip {{ $filter_status === 'Pending' ? 'active' : '' }}" onclick="collContribSetStatus('Pending',this)">Pending</button>
+            <button class="filter-chip {{ $filter_status === 'Overdue' ? 'active' : '' }}" onclick="collContribSetStatus('Overdue',this)">Overdue</button>
         </div>
     </div>
 
     <div id="seasonFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button class="filter-chip {{ $filter_season === '' ? 'active' : '' }}"
-                onclick="setSeason('',this)">All Seasons</button>
+                onclick="collContribSetSeason('',this)">All Seasons</button>
             @foreach($seasons as $s)
             <button class="filter-chip {{ $filter_season === $s ? 'active' : '' }}"
-                onclick="setSeason('{{ $s }}',this)">{{ $s }}</button>
+                onclick="collContribSetSeason('{{ $s }}',this)">{{ $s }}</button>
             @endforeach
         </div>
     </div>
 
     <div class="date-filter" id="dateFilter" style="display:none;">
         <div class="date-filter-inner">
-            <div class="date-group"><label>From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="applyFilters()"></div>
-            <div class="date-group"><label>To</label><input type="date" id="dateTo" value="{{ $filter_to }}" onchange="applyFilters()"></div>
-            <button class="btn-clear" onclick="clearDateFilter()"><i class="fas fa-times"></i> Clear</button>
+            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="collContribApplyFilters()"></div>
+            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to }}" onchange="collContribApplyFilters()"></div>
+            <button class="btn-clear" onclick="collContribClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
@@ -142,11 +142,11 @@
                         <td>
                             <div class="action-group">
                                 <button class="btn-icon btn-icon-receipt" title="View Receipt"
-                                    onclick='openReceipt(@json($c))'>
+                                    onclick='collContribOpenReceipt(@json($c))'>
                                     <i class="fas fa-receipt"></i>
                                 </button>
                                 <button class="btn-icon btn-icon-edit" title="Update Status"
-                                    onclick='openUpdateStatus(@json($c))'>
+                                    onclick='collContribOpenUpdateStatus(@json($c))'>
                                     <i class="fas fa-edit"></i>
                                 </button>
                             </div>
@@ -180,26 +180,26 @@
 </section>
 
 <!-- RECEIPT MODAL -->
-<div class="modal-overlay" id="receiptModal" onclick="if(event.target===this)closeModal('receiptModal')">
+<div class="modal-overlay" id="receiptModal" onclick="if(event.target===this)collContribCloseModal('receiptModal')">
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-receipt"></i> Official Receipt</h3>
-        <button class="btn-modal-close" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('receiptModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body" id="receiptBody"></div>
     <div class="modal-foot">
-        <button type="button" class="btn-modal-cancel" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i> Close</button>
-        <button type="button" class="btn-modal-submit" onclick="printReceipt()"><i class="fas fa-print"></i> Print</button>
+        <button type="button" class="btn-modal-cancel" onclick="collContribCloseModal('receiptModal')"><i class="fas fa-times"></i> Close</button>
+        <button type="button" class="btn-modal-submit" onclick="collContribPrintReceipt()"><i class="fas fa-print"></i> Print</button>
     </div>
 </div>
 </div>
 
 <!-- UPDATE STATUS MODAL -->
-<div class="modal-overlay" id="statusModal" onclick="if(event.target===this)closeModal('statusModal')">
+<div class="modal-overlay" id="statusModal" onclick="if(event.target===this)collContribCloseModal('statusModal')">
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-edit"></i> Update Payment Status</h3>
-        <button class="btn-modal-close" onclick="closeModal('statusModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('statusModal')"><i class="fas fa-times"></i></button>
     </div>
     <form method="POST" action="{{ route('collector.contributions.updateStatus') }}">
         @csrf
@@ -209,7 +209,7 @@
                 Receipt: <strong id="us_receipt" style="color:#1a2e1a;"></strong>
             </p>
             <div class="form-field">
-                <label class="form-label"><i class="fas fa-toggle-on"></i> New Status</label>
+                <label class="form-label" for="us_status"><i class="fas fa-toggle-on"></i> New Status</label>
                 <select name="status" id="us_status" class="form-select" required>
                     <option value="Paid">Paid</option>
                     <option value="Pending">Pending</option>
@@ -218,7 +218,7 @@
             </div>
         </div>
         <div class="modal-foot">
-            <button type="button" class="btn-modal-cancel" onclick="closeModal('statusModal')"><i class="fas fa-times"></i> Cancel</button>
+            <button type="button" class="btn-modal-cancel" onclick="collContribCloseModal('statusModal')"><i class="fas fa-times"></i> Cancel</button>
             <button type="submit" class="btn-modal-submit"><i class="fas fa-save"></i> Update Status</button>
         </div>
     </form>

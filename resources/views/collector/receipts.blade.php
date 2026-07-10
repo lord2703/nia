@@ -55,30 +55,30 @@
         <div class="search-box">
             <i class="fas fa-search"></i>
             <input type="text" id="searchInput" placeholder="Search receipt #, farmer..."
-                value="{{ $search ?? '' }}" onkeyup="applyFilters()">
+                value="{{ $search ?? '' }}" onkeyup="receiptsApplyFilters()">
         </div>
-        <button class="btn-filter" onclick="toggleEl('statusFilter')">
+        <button class="btn-filter" onclick="receiptsToggleEl('statusFilter')">
             <i class="fas fa-filter"></i> Status
         </button>
-        <button class="btn-date-range" onclick="toggleEl('dateFilter')">
+        <button class="btn-date-range" onclick="receiptsToggleEl('dateFilter')">
             <i class="fas fa-calendar-alt"></i> Date Range
         </button>
     </div>
 
     <div id="statusFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="filter-chip {{ ($filter_status??'')==='all'||($filter_status??'')=== '' ? 'active':'' }}" onclick="setStatus('all',this)">All</button>
-            <button class="filter-chip {{ ($filter_status??'')==='Paid' ? 'active':'' }}" onclick="setStatus('Paid',this)">Paid</button>
-            <button class="filter-chip {{ ($filter_status??'')==='Pending' ? 'active':'' }}" onclick="setStatus('Pending',this)">Pending</button>
-            <button class="filter-chip {{ ($filter_status??'')==='Overdue' ? 'active':'' }}" onclick="setStatus('Overdue',this)">Overdue</button>
+            <button class="filter-chip {{ ($filter_status??'')==='all'||($filter_status??'')=== '' ? 'active':'' }}" onclick="receiptsSetStatus('all',this)">All</button>
+            <button class="filter-chip {{ ($filter_status??'')==='Paid' ? 'active':'' }}" onclick="receiptsSetStatus('Paid',this)">Paid</button>
+            <button class="filter-chip {{ ($filter_status??'')==='Pending' ? 'active':'' }}" onclick="receiptsSetStatus('Pending',this)">Pending</button>
+            <button class="filter-chip {{ ($filter_status??'')==='Overdue' ? 'active':'' }}" onclick="receiptsSetStatus('Overdue',this)">Overdue</button>
         </div>
     </div>
 
     <div class="date-filter" id="dateFilter" style="display:none;">
         <div class="date-filter-inner">
-            <div class="date-group"><label>From</label><input type="date" id="dateFrom" value="{{ $filter_from ?? '' }}" onchange="applyFilters()"></div>
-            <div class="date-group"><label>To</label><input type="date" id="dateTo" value="{{ $filter_to ?? '' }}" onchange="applyFilters()"></div>
-            <button class="btn-clear" onclick="clearDateFilter()"><i class="fas fa-times"></i> Clear</button>
+            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from ?? '' }}" onchange="receiptsApplyFilters()"></div>
+            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to ?? '' }}" onchange="receiptsApplyFilters()"></div>
+            <button class="btn-clear" onclick="receiptsClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
@@ -116,7 +116,7 @@
                         <td>{{ $r->payment_method ?? '—' }}</td>
                         <td>
                             <button class="btn-icon btn-icon-receipt" title="View Receipt"
-                                onclick='openReceipt(@json($r))'>
+                                onclick='receiptsOpenReceipt(@json($r))'>
                                 <i class="fas fa-receipt"></i>
                             </button>
                         </td>
@@ -159,16 +159,16 @@
 </section>
 
 <!-- RECEIPT MODAL -->
-<div class="modal-overlay" id="receiptModal" onclick="if(event.target===this)closeModal('receiptModal')">
+<div class="modal-overlay" id="receiptModal" onclick="if(event.target===this)receiptsCloseModal('receiptModal')">
     <div class="modal-box">
         <div class="modal-head">
             <h3><i class="fas fa-receipt"></i> Official Receipt</h3>
-            <button class="btn-modal-close" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i></button>
+            <button class="btn-modal-close" onclick="receiptsCloseModal('receiptModal')"><i class="fas fa-times"></i></button>
         </div>
         <div class="modal-body" id="receiptBody"></div>
         <div class="modal-foot">
-            <button type="button" class="btn-modal-cancel" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i> Close</button>
-            <button type="button" class="btn-modal-submit" onclick="printReceipt()"><i class="fas fa-print"></i> Print</button>
+            <button type="button" class="btn-modal-cancel" onclick="receiptsCloseModal('receiptModal')"><i class="fas fa-times"></i> Close</button>
+            <button type="button" class="btn-modal-submit" onclick="receiptsPrintReceipt()"><i class="fas fa-print"></i> Print</button>
         </div>
     </div>
 </div>

@@ -10,12 +10,12 @@ class ReceiptController extends Controller
 {
     public function index(Request $request)
     {
-        $filter_status = $request->get('status','');
-        $filter_season = $request->get('season','');
-        $filter_method = $request->get('method','');
-        $filter_from   = $request->get('from','');
-        $filter_to     = $request->get('to','');
-        $search        = trim($request->get('search',''));
+        $filter_status = $request->input('status','');
+        $filter_season = $request->input('season','');
+        $filter_method = $request->input('method','');
+        $filter_from   = $request->input('from','');
+        $filter_to     = $request->input('to','');
+        $search        = trim($request->input('search',''));
 
         $query = DB::table('contributions as c')
             ->leftJoin('farmers as f','c.farmer_id','=','f.farmer_id')
@@ -36,7 +36,7 @@ class ReceiptController extends Controller
 
         $per_page     = 15;
         $total        = $query->count();
-        $current_page = max(1,(int)$request->get('page',1));
+        $current_page = max(1,(int)$request->input('page',1));
         $total_pages  = max(1,(int)ceil($total/$per_page));
         $current_page = min($current_page,$total_pages);
         $offset       = ($current_page-1)*$per_page;

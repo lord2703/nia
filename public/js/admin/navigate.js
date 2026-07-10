@@ -1,5 +1,3 @@
-// public/js/admin/navigate.js
-
 (function () {
 
     var CONTENT_SEL = '.main-content';
@@ -85,7 +83,6 @@
         if (newH1 && curH1) curH1.textContent = newH1.textContent;
     }
 
-    // ── Exposed globally so pagination and other in-page links can use AJAX ──
     window.navigate = function navigate(url, addToHistory) {
         showBar();
 
@@ -131,17 +128,29 @@
                     window.history.pushState({ url: url }, '', url);
                 }
 
-                rerunScripts(curMain);
+                try {
+                    rerunScripts(curMain);
+                } catch (e) {
+                    console.warn('rerunScripts failed:', e);
+                }
 
-                if (typeof initAdminNotifications === 'function') {
-                    initAdminNotifications();
+                try {
+                    if (typeof initAdminNotifications === 'function') {
+                        initAdminNotifications();
+                    }
+                } catch (e) {
+                    console.warn('initAdminNotifications failed:', e);
                 }
 
                 window.scrollTo(0, 0);
                 curMain.style.opacity = '1';
                 finishBar();
+
+                // Always dispatch page:loaded, even if something above failed —
+                // pages like Settings rely on this to re-run their own init logic
+                // after an AJAX swap (previously, an error in rerunScripts or
+                // initAdminNotifications would silently stop this from ever firing).
                 document.dispatchEvent(new CustomEvent('page:loaded', { detail: { url: url } }));
-                finishBar();
 
             }, 120);
         })

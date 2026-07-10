@@ -26,7 +26,7 @@
     $fSpan    = $span ?? null;
 @endphp
 <div style="display:flex;flex-direction:column;gap:4px;{{ $fSpan ? 'grid-column:span '.$fSpan.';' : '' }}">
-    <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
+    <label for="{{ $fId }}" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
         {{ $label }}@if($fReq)<span style="color:#e74c3c;margin-left:2px;">*</span>@endif
     </label>
     <input
@@ -35,6 +35,7 @@
         name="{{ $name }}"
         value="{{ $fVal }}"
         placeholder="{{ $fPH }}"
+        autocomplete="off"
         {{ $fReq ? 'required' : '' }}
         {{ $fRO  ? 'readonly' : '' }}
         {{ $fStep ? 'step="'.$fStep.'"' : '' }}

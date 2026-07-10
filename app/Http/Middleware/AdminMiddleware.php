@@ -17,11 +17,6 @@ class AdminMiddleware
         if (Session::get('admin_role') === 'collector') {
             return redirect()->route('collector.dashboard');
         }
-
-        if (Session::get('admin_role') === 'farmer') {
-            return redirect()->route('farmer.dashboard');
-        }
-
         return $next($request);
     }
 }

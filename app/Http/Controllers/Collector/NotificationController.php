@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Collector;
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\SystemSetting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
 
@@ -59,5 +60,38 @@ class NotificationController extends Controller
               ->orWhere('for_user_id',$userId);
         })->where('is_read',0)->update(['is_read'=>1]);
         return response()->json(['success'=>true]);
+    }
+
+    public function destroy(Request $request)
+    {
+        $userId = Session::get('admin_id');
+
+        if ($request->input('ids') === 'all') {
+            $deleted = Notification::where(function ($q) use ($userId) {
+                $q->where(function ($q2) { $q2->where('for_role', 'collector')->whereNull('for_user_id'); })
+                  ->orWhere('for_user_id', $userId);
+            })->delete();
+            return response()->json([
+                'success' => true,
+                'message' => "$deleted notification(s) deleted.",
+            ]);
+        }
+
+        $ids = array_filter(explode(',', $request->input('ids', '')));
+        if (empty($ids)) {
+            return response()->json(['success' => false, 'message' => 'No notifications selected.']);
+        }
+
+        $deleted = Notification::whereIn('id', $ids)
+            ->where(function ($q) use ($userId) {
+                $q->where(function ($q2) { $q2->where('for_role', 'collector')->whereNull('for_user_id'); })
+                  ->orWhere('for_user_id', $userId);
+            })
+            ->delete();
+
+        return response()->json([
+            'success' => $deleted > 0,
+            'message' => $deleted > 0 ? "$deleted notification(s) deleted." : 'Nothing deleted.',
+        ]);
     }
 }

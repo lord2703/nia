@@ -18,18 +18,26 @@ function openGenerateModal(reportId, reportTitle) {
     document.getElementById('genFrom').value = firstDay.toISOString().split('T')[0];
     document.getElementById('genTo').value   = today.toISOString().split('T')[0];
 
+    var genArea = document.getElementById('genArea');
+    if (genArea) genArea.value = '';
+    var genSeason = document.getElementById('genSeason');
+    if (genSeason) genSeason.value = '';
+
     // Show/hide season field
-    var matchCard = null;
-    document.querySelectorAll('.report-card').forEach(function(c) {
-        var btn = c.querySelector('.btn-generate');
-        if (btn && (btn.getAttribute('onclick') || '').indexOf(reportId) !== -1) matchCard = c;
-    });
+    var matchCard = document.querySelector('.report-card[data-report-id="' + reportId + '"]');
     var seasonWrap = document.getElementById('genSeasonWrap');
     if (seasonWrap) seasonWrap.style.display = (matchCard && matchCard.dataset.hasSeason === '1') ? 'block' : 'none';
 
     // Reset submit button
     var btn = document.getElementById('genBtn');
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-play"></i> Generate'; }
+
+    // Clean up any stale copies left in <body> from earlier visits to this
+    // page (navigate.js swaps .main-content but never removes elements a
+    // prior visit had already relocated straight under <body>).
+    document.querySelectorAll('#rptOverlay, #rptBox').forEach(function(el) {
+        if (el !== overlay && el !== box) el.remove();
+    });
 
     // Move both to <body> — escapes overflow:hidden / pointer-events from navigate.js
     if (overlay.parentElement !== document.body) document.body.appendChild(overlay);

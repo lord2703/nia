@@ -4,6 +4,7 @@
 // ============================================================
 
 let adminNotifInterval = null;
+const selectedNotifIds = new Set();
 
 function getSessionRole() {
     const el = document.getElementById('sessionRole');
@@ -30,6 +31,13 @@ function getMarkReadUrl() {
     return role === 'collector'
         ? '/collector/ajax/mark-notifications-read'
         : '/admin/ajax/mark-notifications-read';
+}
+
+function getDeleteUrl() {
+    const role = getSessionRole();
+    return role === 'collector'
+        ? '/collector/ajax/delete-notifications'
+        : '/admin/ajax/delete-notifications';
 }
 
 // ── Init ──────────────────────────────────────────────────────
@@ -88,6 +96,9 @@ function renderAdminNotifications(notifications, unreadCount) {
         badge.style.display = unreadCount > 0 ? 'flex' : 'none';
     }
 
+    selectedNotifIds.clear();
+    updateNotifDeleteBar();
+
     if (!notifications || notifications.length === 0) {
         setNotifList('<div class="notif-empty"><i class="fas fa-check-circle"></i><p>No notifications yet.</p></div>');
         return;
@@ -107,14 +118,15 @@ function renderAdminNotifications(notifications, unreadCount) {
         const time = formatNotifTime(n.created_at);
         let href = n.link || '';
         if (!href.startsWith('/')) href = '/' + href;
+        const unread = n.is_read == 0;
 
-        return '<div class="notif-item-a ' + (n.is_read == 0 ? 'unread' : '') + '"'
-             + ' data-id="' + n.id + '"'
-             + ' onclick="handleAdminNotifClick(this, \'' + escHtml(href) + '\')">'
-             + '<div class="notif-icon-a ' + escHtml(n.type || 'info') + '">'
+        return '<div class="notif-item-a ' + (unread ? 'unread' : '') + '" data-id="' + n.id + '">'
+             + '<input type="checkbox" class="notif-checkbox" onclick="event.stopPropagation(); toggleNotifSelect(' + n.id + ', this)">'
+             + (unread ? '<span class="notif-unread-dot" title="Unread"></span>' : '')
+             + '<div class="notif-icon-a ' + escHtml(n.type || 'info') + '" onclick="handleAdminNotifClick(this.closest(\'.notif-item-a\'), \'' + escHtml(href) + '\')">'
              +   '<i class="fas fa-' + icon + '"></i>'
              + '</div>'
-             + '<div style="flex:1;min-width:0;">'
+             + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="handleAdminNotifClick(this.closest(\'.notif-item-a\'), \'' + escHtml(href) + '\')">'
              +   '<div class="notif-text-a">' + escHtml(n.message) + '</div>'
              +   '<div class="notif-time-a"><i class="fas fa-clock"></i> ' + time + '</div>'
              + '</div>'
@@ -124,9 +136,77 @@ function renderAdminNotifications(notifications, unreadCount) {
     setNotifList(html);
 }
 
+// ── Checkbox selection ─────────────────────────────────────────
+function toggleNotifSelect(id, checkbox) {
+    if (checkbox.checked) selectedNotifIds.add(id);
+    else selectedNotifIds.delete(id);
+    updateNotifDeleteBar();
+}
+
+function updateNotifDeleteBar() {
+    const bar   = document.getElementById('notifDeleteBar');
+    const count = document.getElementById('notifSelCount');
+    if (count) count.textContent = selectedNotifIds.size;
+    if (bar) bar.style.display = selectedNotifIds.size > 0 ? 'flex' : 'none';
+}
+
+function deleteSelectedNotifs() {
+    if (selectedNotifIds.size === 0) return;
+    if (!confirm('Delete ' + selectedNotifIds.size + ' selected notification(s)?')) return;
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    fetch(getDeleteUrl(), {
+        method      : 'POST',
+        credentials : 'same-origin',
+        headers     : { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': csrfToken },
+        body        : 'ids=' + Array.from(selectedNotifIds).join(',')
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            selectedNotifIds.forEach(id => {
+                document.querySelector('.notif-item-a[data-id="' + id + '"]')?.remove();
+            });
+        }
+        selectedNotifIds.clear();
+        updateNotifDeleteBar();
+        if (getListEl() && getListEl().children.length === 0) {
+            setNotifList('<div class="notif-empty"><i class="fas fa-check-circle"></i><p>No notifications yet.</p></div>');
+        }
+    })
+    .catch(() => { alert('Network error. Please try again.'); });
+}
+
+// ── Delete ALL notifications ────────────────────────────────────
+function deleteAllNotifs() {
+    const total = getListEl()?.querySelectorAll('.notif-item-a').length || 0;
+    if (total === 0) return;
+    if (!confirm('Delete ALL notifications? This cannot be undone.')) return;
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    fetch(getDeleteUrl(), {
+        method      : 'POST',
+        credentials : 'same-origin',
+        headers     : { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': csrfToken },
+        body        : 'ids=all'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            selectedNotifIds.clear();
+            updateNotifDeleteBar();
+            setNotifList('<div class="notif-empty"><i class="fas fa-check-circle"></i><p>No notifications yet.</p></div>');
+            const badge = getCountEl();
+            if (badge) badge.style.display = 'none';
+        }
+    })
+    .catch(() => { alert('Network error. Please try again.'); });
+}
+
 // ── Click handler ─────────────────────────────────────────────
 function handleAdminNotifClick(el, href) {
     el.classList.remove('unread');
+    el.querySelector('.notif-unread-dot')?.remove();
     const remaining = document.querySelectorAll('.notif-item-a.unread').length;
     const badge = getCountEl();
     if (badge) {
@@ -154,7 +234,10 @@ function adminMarkAllRead() {
     .then(r => r.json())
     .then(data => {
         if (!data.success) return;
-        document.querySelectorAll('.notif-item-a.unread').forEach(i => i.classList.remove('unread'));
+        document.querySelectorAll('.notif-item-a.unread').forEach(i => {
+            i.classList.remove('unread');
+            i.querySelector('.notif-unread-dot')?.remove();
+        });
         const badge = getCountEl();
         if (badge) badge.style.display = 'none';
     })
@@ -172,10 +255,8 @@ function adminMarkAllRead() {
 function formatNotifTime(datetimeStr) {
     if (!datetimeStr) return '—';
 
-    // Normalize "2026-05-17 02:52:00" → "2026-05-17T02:52:00"
     let normalized = String(datetimeStr).replace(' ', 'T');
 
-    // Append Z (UTC) only if no timezone info is present
     if (!normalized.includes('+') && !normalized.toLowerCase().includes('z')) {
         normalized += 'Z';
     }
@@ -190,7 +271,6 @@ function formatNotifTime(datetimeStr) {
     if (diff < 86400)  return Math.floor(diff / 3600)  + 'h ago';
     if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
 
-    // Older than 7 days — show actual date in PH timezone
     return then.toLocaleDateString('en-PH', {
         timeZone : 'Asia/Manila',
         month    : 'short',

@@ -6,14 +6,11 @@
     <meta name="theme-color" content="#16a34a">
     <meta name="description" content="NIA Contribution Record Management System">
     <title>NIA Contribution Portal</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/public.css') }}">
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════════════════════
-     HEADER
-══════════════════════════════════════════════════════════ -->
 <header class="site-header" id="siteHeader">
     <div class="container header-inner">
         <a href="{{ route('home') }}" class="header-brand">
@@ -24,11 +21,14 @@
             </div>
         </a>
         <nav class="header-nav" id="headerNav">
-            <a href="#search-section" class="nav-link" onclick="smoothScroll('search-section')">Check Status</a>
-            <a href="#about-section" class="nav-link" onclick="smoothScroll('about-section')">About</a>
+            <a href="#search-section" class="nav-link" data-en="Check Status" data-kry="Tan-awa ang Status" onclick="smoothScroll('search-section')">Check Status</a>
+            <a href="#about-section" class="nav-link" data-en="About" data-kry="Parte Sini" onclick="smoothScroll('about-section')">About</a>
+            <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()" type="button">
+                <i class="fas fa-language"></i> <span id="langToggleLabel">Kinaray-a</span>
+            </button>
             {{-- Changed: Farmer Login → Register (opens modal) --}}
             <button onclick="openRegisterModal()" class="nav-btn-login" style="cursor:pointer;border:none;font-family:inherit;">
-                <i class="fas fa-user-plus"></i> Register
+                <i class="fas fa-user-plus"></i> <span data-en="Register" data-kry="Magpa-miembro">Register</span>
             </button>
         </nav>
         <button class="hamburger" id="hamburger" aria-label="Toggle menu" onclick="toggleNav()">
@@ -37,9 +37,6 @@
     </div>
 </header>
 
-<!-- ══════════════════════════════════════════════════════════
-     HERO
-══════════════════════════════════════════════════════════ -->
 <section class="hero-section">
     <div class="hero-bg">
         <div class="hero-circle c1"></div>
@@ -48,21 +45,22 @@
     </div>
     <div class="container hero-inner">
         <div class="hero-content">
-            <div class="hero-badge"><i class="fas fa-water"></i> National Irrigation Administration</div>
+            <div class="hero-badge" data-en="National Irrigation Administration" data-kry="National Irrigation Administration"><i class="fas fa-water"></i> National Irrigation Administration</div>
             <h1 class="hero-title">
-                Irrigation Contribution<br>
-                <span class="hero-accent">Record System</span>
+                <span data-en="Irrigation Contribution" data-kry="Kontribusyon sa Irigasyon">Irrigation Contribution</span><br>
+                <span class="hero-accent" data-en="Record System" data-kry="Sistema sang Record">Record System</span>
             </h1>
-            <p class="hero-desc">
+            <p class="hero-desc" data-en="Easily check your water contribution status, payment history, and seasonal records. No login required — just search by your name or Farmer ID."
+                data-kry="Mahapos nga tan-awon ang imo status sa kontribusyon, history sang bayad, kag mga record kada season. Wala kinahanglan mag-login — pangitaon lang ang imo ngalan ukon Farmer ID.">
                 Easily check your water contribution status, payment history, and seasonal records.
                 No login required — just search by your name or Farmer ID.
             </p>
             <div class="hero-cta">
                 <a href="#search-section" class="btn-hero-primary" onclick="smoothScroll('search-section')">
-                    <i class="fas fa-search"></i> Check My Status
+                    <i class="fas fa-search"></i> <span data-en="Check My Status" data-kry="Tan-awa ang Akon Status">Check My Status</span>
                 </a>
                 <button onclick="openRegisterModal()" class="btn-hero-secondary" style="cursor:pointer;border:none;font-family:inherit;">
-                    <i class="fas fa-user-plus"></i> Register as Farmer
+                    <i class="fas fa-user-plus"></i> <span data-en="Register as Farmer" data-kry="Magpa-miembro Bilang Mangunguma">Register as Farmer</span>
                 </button>
             </div>
         </div>
@@ -70,39 +68,40 @@
             <div class="hero-stat-card">
                 <i class="fas fa-users"></i>
                 <span class="hsc-num">{{ number_format($total_farmers) }}</span>
-                <span class="hsc-lbl">Active Farmers</span>
+                <span class="hsc-lbl" data-en="Active Farmers" data-kry="Aktibo nga Mangunguma">Active Farmers</span>
             </div>
             <div class="hero-stat-card">
                 <i class="fas fa-coins"></i>
                 <span class="hsc-num">&#8369;{{ number_format($total_paid, 0) }}</span>
-                <span class="hsc-lbl">Total Collected</span>
+                <span class="hsc-lbl" data-en="Total Collected" data-kry="Kabilugan nga Nakolekta">Total Collected</span>
             </div>
             <div class="hero-stat-card">
                 <i class="fas fa-map-marker-alt"></i>
                 <span class="hsc-num">{{ $total_areas ?: '5' }}</span>
-                <span class="hsc-lbl">Irrigation Areas</span>
+                <span class="hsc-lbl" data-en="Irrigation Areas" data-kry="Lugar sang Irigasyon">Irrigation Areas</span>
             </div>
             <div class="hero-stat-card">
                 <i class="fas fa-chart-line"></i>
                 <span class="hsc-num">{{ $collection_rate }}%</span>
-                <span class="hsc-lbl">Collection Rate</span>
+                <span class="hsc-lbl" data-en="Collection Rate" data-kry="Rate sang Kolekta">Collection Rate</span>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     SEARCH SECTION
-══════════════════════════════════════════════════════════ -->
 <section class="search-section" id="search-section">
     <div class="container">
         <div class="section-heading">
-            <h2>Check Your Contribution Status</h2>
-            <p>Search by your name or Farmer ID to view your payment history and status.</p>
+            <h2 data-en="Check Your Contribution Status" data-kry="Tan-awa ang Imo Status sa Kontribusyon">Check Your Contribution Status</h2>
+            <p data-en="Search by your name or Farmer ID to view your payment history and status."
+                data-kry="Pangitaon ang imo ngalan ukon Farmer ID para makita ang history kag status sang imo bayad.">
+                Search by your name or Farmer ID to view your payment history and status.
+            </p>
         </div>
         <div class="search-card">
             <div class="search-box-wrap">
                 <div class="search-input-wrap">
+                    <label for="farmerSearch" class="sr-only">Search by name or Farmer ID</label>
                     <i class="fas fa-search search-icon"></i>
                     <input type="text" id="farmerSearch" class="search-input"
                         placeholder="Enter your name or Farmer ID (e.g. Juan Dela Cruz or F001)..."
@@ -115,7 +114,10 @@
             </div>
             <div class="search-hint">
                 <i class="fas fa-info-circle"></i>
-                Type at least 2 characters to search. Results show active farmers only.
+                <span data-en="Type at least 2 characters to search. Results show active farmers only."
+                    data-kry="Mag-type sang di-magkubos sa 2 letra para mangita. Ang resulta aktibo lang nga mangunguma.">
+                    Type at least 2 characters to search. Results show active farmers only.
+                </span>
             </div>
         </div>
         <!-- Farmer Detail Panel -->
@@ -128,67 +130,95 @@
     </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     ABOUT / HOW IT WORKS SECTION
-══════════════════════════════════════════════════════════ -->
 <section class="about-section" id="about-section">
     <div class="container">
         <div class="section-heading">
-            <h2>How It Works</h2>
-            <p>Simple, transparent, and accessible — managing your irrigation contributions has never been easier.</p>
+            <h2 data-en="How It Works" data-kry="Paano Ini Ginahimo">How It Works</h2>
+            <p data-en="Simple, transparent, and accessible — managing your irrigation contributions has never been easier."
+                data-kry="Simple, klaro, kag mahapos abuton — ang pagdumala sang imo kontribusyon sa irigasyon wala na sing mabudlay.">
+                Simple, transparent, and accessible — managing your irrigation contributions has never been easier.
+            </p>
         </div>
         <div class="how-grid">
             <div class="how-card">
                 <div class="how-icon green"><i class="fas fa-search"></i></div>
-                <h3>Search Your Name</h3>
-                <p>No account or password needed to view your contribution status.</p>
+                <h3 data-en="Search Your Name" data-kry="Pangitaon ang Imo Ngalan">Search Your Name</h3>
+                <p data-en="No account or password needed to view your contribution status."
+                    data-kry="Wala kinahanglan account ukon password para tan-awon ang imo status sa kontribusyon.">
+                    No account or password needed to view your contribution status.
+                </p>
             </div>
             <div class="how-card">
                 <div class="how-icon blue"><i class="fas fa-file-alt"></i></div>
-                <h3>View Your Records</h3>
-                <p>See your full payment history and seasonal contribution breakdown.</p>
+                <h3 data-en="View Your Records" data-kry="Tan-awa ang Imo Records">View Your Records</h3>
+                <p data-en="See your full payment history and seasonal contribution breakdown."
+                    data-kry="Makita ang bug-os nga history sang bayad kag breakdown sang kontribusyon kada season.">
+                    See your full payment history and seasonal contribution breakdown.
+                </p>
             </div>
             <div class="how-card">
                 <div class="how-icon orange"><i class="fas fa-bell"></i></div>
-                <h3>Stay Updated</h3>
-                <p>Know your payment status — Paid, Pending, or Overdue — at a glance.</p>
+                <h3 data-en="Stay Updated" data-kry="Manatili nga Updated">Stay Updated</h3>
+                <p data-en="Know your payment status — Paid, Pending, or Overdue — at a glance."
+                    data-kry="Mahibaluan dayon ang status sang imo bayad — Bayad na, Ara pa, ukon Lapaw na sa Petsa.">
+                    Know your payment status — Paid, Pending, or Overdue — at a glance.
+                </p>
             </div>
             <div class="how-card">
                 <div class="how-icon purple"><i class="fas fa-user-plus"></i></div>
-                <h3>Register as Farmer</h3>
-                <p>Submit your membership application and get approved by NIA admin.</p>
+                <h3 data-en="Register as Farmer" data-kry="Magpa-miembro Bilang Mangunguma">Register as Farmer</h3>
+                <p data-en="Submit your membership application and get approved by NIA admin."
+                    data-kry="I-submit ang imo aplikasyon sa pagpamiembro kag hulaton ang aprubar sang NIA admin.">
+                    Submit your membership application and get approved by NIA admin.
+                </p>
             </div>
         </div>
     </div>
 </section>
 
+<footer class="ftr-main">
+    <div class="container ftr-grid">
 
-
-<!-- ══════════════════════════════════════════════════════════
-     FOOTER
-══════════════════════════════════════════════════════════ -->
-<footer class="site-footer">
-    <div class="container footer-inner">
-        <div class="footer-brand">
-            <img src="{{ asset('images/nia-logo.png') }}" alt="NIA" class="footer-logo">
-            <div>
-                <div class="footer-brand-name">NIA Portal</div>
-                <div class="footer-brand-sub">National Irrigation Administration</div>
+        <div class="ftr-brand">
+            <div class="ftr-brand-row">
+                <img src="{{ asset('images/nia-logo.png') }}" alt="NIA" class="ftr-logo">
+                <div>
+                    <div class="ftr-brand-name">NIA Portal</div>
+                    <div class="ftr-brand-sub">National Irrigation Administration</div>
+                </div>
             </div>
+            <p class="ftr-desc" data-en="A transparent, self-service portal for irrigators to check contribution status, review payment history, and register for membership — no login required."
+                data-kry="Isa ka klaro kag self-service nga portal para sa mga mangunguma nga tan-awon ang status sang kontribusyon, i-review ang history sang bayad, kag magpa-miembro — wala kinahanglan mag-login.">
+                A transparent, self-service portal for irrigators to check contribution
+                status, review payment history, and register for membership — no login required.
+            </p>
         </div>
-        <div class="footer-links">
-            <a href="#search-section" onclick="smoothScroll('search-section')">Check Status</a>
-            <a href="#about-section" onclick="smoothScroll('about-section')">About</a>
-            <a href="{{ route('login') }}">Staff Login</a>
+
+        <div class="ftr-col">
+            <div class="ftr-col-title" data-en="Quick Links" data-kry="Dalikyat nga Links">Quick Links</div>
+            <a href="#search-section" data-en="Check Status" data-kry="Tan-awa ang Status" onclick="smoothScroll('search-section')">Check Status</a>
+            <a href="#about-section" data-en="How It Works" data-kry="Paano Ini Ginahimo" onclick="smoothScroll('about-section')">How It Works</a>
+            <button onclick="openRegisterModal()" class="ftr-link-btn" data-en="Register as Farmer" data-kry="Magpa-miembro Bilang Mangunguma">Register as Farmer</button>
         </div>
-        <div class="footer-copy">&copy; {{ date('Y') }} National Irrigation Administration. All rights reserved.</div>
+
+        <div class="ftr-col">
+            <div class="ftr-col-title" data-en="For Staff" data-kry="Para sa Staff">For Staff</div>
+            <a href="{{ route('login') }}" data-en="Staff Login" data-kry="Login sang Staff">Staff Login</a>
+            <span class="ftr-note"><i class="fas fa-lock"></i> <span data-en="Admin &amp; Collector access only" data-kry="Admin kag Collector lang">Admin &amp; Collector access only</span></span>
+        </div>
+
+    </div>
+
+    <div class="ftr-bottom">
+        <div class="container ftr-bottom-inner">
+            <span data-en="&copy; {{ date('Y') }} National Irrigation Administration. All rights reserved."
+                data-kry="&copy; {{ date('Y') }} National Irrigation Administration. Tanan nga kinamatarung ginatipigan.">&copy; {{ date('Y') }} National Irrigation Administration. All rights reserved.</span>
+            <span class="ftr-bottom-tag"><i class="fas fa-water"></i> <span data-en="Serving irrigators since 1963" data-kry="Nagaalagad sa mga mangunguma sadtong 1963">Serving irrigators since 1963</span></span>
+        </div>
     </div>
 </footer>
 
-<!-- ══════════════════════════════════════════════════════════
-     FARMER REGISTRATION MODAL
-══════════════════════════════════════════════════════════ -->
-<div id="farmerRegModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;overflow-y:auto;padding:20px 12px;">
+<div id="farmerRegModal" style="display: none; position: fixed; inset:0;background:rgba(0,0,0,.6);z-index:9999;overflow-y:auto;padding:20px 12px;">
 <div style="background:#fff;border-radius:16px;max-width:800px;margin:0 auto;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25);">
 
     {{-- Modal Header --}}
@@ -268,7 +298,7 @@
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
                 <div style="display:flex;flex-direction:column;gap:4px;">
-                    <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
+                    <label for="hm_area" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
                     <select name="irrigation_area" required id="hm_area" style="padding:7px 9px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;background:#f8fffe;outline:none;width:100%;">
                         <option value="">Select</option>
                         @foreach($areas as $a)
@@ -304,7 +334,7 @@
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
                 @include('partials.nia-form-field',['name'=>'membership_fee_paid','label'=>'MEMBERSHIP FEE PAID (₱)','type'=>'number','placeholder'=>'0.00','step'=>'0.01'])
-                @include('partials.nia-form-field',['name'=>'receipt_no','label'=>'OFFICIAL RECEIPT NO.','placeholder'=>'Receipt number'])
+                @include('partials.nia-form-field',['name'=>'receipt_no','label'=>'OFFICIAL RECEIPT NO.','value'=>$next_receipt ?? 'C001','readonly'=>true])
                 @include('partials.nia-form-field',['name'=>'date_of_payment','label'=>'DATE OF PAYMENT','type'=>'date'])
                 <input type="hidden" name="status" value="Active">
             </div>
@@ -378,6 +408,33 @@ function toggleNav() {
 function smoothScroll(id) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 }
+
+// ── Language toggle (English ⇄ Kinaray-a) ──────────────────────
+// NOTE: Kinaray-a copy below was written using the same vocabulary
+// already present in the registration form (Aplikasyon, Pagpamiembro,
+// etc.), but has not been reviewed by a fluent speaker. Recommend a
+// native Kinaray-a/Hiligaynon review pass before this goes live.
+var currentLang = localStorage.getItem('nia_lang') || 'en';
+
+function applyLanguage(lang) {
+    document.querySelectorAll('[data-en]').forEach(function (el) {
+        var text = lang === 'kry' ? (el.dataset.kry || el.dataset.en) : el.dataset.en;
+        el.textContent = text;
+    });
+    var label = document.getElementById('langToggleLabel');
+    if (label) label.textContent = lang === 'kry' ? 'English' : 'Kinaray-a';
+    document.documentElement.setAttribute('lang', lang === 'kry' ? 'hil' : 'en');
+    currentLang = lang;
+    try { localStorage.setItem('nia_lang', lang); } catch (e) {}
+}
+
+function toggleLanguage() {
+    applyLanguage(currentLang === 'kry' ? 'en' : 'kry');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    applyLanguage(currentLang);
+});
 
 // ── Farmer search ─────────────────────────────────────────────
 var searchTimer;
@@ -579,6 +636,16 @@ document.getElementById('hm_area')?.addEventListener('change', function(){
     var el=document.getElementById('hm_pledge_area'); if(el) el.textContent=this.value||'_______________';
 });
 
+// Live age auto-calc as soon as Date of Birth is picked — previously
+// age only filled in when clicking "Next" (inside hmGoStep2()), same
+// gap as the collector registration modal had before it was fixed.
+document.getElementById('hm_dob')?.addEventListener('change', function () {
+    var ageEl = document.getElementById('hm_age');
+    if (!ageEl || !this.value) return;
+    var age = Math.floor((Date.now() - new Date(this.value)) / (365.25 * 24 * 3600 * 1000));
+    if (age > 0) ageEl.value = age;
+});
+
 // Auto-open modal if there's a validation error or success from registration
 @if(session('success') || $errors->any())
 document.addEventListener('DOMContentLoaded', function(){ openRegisterModal(); });
@@ -661,6 +728,197 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeRegi
 
 /* Search input wrapper needs position:relative */
 .search-input-wrap { position: relative; }
+
+/* ── Language toggle button ──────────────────────────────────── */
+.lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    color: #166534;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s;
+}
+.lang-toggle:hover {
+    background: #dcfce7;
+    border-color: #86efac;
+}
+.lang-toggle i { font-size: 12px; }
+
+@media (max-width: 860px) {
+    .lang-toggle {
+        font-size: 12px;
+        padding: 7px 11px;
+    }
+}
+
+/* Visually hidden but still readable by screen readers / accessibility tools */
+.sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Footer redesign — self-contained, new class names (ftr-*) so it
+   doesn't depend on or conflict with any pre-existing footer rules.
+   ══════════════════════════════════════════════════════════════ */
+.ftr-main {
+    background: linear-gradient(160deg, #0f1e14 0%, #14291a 100%);
+    color: #cbd8d0;
+    padding: 56px 0 0;
+}
+
+.ftr-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 44px;
+}
+
+.ftr-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.ftr-logo {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.ftr-brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.3px;
+}
+
+.ftr-brand-sub {
+    font-size: 12px;
+    color: #7dab8a;
+    margin-top: 2px;
+}
+
+.ftr-desc {
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #9fb3a6;
+    max-width: 380px;
+}
+
+.ftr-col-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.ftr-col-title::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 28px; height: 2px;
+    background: #22c55e;
+    border-radius: 2px;
+}
+
+.ftr-col {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.ftr-col a,
+.ftr-link-btn {
+    color: #9fb3a6;
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: color 0.18s, transform 0.18s;
+    width: fit-content;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.ftr-col a:hover,
+.ftr-link-btn:hover {
+    color: #4ade80;
+    transform: translateX(3px);
+}
+
+.ftr-note {
+    font-size: 12px;
+    color: #5f7a68;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.ftr-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 18px 0;
+}
+
+.ftr-bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+    color: #6b8778;
+}
+
+.ftr-bottom-tag {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #4ade80;
+    font-weight: 600;
+}
+
+@media (max-width: 860px) {
+    .ftr-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .ftr-brand {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 560px) {
+    .ftr-grid {
+        grid-template-columns: 1fr;
+    }
+    .ftr-brand {
+        grid-column: span 1;
+    }
+    .ftr-bottom-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
 </style>
 
 </body>

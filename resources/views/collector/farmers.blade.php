@@ -90,6 +90,10 @@
                 <table class="data-table">
                     <thead><tr><th>Farmer ID</th><th>Name</th><th>Area</th><th>Submitted</th><th>Status</th><th>Review Note</th></tr></thead>
                     <tbody>
+                    {{-- Tells the IDE's static analyzer what $reg actually is, so it
+                         stops flagging every ->property access as "non-object of
+                         type void". Purely a type hint — changes no behavior. --}}
+                    @php /** @var \App\Models\PendingRegistration $reg */ @endphp
                     @forelse($my_submissions ?? [] as $reg)
                         @php $colors=['approved'=>'#27ae60','rejected'=>'#e74c3c','pending'=>'#e67e22'];$bgs=['approved'=>'rgba(46,204,113,.12)','rejected'=>'rgba(231,76,60,.12)','pending'=>'rgba(243,156,18,.12)']; @endphp
                         <tr>
@@ -202,7 +206,7 @@
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
                 <div style="display:flex;flex-direction:column;gap:4px;">
-                    <label style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
+                    <label for="coll_reg_area" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
                     <select id="coll_reg_area" name="irrigation_area" required
                         onchange="document.getElementById('coll_reg_pledge_area').textContent=this.value||'_______________';document.getElementById('coll_reg_approval_area').textContent=this.value||'_______________';"
                         style="padding:7px 9px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;background:#f8fffe;outline:none;width:100%;">
@@ -258,7 +262,7 @@
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
                 @include('partials.nia-form-field',['name'=>'membership_fee_paid','label'=>'MEMBERSHIP FEE PAID (₱)','type'=>'number','placeholder'=>'0.00','step'=>'0.01'])
-                @include('partials.nia-form-field',['name'=>'receipt_no','label'=>'OFFICIAL RECEIPT NO.','placeholder'=>'OR-XXXXX'])
+                @include('partials.nia-form-field',['name'=>'receipt_no','label'=>'OFFICIAL RECEIPT NO.','value'=>$next_receipt ?? 'C001','readonly'=>true])
                 @include('partials.nia-form-field',['name'=>'date_of_payment','label'=>'DATE OF PAYMENT','type'=>'date'])
             </div>
 
@@ -343,156 +347,4 @@
     <input type="hidden" name="status" id="sf_status">
 </form>
 
-@endsection
-
-@section('scripts')
-<script>
-// ── Tab switching ─────────────────────────────────────────────
-function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab-content').forEach(function(t){ t.classList.remove('active'); });
-    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
-    document.getElementById(tabId).classList.add('active');
-    if (btn) btn.classList.add('active');
-}
-
-// ── View farmer ───────────────────────────────────────────────
-function viewFarmer(f) {
-    var rows = [
-        ['Farmer ID', f.farmer_id],
-        ['Name', f.name],
-        ['Irrigation Area', f.irrigation_area || '—'],
-        ['Contact', f.contact || '—'],
-        ['Status', f.status || 'Active'],
-        ['Farm Size', f.farm_size ? f.farm_size + ' ha' : '—'],
-        ['Crop Type', f.crop_type || '—'],
-        ['Address', f.address || '—'],
-        ['Total Paid', '₱' + parseFloat(f.total_paid || 0).toLocaleString('en-PH', {minimumFractionDigits:2})],
-    ];
-    document.getElementById('viewFarmerBody').innerHTML =
-        '<table style="width:100%;border-collapse:collapse;font-size:13px;">'
-        + rows.map(function(r){
-            return '<tr style="border-bottom:1px solid #f0f7f2;">'
-                + '<td style="padding:8px 10px;color:#7f8c8d;font-weight:600;white-space:nowrap;">' + r[0] + '</td>'
-                + '<td style="padding:8px 10px;color:#1a2e1a;font-weight:500;">' + r[1] + '</td>'
-                + '</tr>';
-          }).join('')
-        + '</table>';
-    document.getElementById('viewFarmerModal').classList.add('active');
-}
-
-// ── Toggle farmer status ──────────────────────────────────────
-function toggleStatus(farmerId, current) {
-    var newStatus = current === 'Active' ? 'Inactive' : 'Active';
-    if (!confirm('Change status to ' + newStatus + '?')) return;
-    document.getElementById('sf_farmer_id').value = farmerId;
-    document.getElementById('sf_status').value    = newStatus;
-    document.getElementById('statusForm').submit();
-}
-
-// ── Filters ───────────────────────────────────────────────────
-function collFarmerSetFilter(key, val, btn) {
-    document.querySelectorAll('#statusFilter .filter-chip').forEach(function(c){ c.classList.remove('active'); });
-    btn.classList.add('active');
-    var url = new URL(window.location.href);
-    if (val) url.searchParams.set(key, val);
-    else url.searchParams.delete(key);
-    url.searchParams.delete('page');
-    window.location.href = url.toString();
-}
-
-function applyFilters() {
-    var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
-    document.querySelectorAll('#farmersTable tbody tr').forEach(function(row){
-        row.style.display = (!search || row.textContent.toUpperCase().includes(search)) ? '' : 'none';
-    });
-}
-
-// ── Open registration modal ───────────────────────────────────
-function openRegisterModal() {
-    document.getElementById('collRegForm')?.reset();
-    collRegGoStep1();
-    document.getElementById('registerModal').classList.add('active');
-    // Reset pledge area texts
-    document.getElementById('coll_reg_pledge_area').textContent   = '_______________';
-    document.getElementById('coll_reg_approval_area').textContent = '_______________';
-}
-
-// ── NIA Step 2 ────────────────────────────────────────────────
-function collRegGoStep2() {
-    var required = ['coll_reg_farmer_id','coll_reg_name','coll_reg_address','coll_reg_contact','coll_reg_dob','coll_reg_birthplace'];
-    var labels   = {
-        coll_reg_farmer_id: 'Farmer ID', coll_reg_name: 'Full Name',
-        coll_reg_address: 'Address',     coll_reg_contact: 'Contact',
-        coll_reg_dob: 'Date of Birth',   coll_reg_birthplace: 'Birthplace'
-    };
-    var missing = required.filter(function(id){ var el=document.getElementById(id); return !el||!el.value.trim(); });
-    if (missing.length > 0) { alert('Please fill in: ' + missing.map(function(id){ return labels[id]; }).join(', ')); return; }
-
-    var area = document.getElementById('coll_reg_area');
-    if (!area || !area.value) { alert('Please select Irrigation Area.'); return; }
-
-    // Auto-calc age
-    var dob = document.getElementById('coll_reg_dob')?.value;
-    if (dob) {
-        var age = Math.floor((Date.now() - new Date(dob)) / (365.25*24*3600*1000));
-        var ageEl = document.getElementById('coll_reg_age');
-        if (ageEl && age > 0) ageEl.value = age;
-    }
-
-    // Fill agreement placeholders
-    var name    = document.getElementById('coll_reg_name')?.value.trim()    || '_______________';
-    var address = document.getElementById('coll_reg_address')?.value.trim() || '_______________';
-    var areaVal = area.value || '_______________';
-
-    function s(id, v){ var e=document.getElementById(id); if(e) e.textContent=v; }
-    s('coll_ag_name',  name);
-    s('coll_ag_addr',  address);
-    s('coll_ag_area',  areaVal + " Irrigators' Association, Inc.");
-    s('coll_ag_area2', areaVal);
-    s('coll_ag_sig',   name);
-
-    document.getElementById('collRegStep1').style.display = 'none';
-    document.getElementById('collRegStep2').style.display = 'block';
-    document.getElementById('collStep1Btns').style.display = 'none';
-    document.getElementById('collStep2Btns').style.display = 'flex';
-
-    var s2n=document.getElementById('collStep2Num'), s2l=document.getElementById('collStep2Lbl'), ln=document.getElementById('collStepLine');
-    if(s2n){ s2n.style.background='linear-gradient(135deg,#2ecc71,#16a34a)'; s2n.style.color='#fff'; s2n.style.boxShadow='0 3px 8px rgba(46,204,113,.35)'; }
-    if(s2l) s2l.style.color='#16a34a';
-    if(ln)  ln.style.background='#86efac';
-}
-
-// ── NIA Step 1 (back) ─────────────────────────────────────────
-function collRegGoStep1() {
-    document.getElementById('collRegStep1').style.display = 'block';
-    document.getElementById('collRegStep2').style.display = 'none';
-    document.getElementById('collStep1Btns').style.display = 'flex';
-    document.getElementById('collStep2Btns').style.display = 'none';
-
-    var s2n=document.getElementById('collStep2Num'), s2l=document.getElementById('collStep2Lbl'), ln=document.getElementById('collStepLine');
-    if(s2n){ s2n.style.background='#e2e8f0'; s2n.style.color='#94a3b8'; s2n.style.boxShadow='none'; }
-    if(s2l) s2l.style.color='#94a3b8';
-    if(ln)  ln.style.background='#e2e8f0';
-}
-
-// ── Tab restore from URL ──────────────────────────────────────
-document.addEventListener('DOMContentLoaded', function() {
-    var tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'submissions') {
-        var btn = document.querySelector('[onclick*="tab-submissions"]');
-        if (btn) switchTab('tab-submissions', btn);
-    }
-});
-
-// ── Close modal on ESC ────────────────────────────────────────
-document.addEventListener('keydown', function(e){
-    if (e.key==='Escape'){
-        ['viewFarmerModal','registerModal'].forEach(function(id){
-            document.getElementById(id)?.classList.remove('active');
-        });
-    }
-});
-
-function closeModal(id){ document.getElementById(id)?.classList.remove('active'); }
-</script>
 @endsection

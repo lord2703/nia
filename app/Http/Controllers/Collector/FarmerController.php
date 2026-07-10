@@ -35,12 +35,19 @@ class FarmerController extends Controller
         if ($lastPending && preg_match('/F(\d+)/', $lastPending, $m)) $nums[] = (int)$m[1] + 1;
         $next_farmer_id = 'F' . str_pad(max($nums), 3, '0', STR_PAD_LEFT);
 
+        // FIX: Register Farmer modal's "Official Receipt No." now matches
+        // admin's exactly — same persistent C00X sequence from ReceiptHelper,
+        // instead of a free-typed "OR-XXXXX" placeholder. Keeps the number
+        // consistent with what contributions/receipts use everywhere else,
+        // so there's no mismatch once admin reviews/approves this submission.
+        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
+
         $my_submissions    = PendingRegistration::where('submitted_by', $collectorId)
             ->orderBy('submitted_at', 'desc')->get();
         $my_pending_count  = $my_submissions->where('review_status', 'pending')->count();
 
         return view('collector.farmers', compact(
-            'farmers', 'areas', 'next_farmer_id',
+            'farmers', 'areas', 'next_farmer_id', 'next_receipt',
             'my_submissions', 'my_pending_count'
         ));
     }
@@ -49,14 +56,12 @@ class FarmerController extends Controller
     {
         $collectorId = Session::get('admin_id');
 
-        // Handle tenurial_status checkboxes array
         $tenurialArr = $request->input('tenurial_status', []);
         if ($request->filled('tenurial_others')) {
             $tenurialArr[] = $request->input('tenurial_others');
         }
         $tenurialStatus = !empty($tenurialArr) ? implode(', ', $tenurialArr) : null;
 
-        // Generate next farmer ID
         $lastFarmer  = Farmer::orderBy('id', 'desc')->value('farmer_id');
         $lastPending = PendingRegistration::orderBy('id', 'desc')->value('farmer_id');
         $nums = [1];

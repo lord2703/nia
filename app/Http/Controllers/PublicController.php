@@ -20,20 +20,26 @@ class PublicController extends Controller
             ? round(($paid_count / $total_records) * 100, 1)
             : 0;
 
-        // Needed for the registration modal's irrigation area dropdown
         $areas = IrrigationArea::where('status', 'active')
             ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
             ->pluck('area_code');
 
+        // FIX: the registration modal's "Official Receipt No." field reads
+        // $next_receipt, but this controller never computed it — it always
+        // fell back to the hardcoded "C001" placeholder in the view,
+        // completely disconnected from the real ReceiptHelper sequence
+        // that admin, collector, and contributions all actually use.
+        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
+
         return view('public.index', compact(
             'total_farmers', 'total_paid', 'total_areas',
-            'collection_rate', 'areas'
+            'collection_rate', 'areas', 'next_receipt'
         ));
     }
 
     public function search(Request $request)
     {
-        $q = trim($request->get('q', ''));
+        $q = trim($request->input('q', ''));
         if (strlen($q) < 2) return response()->json([]);
 
         $results = Farmer::where('status', 'Active')
@@ -50,7 +56,7 @@ class PublicController extends Controller
 
     public function farmerDetail(Request $request)
     {
-        $fid = trim($request->get('id', ''));
+        $fid = trim($request->input('id', ''));
         if (!$fid) return response()->json(['error' => 'No ID provided.']);
 
         $farmer = Farmer::where('farmer_id', $fid)

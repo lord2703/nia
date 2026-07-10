@@ -52,7 +52,6 @@
         var newTitle = doc.querySelector('title');
         if (newTitle) document.title = newTitle.textContent;
 
-        // Update the top-bar page title text
         var newH1 = doc.querySelector('.top-bar .page-title');
         var curH1 = document.querySelector('.top-bar .page-title');
         if (newH1 && curH1) curH1.textContent = newH1.textContent;
@@ -71,12 +70,10 @@
     // (Only inline <style> tags from @yield('styles') — NOT <link> tags,
     //  since all <link> CSS is already loaded in the layout's <head>)
     function reinjectInlineStyles(newDoc) {
-        // Remove previously injected inline styles
         document.head.querySelectorAll('style[data-ajax-style]').forEach(function (el) {
             el.parentNode.removeChild(el);
         });
 
-        // Re-add inline <style> blocks from the new page's <head>
         newDoc.querySelectorAll('head style').forEach(function (s) {
             var clone = s.cloneNode(true);
             clone.setAttribute('data-ajax-style', '1');
@@ -116,7 +113,6 @@
                 return;
             }
 
-            // Fade out
             curBody.style.transition = 'opacity 0.12s ease';
             curBody.style.opacity    = '0';
 
@@ -153,6 +149,7 @@
                 // 9. Fade in
                 curBody.style.opacity = '1';
                 finishBar();
+                document.dispatchEvent(new CustomEvent('page:loaded', { detail: { url: url } }));
 
             }, 120);
         })
@@ -181,11 +178,10 @@
 
         var href = link.getAttribute('href');
         if (!href) return;
-        if (href.includes('/logout')) return;                                       // let logout do full redirect
-        if (href.startsWith('http') && !href.startsWith(window.location.origin)) return; // external link
-        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;              // browser shortcuts
+        if (href.includes('/logout')) return;
+        if (href.startsWith('http') && !href.startsWith(window.location.origin)) return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
-        // Don't re-navigate to the exact same page with no query change
         var currentPath = window.location.pathname;
         var targetPath  = href.split('?')[0];
         if (currentPath === targetPath && !href.includes('?')) return;

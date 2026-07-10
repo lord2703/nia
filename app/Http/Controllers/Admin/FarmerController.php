@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Farmer;
-use App\Models\AdminUser;
+use App\Models\Contribution;
 use App\Models\PendingRegistration;
 use App\Models\IrrigationArea;
 use App\Models\Notification;
 use App\Helpers\AuditHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 
 class FarmerController extends Controller
@@ -34,18 +33,65 @@ class FarmerController extends Controller
         if ($last_farmer  && preg_match('/F(\d+)/', $last_farmer,  $m)) $nums[] = (int)$m[1] + 1;
         if ($last_pending && preg_match('/F(\d+)/', $last_pending, $m)) $nums[] = (int)$m[1] + 1;
         $next_farmer_id = 'F' . str_pad(max($nums), 3, '0', STR_PAD_LEFT);
+        $next_receipt   = \App\Helpers\ReceiptHelper::peekNext();
 
         return view('admin.farmers', compact(
             'farmers', 'areas', 'pending_reg_count', 'pending_registrations',
-            'all_registrations', 'next_farmer_id'
+            'all_registrations', 'next_farmer_id', 'next_receipt'
         ));
+    }
+
+    // ── Membership fee → Contribution record ──────────────────────
+    // FIX: previously, membership_fee_paid was saved on the farmer's own
+    // record but total_paid stayed hardcoded at 0 and no Contribution
+    // record was ever created for it — so the fee looked like it "vanished"
+    // from the Farmers list (Total Paid always showed ₱0.00) even though
+    // it was correctly stored. This creates a matching Contribution so the
+    // fee flows through the same system as any other recorded payment:
+    // it shows up in Contributions, the farmer's payment history, and
+    // correctly increments total_paid.
+    private function recordMembershipFeeContribution($farmerId, $amount, $receiptNo, $datePaid, $adminId)
+    {
+        // Retire the receipt number as soon as it's used, regardless of
+        // whether a fee amount was entered — once a C### number appears
+        // on a farmer's record it must never be handed out again.
+        \App\Helpers\ReceiptHelper::retire($receiptNo);
+
+        $amount = (float) $amount;
+        if ($amount <= 0) return;
+
+        $receiptNo = $receiptNo ?: null;
+        $contributionReceipt = $receiptNo ? ('MF-' . $receiptNo) : ('MF-' . $farmerId . '-' . time());
+
+        // Guard against a duplicate receipt_no (unique constraint) if this
+        // ever runs twice for the same registration — skip creating a
+        // second Contribution rather than crashing the whole request.
+        if (Contribution::where('receipt_no', $contributionReceipt)->exists()) {
+            return;
+        }
+
+        try {
+            Contribution::create([
+                'receipt_no'        => $contributionReceipt,
+                'farmer_id'         => $farmerId,
+                'contribution_date' => $datePaid ?: now()->toDateString(),
+                'amount'            => $amount,
+                'status'            => 'Paid',
+                'payment_method'    => null,
+                'remarks'           => 'Membership fee (recorded at registration)',
+                'recorded_by'       => $adminId,
+            ]);
+
+            Farmer::where('farmer_id', $farmerId)->increment('total_paid', $amount);
+        } catch (\Exception $e) {
+            \Log::warning('Failed to record membership fee contribution: ' . $e->getMessage());
+        }
     }
 
     public function store(Request $request)
     {
         $adminId = Session::get('admin_id');
 
-        // Handle tenurial_status array from checkboxes
         $tenurialArr = $request->input('tenurial_status', []);
         if ($request->filled('tenurial_others')) {
             $tenurialArr[] = $request->input('tenurial_others');
@@ -79,6 +125,14 @@ class FarmerController extends Controller
             'date_of_payment'     => $request->input('date_of_payment')     ?: null,
             'total_paid'          => 0,
         ]);
+
+        $this->recordMembershipFeeContribution(
+            $farmer->farmer_id,
+            $request->input('membership_fee_paid'),
+            $request->input('receipt_no'),
+            $request->input('date_of_payment'),
+            $adminId
+        );
 
         AuditHelper::log('Add Farmer', 'Farmers',
             "Registered new farmer: {$farmer->name} (ID: {$farmer->farmer_id}, Area: {$farmer->irrigation_area})",
@@ -135,9 +189,6 @@ class FarmerController extends Controller
 
         Farmer::where('farmer_id', $farmerId)->delete();
 
-        // Also remove linked portal account if it exists
-        AdminUser::where('farmer_id', $farmerId)->where('role', 'farmer')->delete();
-
         AuditHelper::log('Delete Farmer', 'Farmers',
             "Deleted farmer: $fname (ID: $farmerId)", $adminId);
 
@@ -151,7 +202,6 @@ class FarmerController extends Controller
             ->where('review_status', 'pending')->first();
 
         if ($reg) {
-            // Create the farmer record from the pending registration
             $existing = Farmer::where('farmer_id', $reg->farmer_id)->exists();
             if (!$existing) {
                 Farmer::create([
@@ -181,6 +231,14 @@ class FarmerController extends Controller
                     'date_of_payment'     => $reg->date_of_payment     ?: null,
                     'total_paid'          => 0,
                 ]);
+
+                $this->recordMembershipFeeContribution(
+                    $reg->farmer_id,
+                    $reg->membership_fee_paid,
+                    $reg->receipt_no,
+                    $reg->date_of_payment,
+                    $adminId
+                );
             }
 
             $reg->update([
@@ -190,7 +248,6 @@ class FarmerController extends Controller
                 'review_note'   => $request->input('review_note') ?: null,
             ]);
 
-            // Notify collector if submitted by one
             if ($reg->submitted_by) {
                 try {
                     Notification::create([
@@ -322,6 +379,14 @@ class FarmerController extends Controller
                         'date_of_payment'     => $reg->date_of_payment,
                         'total_paid'          => 0,
                     ]);
+
+                    $this->recordMembershipFeeContribution(
+                        $reg->farmer_id,
+                        $reg->membership_fee_paid,
+                        $reg->receipt_no,
+                        $reg->date_of_payment,
+                        $adminId
+                    );
                 }
             }
 

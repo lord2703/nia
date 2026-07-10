@@ -7,6 +7,7 @@ use App\Models\Notification;
 use App\Models\Contribution;
 use App\Models\PendingRegistration;
 use App\Models\SystemSetting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class NotificationController extends Controller
@@ -15,7 +16,7 @@ class NotificationController extends Controller
     {
         $grace = max(1, (int)SystemSetting::get('grace_period', 30));
 
-        // New pending registrations
+        // basta pending registration ahh
         $unnotified_regs = DB::table('pending_registrations as pr')
             ->leftJoin('admin_users as au', 'pr.submitted_by', '=', 'au.id')
             ->where('pr.review_status', 'pending')
@@ -35,7 +36,7 @@ class NotificationController extends Controller
                 'admin/farmers?tab=pending', 'admin', null, $reg->id);
         }
 
-        // Overdue contributions
+        // overdue contributions
         $unnotified_overdue = DB::table('contributions as c')
             ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
             ->where('c.status', 'Overdue')
@@ -56,7 +57,7 @@ class NotificationController extends Controller
                 'admin/contributions?filter=Overdue', 'admin', null, $contrib->id);
         }
 
-        // Pending past grace period
+        // nag overdue dun
         $unnotified_pending = DB::table('contributions as c')
             ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
             ->where('c.status', 'Pending')
@@ -78,7 +79,7 @@ class NotificationController extends Controller
                 'admin/contributions?filter=Pending', 'admin', null, $contrib->id);
         }
 
-        // Resolve paid
+        // abaw na resolve ang bayad
         $resolved = DB::table('notifications as n')
             ->join('contributions as c', 'n.ref_id', '=', 'c.id')
             ->whereIn('n.type', ['overdue_contribution', 'pending_overdue_contribution'])
@@ -90,7 +91,6 @@ class NotificationController extends Controller
             Notification::whereIn('id', $resolved)->delete();
         }
 
-        // Fetch
         $notifications = Notification::whereIn('for_role', ['admin', 'all'])
             ->orderBy('created_at', 'desc')
             ->limit(15)
@@ -106,6 +106,31 @@ class NotificationController extends Controller
     {
         Notification::whereIn('for_role', ['admin', 'all'])->where('is_read', 0)->update(['is_read' => 1]);
         return response()->json(['success' => true]);
+    }
+
+    public function destroy(Request $request)
+    {
+        if ($request->input('ids') === 'all') {
+            $deleted = Notification::whereIn('for_role', ['admin', 'all'])->delete();
+            return response()->json([
+                'success' => true,
+                'message' => "$deleted notification(s) deleted.",
+            ]);
+        }
+
+        $ids = array_filter(explode(',', $request->input('ids', '')));
+        if (empty($ids)) {
+            return response()->json(['success' => false, 'message' => 'No notifications selected.']);
+        }
+
+        $deleted = Notification::whereIn('id', $ids)
+            ->whereIn('for_role', ['admin', 'all'])
+            ->delete();
+
+        return response()->json([
+            'success' => $deleted > 0,
+            'message' => $deleted > 0 ? "$deleted notification(s) deleted." : 'Nothing deleted.',
+        ]);
     }
 
     private function insertIfNotExists(string $type, string $title, string $message, string $link, string $role, ?int $userId, int $refId): void

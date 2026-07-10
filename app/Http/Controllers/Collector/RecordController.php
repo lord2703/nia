@@ -17,10 +17,14 @@ class RecordController extends Controller
         $today_count  = Contribution::whereDate('created_at', today())->count();
         $today_amount = Contribution::whereDate('created_at', today())->where('status', 'Paid')->sum('amount');
 
-        $last    = Contribution::orderBy('id', 'desc')->value('receipt_no');
-        $next_num = 1;
-        if ($last && preg_match('/C(\d+)/', $last, $m)) $next_num = (int)$m[1] + 1;
-        $next_receipt = 'C' . str_pad($next_num, 3, '0', STR_PAD_LEFT);
+        // FIX: this used to only look at the last Contribution row
+        // (Contribution::orderBy('id','desc')->value('receipt_no')), which
+        // had no idea a farmer registration (admin, collector, or public
+        // self-registration) might already have claimed that same C00X
+        // number, and would reissue an already-used number once the last
+        // contribution got deleted. Now pulls from the same persistent,
+        // non-reusable sequence used everywhere else in the app.
+        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
 
         $seasons = ['Wet Season', 'Dry Season'];
         return view('collector.record', compact(
@@ -54,6 +58,11 @@ class RecordController extends Controller
             'cropping_season'   => $request->cropping_season ?: null,
             'remarks'           => $request->remarks ?: null,
         ]);
+
+        // FIX: retire the number the moment it's actually used, so the
+        // floor advances and this same C00X can never be handed out again
+        // — matching how farmer registration already retires its receipt.
+        \App\Helpers\ReceiptHelper::retire($request->receipt_no);
 
         if ($request->status === 'Paid') {
             Farmer::where('farmer_id', $request->farmer_id)

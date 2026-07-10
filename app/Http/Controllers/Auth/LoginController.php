@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
-use App\Models\IrrigationArea;
 use App\Models\LoginLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,10 +11,6 @@ use Illuminate\Support\Facades\Session;
 
 class LoginController extends Controller
 {
-    // ──────────────────────────────────────────────────────────
-    // ADMIN / COLLECTOR LOGIN
-    // ──────────────────────────────────────────────────────────
-
     public function showLogin()
     {
         if (Session::get('admin_logged_in')) {
@@ -99,45 +94,6 @@ class LoginController extends Controller
 
         return redirect()->route('login');
     }
-
-    // ──────────────────────────────────────────────────────────
-    // FARMER REGISTRATION PAGE
-    // The /farmer route now shows registration only — no login UI.
-    // ──────────────────────────────────────────────────────────
-
-    public function showFarmerLogin()
-    {
-        $areas = IrrigationArea::where('status', 'active')
-            ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
-            ->pluck('area_code');
-
-        return view('farmer.index', compact('areas'));
-    }
-
-    // ──────────────────────────────────────────────────────────
-    // FARMER LOGOUT (kept for existing farmer portal accounts)
-    // ──────────────────────────────────────────────────────────
-
-    public function farmerLogout(Request $request)
-    {
-        if (Session::has('farmer_user_id')) {
-            LoginLog::create([
-                'user_id'      => Session::get('farmer_user_id'),
-                'username'     => (Session::get('farmer_name') ?? 'farmer') . ' [LOGOUT]',
-                'ip_address'   => $request->ip(),
-                'user_agent'   => substr($request->userAgent() ?? '', 0, 255),
-                'login_status' => 'success',
-                'login_time'   => now(),
-            ]);
-        }
-
-        Session::flush();
-        return redirect()->route('home');
-    }
-
-    // ──────────────────────────────────────────────────────────
-    // HELPER
-    // ──────────────────────────────────────────────────────────
 
     private function redirectByRole(string $role)
     {

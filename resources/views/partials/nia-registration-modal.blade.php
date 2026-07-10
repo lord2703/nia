@@ -337,7 +337,7 @@
                 </div>
                 <div style="display:flex;flex-direction:column;gap:4px;">
                     <label class="nia-lbl"><i class="fas fa-receipt"></i> OFFICIAL RECEIPT NO.</label>
-                    <input type="text" name="receipt_no" class="nia-input" placeholder="Receipt number">
+                    <input type="text" name="receipt_no" class="nia-input" value="{{ $next_receipt ?? 'C001' }}" readonly>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:4px;">
                     <label class="nia-lbl"><i class="fas fa-calendar-check"></i> DATE OF PAYMENT</label>

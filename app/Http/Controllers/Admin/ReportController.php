@@ -60,13 +60,13 @@ class ReportController extends Controller
     public function generate(Request $request)
     {
         $reportId  = $request->report_id;
-        $format    = $request->get('format', 'pdf');
-        $dateFrom  = $request->get('date_from', now()->startOfMonth()->toDateString());
-        $dateTo    = $request->get('date_to', now()->toDateString());
+        $format    = $request->input('format', 'pdf');
+        $dateFrom  = $request->input('date_from', now()->startOfMonth()->toDateString());
+        $dateTo    = $request->input('date_to', now()->toDateString());
         $adminName = Session::get('admin_name', 'Admin');
         $adminId   = Session::get('admin_id');
-        $area      = (string) ($request->get('area',   '') ?? '');
-        $season    = (string) ($request->get('season', '') ?? '');
+        $area      = (string) ($request->input('area',   '') ?? '');
+        $season    = (string) ($request->input('season', '') ?? '');
 
         [$rows, $columns, $title] = $this->buildReport(
             $reportId, $dateFrom, $dateTo, $area, $season
@@ -178,8 +178,11 @@ class ReportController extends Controller
                     'Irrigation Area', 'Total Farmers', 'Total Contributions',
                     'Total Paid (₱)', 'Total Pending (₱)', 'Total Overdue (₱)', 'Collection Rate',
                 ];
-                $rows = DB::table('farmers as f')
-                    ->leftJoin('contributions as c', 'f.farmer_id', '=', 'c.farmer_id')
+                $q = DB::table('farmers as f')
+                    ->leftJoin('contributions as c', function ($join) use ($from, $to) {
+                        $join->on('f.farmer_id', '=', 'c.farmer_id')
+                             ->whereBetween('c.contribution_date', [$from, $to]);
+                    })
                     ->select(
                         'f.irrigation_area',
                         DB::raw('COUNT(DISTINCT f.id) as farmer_count'),
@@ -190,8 +193,9 @@ class ReportController extends Controller
                         DB::raw('COUNT(c.id) as total_c'),
                         DB::raw('SUM(CASE WHEN c.status="Paid" THEN 1 ELSE 0 END) as paid_c')
                     )
-                    ->where('f.status', 'Active')
-                    ->groupBy('f.irrigation_area')
+                    ->where('f.status', 'Active');
+                if ($area) $q->where('f.irrigation_area', $area);
+                $rows = $q->groupBy('f.irrigation_area')
                     ->orderBy('f.irrigation_area')
                     ->get()
                     ->map(fn($r) => [
@@ -210,8 +214,8 @@ class ReportController extends Controller
                     'Month', 'Total Collected (₱)', 'Total Pending (₱)',
                     'Total Overdue (₱)', 'Contributions',
                 ];
-                $rows = DB::table('contributions as c')
-                    ->leftJoin('farmers as f', 'c.farmer_id', '=', 'c.farmer_id')
+                $q = DB::table('contributions as c')
+                    ->leftJoin('farmers as f', 'f.farmer_id', '=', 'c.farmer_id')
                     ->select(
                         DB::raw('DATE_FORMAT(c.contribution_date,"%Y-%m") as month'),
                         DB::raw('SUM(CASE WHEN c.status="Paid" THEN c.amount ELSE 0 END) as paid'),
@@ -219,8 +223,9 @@ class ReportController extends Controller
                         DB::raw('SUM(CASE WHEN c.status="Overdue" THEN c.amount ELSE 0 END) as overdue'),
                         DB::raw('COUNT(c.id) as cnt')
                     )
-                    ->whereBetween('c.contribution_date', [$from, $to])
-                    ->groupBy(DB::raw('DATE_FORMAT(c.contribution_date,"%Y-%m")'))
+                    ->whereBetween('c.contribution_date', [$from, $to]);
+                if ($area) $q->where('f.irrigation_area', $area);
+                $rows = $q->groupBy(DB::raw('DATE_FORMAT(c.contribution_date,"%Y-%m")'))
                     ->orderBy('month')
                     ->get()
                     ->map(fn($r) => [
@@ -317,7 +322,8 @@ class ReportController extends Controller
         $noData = empty($rows)
             ? '<tr><td colspan="' . count($columns) . '" style="text-align:center;padding:20px;color:#999;">No records found for this period.</td></tr>'
             : '';
-
+            
+        // aragay
         $html = '<!DOCTYPE html>
 <html>
 <head>

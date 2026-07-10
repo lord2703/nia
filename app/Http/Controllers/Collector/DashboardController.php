@@ -12,9 +12,14 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // FIX: previously filtered by contribution_date, which put it out of
+        // sync with "Recorded Today" (filtered by created_at). A payment
+        // backdated to last month but entered today wouldn't count here.
+        // Now both cards answer the same question: what actually got
+        // collected/recorded in the system during this period.
         $total_collected = Contribution::where('status','Paid')
-            ->whereMonth('contribution_date', now()->month)
-            ->whereYear('contribution_date', now()->year)
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
             ->sum('amount');
 
         $pending_count = Contribution::where('status','Pending')->count();

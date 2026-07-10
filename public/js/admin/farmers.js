@@ -1,13 +1,7 @@
-// ============================================================
-// FILE: public/js/admin/farmers.js
-// ============================================================
-
-// ── Modal helpers ─────────────────────────────────────────────
 function closeModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
-// ── Tab switching (All / Pending / History) ───────────────────
 function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(function(t) { t.classList.remove('active'); });
     document.querySelectorAll('.quick-tab-btn').forEach(function(b) { b.classList.remove('active'); });
@@ -16,8 +10,6 @@ function switchTab(tabId, btn) {
     if (btn) btn.classList.add('active');
 }
 
-// ── View farmer details ───────────────────────────────────────
-// Renamed to openFarmerView to avoid collision with contributions.js openView
 function openFarmerView(f) {
     var fields = [
         ['Farmer ID',       f.farmer_id],
@@ -49,8 +41,6 @@ function openFarmerView(f) {
     document.getElementById('viewFarmerModal')?.classList.add('active');
 }
 
-// ── Edit farmer — populate modal ─────────────────────────────
-// Renamed to openFarmerEdit to avoid collision with contributions.js openEdit
 function openFarmerEdit(f) {
     document.getElementById('ef_farmer_id').value  = f.farmer_id  || '';
     document.getElementById('ef_name').value        = f.name       || '';
@@ -78,10 +68,16 @@ function openFarmerEdit(f) {
     setSelect('ef_tenurial',     f.tenurial_status);
     setSelect('ef_civil_status', f.civil_status);
 
+    // Re-check spouse field state for THIS farmer — setting .value via JS
+    // doesn't fire the 'change' event, so the toggle wouldn't otherwise
+    // run again when switching between farmers with different statuses.
+    if (typeof applySpouseFieldState === 'function') {
+        applySpouseFieldState('ef_civil_status', 'ef_spouse');
+    }
+
     document.getElementById('editFarmerModal')?.classList.add('active');
 }
 
-// ── Edit registration history ─────────────────────────────────
 function openEditHistory(reg) {
     document.getElementById('eh_reg_id').value      = reg.id   || '';
     document.getElementById('eh_farmer_name').value = reg.name || '';
@@ -90,7 +86,6 @@ function openEditHistory(reg) {
     document.getElementById('editHistoryModal')?.classList.add('active');
 }
 
-// ── View submitted registration form ─────────────────────────
 function openViewRegForm(reg) {
     var fld = function(label, val) {
         if (!val) return '';
@@ -128,15 +123,44 @@ function openViewRegForm(reg) {
     document.getElementById('viewRegFormModal')?.classList.add('active');
 }
 
-// ── Add Farmer: open modal + reset to step 1 ─────────────────
 function openAddFarmerModal() {
+    // FIX: this used to call form.reset() unconditionally every time,
+    // which meant an accidental outside-click close + reopen wiped
+    // everything the person had typed. Now it only resets if the form
+    // is already empty (i.e. this really is a fresh open), so
+    // accidentally closing and reopening preserves your entries.
     var form = document.getElementById('addFarmerForm');
-    if (form) form.reset();
-    niaAdminGoStep1();
+    if (form && !hasUnsavedFarmerData()) {
+        form.reset();
+        niaAdminGoStep1();
+    }
     document.getElementById('addFarmerModal')?.classList.add('active');
 }
 
-// ── NIA 2-step: go to step 1 ─────────────────────────────────
+// ── Detect unsaved data so we don't nag on an already-empty form ──
+function hasUnsavedFarmerData() {
+    var form = document.getElementById('addFarmerForm');
+    if (!form) return false;
+    var fields = form.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], input[type="email"], input[type="tel"], textarea, select');
+    for (var i = 0; i < fields.length; i++) {
+        var f = fields[i];
+        if (f.id === 'admin_reg_farmer_id') continue; // auto-filled, doesn't count
+        if (f.type === 'checkbox' || f.type === 'radio') continue;
+        if (f.tagName === 'SELECT' && f.selectedIndex > 0 && f.value) return true;
+        if (f.tagName !== 'SELECT' && f.value && f.value.trim() !== '') return true;
+    }
+    var checkboxes = form.querySelectorAll('input[type="checkbox"]:checked');
+    return checkboxes.length > 0;
+}
+
+// ── Close with a confirmation if there's unsaved data ─────────────
+function closeAddFarmerModal() {
+    if (hasUnsavedFarmerData()) {
+        if (!confirm('You have unsaved entries. Close this form anyway?')) return;
+    }
+    closeModal('addFarmerModal');
+}
+
 function niaAdminGoStep1() {
     document.getElementById('niaAdminStep1').style.display = 'block';
     document.getElementById('niaAdminStep2').style.display = 'none';
@@ -144,7 +168,6 @@ function niaAdminGoStep1() {
     document.getElementById('niaAdminStep2Btns').style.display = 'none';
 }
 
-// ── NIA 2-step: go to step 2 ─────────────────────────────────
 function niaAdminGoStep2() {
     var required = [
         'admin_reg_farmer_id', 'admin_reg_name', 'admin_reg_address',
@@ -168,7 +191,6 @@ function niaAdminGoStep2() {
         return;
     }
 
-    // Validate portal access fields if username is filled
     var username = (document.getElementById('admin_reg_username')?.value || '').trim();
     var password = document.getElementById('admin_reg_password')?.value || '';
     var confirm  = document.getElementById('admin_reg_confirm')?.value  || '';
@@ -187,7 +209,6 @@ function niaAdminGoStep2() {
         }
     }
 
-    // Auto-calc age
     var dob = document.getElementById('admin_reg_dob')?.value;
     if (dob) {
         var age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 24 * 3600 * 1000));
@@ -197,7 +218,6 @@ function niaAdminGoStep2() {
         }
     }
 
-    // Populate agreement fields in step 2
     var name    = document.getElementById('admin_reg_name')?.value.trim()    || '_______________';
     var address = document.getElementById('admin_reg_address')?.value.trim() || '_______________';
     var area    = document.getElementById('admin_reg_area')?.value            || '_______________';
@@ -220,7 +240,6 @@ function niaAdminGoStep2() {
     document.getElementById('niaAdminStep2Btns').style.display = 'flex';
 }
 
-// ── Reject registration ───────────────────────────────────────
 function rejectReg(regId) {
     var note = prompt('Reason for rejection (optional):');
     if (note === null) return;
@@ -233,7 +252,6 @@ function rejectReg(regId) {
     form.submit();
 }
 
-// ── Status filter chips ───────────────────────────────────────
 function setFarmerStatus(status, btn) {
     document.querySelectorAll('#statusFilterAll .filter-chip').forEach(function(c) { c.classList.remove('active'); });
     if (btn) btn.classList.add('active');
@@ -243,7 +261,6 @@ function setFarmerStatus(status, btn) {
     });
 }
 
-// ── Search/filter ─────────────────────────────────────────────
 function applyFilters() {
     var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
     document.querySelectorAll('#farmersTable tbody tr').forEach(function(row) {
@@ -257,13 +274,116 @@ function toggleEl(id) {
     el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
 }
 
-// ── Close modals on ESC ───────────────────────────────────────
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        ['addFarmerModal','viewFarmerModal','editFarmerModal',
+        // addFarmerModal goes through the guarded close (confirms if there's
+        // unsaved data) — this was the main way people lost entered data,
+        // since Escape used to close it unconditionally like the others.
+        if (document.getElementById('addFarmerModal')?.classList.contains('active')) {
+            closeAddFarmerModal();
+            return;
+        }
+        ['viewFarmerModal','editFarmerModal',
          'editHistoryModal','viewRegFormModal']
             .forEach(function(id) {
                 document.getElementById(id)?.classList.remove('active');
             });
     }
 });
+
+// ── Registration history bulk-select (moved from farmers.blade.php inline script) ──
+function toggleAllHistory(masterCb) {
+    document.querySelectorAll('.history-cb').forEach(function(cb) { cb.checked = masterCb.checked; });
+    updateHistorySelection();
+}
+
+function updateHistorySelection() {
+    var checked = document.querySelectorAll('.history-cb:checked');
+    var all     = document.querySelectorAll('.history-cb');
+    var bar     = document.getElementById('historyBulkBar');
+    var master  = document.getElementById('selectAllHistory');
+    document.getElementById('historySelectedCount').textContent = checked.length + ' selected';
+    bar.style.display = checked.length > 0 ? 'flex' : 'none';
+    document.getElementById('historyDeleteIds').value = Array.from(checked).map(function(c) { return c.value; }).join(',');
+    if (master) master.checked = all.length > 0 && checked.length === all.length;
+}
+
+function clearHistorySelection() {
+    document.querySelectorAll('.history-cb').forEach(function(cb) { cb.checked = false; });
+    var master = document.getElementById('selectAllHistory');
+    if (master) master.checked = false;
+    updateHistorySelection();
+}
+
+function prepareHistoryDelete(form) {
+    var ids = document.getElementById('historyDeleteIds').value;
+    if (!ids) { alert('Please select at least one record.'); return false; }
+    return confirm('Delete ' + document.querySelectorAll('.history-cb:checked').length + ' selected record(s)?');
+}
+
+// ── Live age calculation (Register New Farmer modal) ───────────
+// The nia-form-field partial doesn't support a custom onchange attribute,
+// so this attaches the listener via JS instead of touching that shared
+// partial (used across admin/collector/public — don't want to risk it).
+function calcAgeFromDob(dobId, ageId) {
+    var dobEl = document.getElementById(dobId);
+    var ageEl = document.getElementById(ageId);
+    if (!dobEl || !ageEl || !dobEl.value) return;
+    var age = Math.floor((Date.now() - new Date(dobEl.value)) / (365.25 * 24 * 3600 * 1000));
+    if (age > 0) ageEl.value = age;
+}
+
+function initAgeAutoCalc() {
+    var dobEl = document.getElementById('admin_reg_dob');
+    if (!dobEl || dobEl.dataset.ageAutoCalcBound) return; // avoid double-binding
+    dobEl.dataset.ageAutoCalcBound = '1';
+    dobEl.addEventListener('change', function () {
+        calcAgeFromDob('admin_reg_dob', 'admin_reg_age');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initAgeAutoCalc);
+document.addEventListener('page:loaded', initAgeAutoCalc);
+
+// ── Spouse field reacts to Civil Status; children field never does ──
+// "Single" (or blank) disables + clears Spouse Name, since a single
+// person has no spouse to record. No. of Children is deliberately left
+// alone regardless of civil status — a single person can still have
+// children (e.g. through adoption), so that field always stays optional
+// and editable no matter what Civil Status is selected.
+function applySpouseFieldState(statusId, spouseId) {
+    var statusEl = document.getElementById(statusId);
+    var spouseEl = document.getElementById(spouseId);
+    if (!statusEl || !spouseEl) return;
+
+    var isSingle = statusEl.value === 'Single' || statusEl.value === '';
+    spouseEl.disabled = isSingle;
+    if (isSingle) {
+        spouseEl.value = '';
+        spouseEl.placeholder = 'N/A — not applicable for Single';
+        spouseEl.style.background = '#f1f5f9';
+        spouseEl.style.cursor = 'not-allowed';
+    } else {
+        spouseEl.placeholder = 'Spouse full name';
+        spouseEl.style.background = '';
+        spouseEl.style.cursor = '';
+    }
+}
+
+function initSpouseFieldToggle(statusId, spouseId) {
+    var statusEl = document.getElementById(statusId);
+    if (!statusEl || statusEl.dataset.spouseToggleBound) return; // avoid double-binding
+    statusEl.dataset.spouseToggleBound = '1';
+    statusEl.addEventListener('change', function () {
+        applySpouseFieldState(statusId, spouseId);
+    });
+    applySpouseFieldState(statusId, spouseId); // run once on load too
+}
+
+function initAllSpouseToggles() {
+    initSpouseFieldToggle('civil_status', 'spouse_name');       // Add Farmer modal
+    initSpouseFieldToggle('ef_civil_status', 'ef_spouse');      // Edit Farmer modal
+}
+
+document.addEventListener('DOMContentLoaded', initAllSpouseToggles);
+document.addEventListener('page:loaded', initAllSpouseToggles);

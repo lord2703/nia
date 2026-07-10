@@ -57,13 +57,10 @@ class ContributionController extends Controller
         $farmers = Farmer::where('status', 'Active')
             ->orderBy('name')->get(['farmer_id', 'name']);
 
-        // Next receipt number 
-        $last_receipt = Contribution::orderBy('id', 'desc')->value('receipt_no');
-        $next_num = 1;
-        if ($last_receipt && preg_match('/C(\d+)/', $last_receipt, $m)) {
-            $next_num = (int)$m[1] + 1;
-        }
-        $next_receipt = 'C' . str_pad($next_num, 3, '0', STR_PAD_LEFT);
+        // next resibo — read-only "what would be next" preview. The
+        // actual retirement of a number happens in store(), so opening
+        // this page never burns a number that doesn't get used.
+        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
         $seasons = ['Wet Season', 'Dry Season'];
 
         $current_page = $page; 
@@ -95,6 +92,8 @@ class ContributionController extends Controller
             Farmer::where('farmer_id', $request->farmer_id)
                 ->increment('total_paid', $request->amount);
         }
+
+        \App\Helpers\ReceiptHelper::retire($request->receipt_no);
 
         AuditHelper::log('Add Contribution', 'Contributions',
             "Added contribution receipt {$request->receipt_no} for farmer {$request->farmer_id}, amount ₱{$request->amount}, status {$request->status}",

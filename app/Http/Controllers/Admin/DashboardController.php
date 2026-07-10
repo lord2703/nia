@@ -27,20 +27,33 @@ class DashboardController extends Controller
 
         $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
 
+        // FIX: previously this only returned months that already had
+        // contribution records (via a plain groupBy), so with sparse
+        // data the "Last 6 Months" trend chart could show a single
+        // isolated point instead of an actual 6-point trend line.
+        // Now it always generates exactly 6 consecutive months and
+        // fills in ₱0 for any month with no recorded contributions.
+        $months = collect();
+        for ($i = 5; $i >= 0; $i--) {
+            $months->push([
+                'month_key'   => now()->subMonths($i)->format('Y-m'),
+                'month_label' => now()->subMonths($i)->format('M'),
+            ]);
+        }
+
         $chart_rows = DB::table('contributions')
             ->select(
-                DB::raw("DATE_FORMAT(contribution_date, '%b') as month_label"),
                 DB::raw("DATE_FORMAT(contribution_date, '%Y-%m') as month_key"),
                 DB::raw("COALESCE(SUM(amount), 0) as total")
             )
             ->where('status', 'Paid')
-            ->where('contribution_date', '>=', DB::raw('DATE_SUB(CURDATE(), INTERVAL 6 MONTH)'))
-            ->groupBy('month_key', 'month_label')
-            ->orderBy('month_key')
-            ->get();
+            ->where('contribution_date', '>=', now()->subMonths(5)->startOfMonth())
+            ->groupBy('month_key')
+            ->get()
+            ->keyBy('month_key');
 
-        $chart_labels = $chart_rows->pluck('month_label');
-        $chart_values = $chart_rows->pluck('total')->map(fn($v) => (float)$v);
+        $chart_labels = $months->pluck('month_label');
+        $chart_values = $months->map(fn($m) => (float) ($chart_rows[$m['month_key']]->total ?? 0));
 
         $seasonal_rows = DB::table('contributions')
             ->select(
