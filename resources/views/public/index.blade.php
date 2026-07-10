@@ -646,6 +646,32 @@ document.getElementById('hm_dob')?.addEventListener('change', function () {
     if (age > 0) ageEl.value = age;
 });
 
+// Spouse field reacts to Civil Status, matching the same behavior
+// already used in the admin/collector Register Farmer forms: "Single"
+// (or blank) disables + clears Spouse Name, since a single person has
+// no spouse to record. No. of Children is deliberately left alone
+// regardless of civil status, same as admin/collector.
+function hmApplySpouseFieldState() {
+    var statusEl = document.getElementById('civil_status');
+    var spouseEl = document.getElementById('spouse_name');
+    if (!statusEl || !spouseEl) return;
+
+    var isSingle = statusEl.value === 'Single' || statusEl.value === '';
+    spouseEl.disabled = isSingle;
+    if (isSingle) {
+        spouseEl.value = '';
+        spouseEl.placeholder = 'N/A — not applicable for Single';
+        spouseEl.style.background = '#f1f5f9';
+        spouseEl.style.cursor = 'not-allowed';
+    } else {
+        spouseEl.placeholder = 'Spouse full name';
+        spouseEl.style.background = '';
+        spouseEl.style.cursor = '';
+    }
+}
+document.getElementById('civil_status')?.addEventListener('change', hmApplySpouseFieldState);
+document.addEventListener('DOMContentLoaded', hmApplySpouseFieldState);
+
 // Auto-open modal if there's a validation error or success from registration
 @if(session('success') || $errors->any())
 document.addEventListener('DOMContentLoaded', function(){ openRegisterModal(); });
