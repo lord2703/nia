@@ -1,4 +1,4 @@
-function closeModal(id) {
+function contributionsCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
@@ -111,14 +111,6 @@ function adminContribGoPage(page) {
 var _farmerData = [];
 var _farmerHighlight = -1;
 
-// FIX: this used to be a bare IIFE that only ran once, when contributions.js
-// was first parsed by the browser. Since this script loads once globally
-// and never re-fetches on AJAX navigation, arriving at this page via the
-// sidebar (rather than a hard refresh) meant #farmerData either didn't
-// exist yet or held stale/empty data from whatever page loaded first —
-// so the dropdown always said "No farmers found" regardless of how many
-// farmers actually existed. Now it re-reads on every page load and every
-// AJAX navigation, always picking up the current page's actual data.
 function initFarmerData() {
     var el = document.getElementById('farmerData');
     if (!el) return; // not on a page with this dropdown

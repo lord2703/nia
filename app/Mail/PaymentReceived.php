@@ -26,6 +26,14 @@ class PaymentReceived extends Mailable
         $amount = number_format($c->amount, 2);
         $method = $c->payment_method ?: 'Not specified';
 
+        // Only shown if remarks were actually entered — same as the admin
+        // "Live Receipt Preview" and collector's receipt view modals, which
+        // both hide this row entirely rather than showing an empty one.
+        $remarksRow = '';
+        if (!empty(trim((string) $c->remarks))) {
+            $remarksRow = '<div class="row"><span>Remarks</span>' . e($c->remarks) . '</div>';
+        }
+
         // Membership fees (recorded at registration) get a "MF-" prefixed
         // receipt number instead of the normal C0XX sequence — same signal
         // recordMembershipFeeContribution() already uses internally. This
@@ -75,6 +83,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0fdf4;margin:0;padding:
         <div class="row"><span>Receipt No.</span>{$c->receipt_no}</div>
         <div class="row"><span>Date</span>{$c->contribution_date}</div>
         <div class="row"><span>Payment Method</span>{$method}</div>
+        {$remarksRow}
         <p style="margin-top:18px;">{$closing}</p>
     </div>
     <div class="foot">&copy; {date} National Irrigation Administration. This is an automated message.</div>

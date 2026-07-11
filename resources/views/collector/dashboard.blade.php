@@ -84,7 +84,7 @@
                     <td>{{ $c->contribution_date }}</td>
                     <td class="td-amount">&#8369;{{ number_format($c->amount, 2) }}</td>
                     <td><span class="badge badge-{{ strtolower($c->status) }}">{{ $c->status }}</span></td>
-                    <td>{{ $c->payment_method ?? '&mdash;' }}</td>
+                    <td>{{ $c->payment_method ?? '—' }}</td>
                     <td>
                         <div class="action-group">
                             <button class="btn-icon btn-icon-receipt" title="View Receipt"

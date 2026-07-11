@@ -5,17 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <input type="hidden" id="sessionRole" value="collector">
-    <title>@yield('title', 'NIA Portal') | NIA Portal</title>
+    <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
 
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
-
-    {{--
-        layout.css carries the shared chrome: :root color variables, base
-        reset, sidebar/topbar/notifications. Every other collector CSS file
-        depends on the variables and reset defined here — it must load
-        first, before any page-specific stylesheet below.
-    --}}
-    <link rel="stylesheet" href="{{ asset('css/collector/layout.css') }}">
 
     {{--
         FIX: Load ALL page CSS files upfront in the layout.

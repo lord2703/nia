@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Login | NIA Portal</title>
+    <title>Staff Login | BFIA Portal</title>
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
 </head>
 <body>
@@ -20,12 +20,12 @@
             <div class="logo-wrap">
                 <div class="logo-ring"></div>
                 <div class="logo-circle">
-                    <img src="{{ asset('images/nia-logo.png') }}" alt="NIA"
+                    <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA"
                         onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-water\' style=\'font-size:40px;color:#00c853;\'></i>'">
                 </div>
             </div>
-            <div class="brand-name">NIA PORTAL</div>
-            <div class="brand-sub">National Irrigation Administration</div>
+            <div class="brand-name">BFIA PORTAL</div>
+            <div class="brand-sub">Barbaza Farmers Irrigators Association</div>
             <div class="brand-badge"><span class="pulse"></span> STAFF ACCESS PORTAL</div>
         </div>
 
@@ -71,7 +71,7 @@
 
         <div class="footer-note">
             <i class="fas fa-shield-alt"></i>
-            Access is restricted to authorized NIA staff only.
+            Access is restricted to authorized BFIA staff only.
         </div>
 
     </div>

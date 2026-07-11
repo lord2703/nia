@@ -1,5 +1,5 @@
 <header class="top-bar">
-    <h1 class="page-title">@yield('page_title', 'NIA Portal')</h1>
+    <h1 class="page-title">@yield('page_title', 'BFIA Portal')</h1>
     <div class="user-section">
         <div class="notif-bell-wrap" id="notifBellAdmin">
             <i class="fas fa-bell"></i>

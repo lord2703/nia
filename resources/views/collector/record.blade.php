@@ -207,8 +207,8 @@
             <div class="receipt-preview">
                 <div class="rp-header">
                     <i class="fas fa-water rp-icon"></i>
-                    <div class="rp-title">NIA PORTAL</div>
-                    <div class="rp-sub">National Irrigation Administration</div>
+                    <div class="rp-title">BFIA PORTAL</div>
+                    <div class="rp-sub">Barbaza Farmers Irrigators Association</div>
                     <div class="rp-receipt-no" id="rv_receipt">{{ $next_receipt }}</div>
                 </div>
                 <div class="rp-body">

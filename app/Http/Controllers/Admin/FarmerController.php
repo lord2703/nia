@@ -108,6 +108,7 @@ class FarmerController extends Controller
             'membership_fee_paid' => $request->input('membership_fee_paid') ?: null,
             'receipt_no'          => $request->input('receipt_no')          ?: null,
             'date_of_payment'     => $request->input('date_of_payment')     ?: null,
+            'membership_status'   => $request->input('membership_fee_paid') > 0 ? 'Paid' : 'Pending',
             'total_paid'          => 0,
         ]);
 
@@ -130,7 +131,7 @@ class FarmerController extends Controller
         $adminId = Session::get('admin_id');
         $f       = $request->all();
 
-        Farmer::where('farmer_id', $f['farmer_id'])->update([
+        $updateData = [
             'name'                => $f['name']                ?? null,
             'irrigation_area'     => $f['irrigation_area']     ?? null,
             'contact'             => $f['contact']             ?? null,
@@ -155,7 +156,18 @@ class FarmerController extends Controller
             'membership_fee_paid' => $f['membership_fee_paid'] ?? null,
             'receipt_no'          => $f['receipt_no']          ?? null,
             'date_of_payment'     => $f['date_of_payment']     ?? null,
-        ]);
+        ];
+
+        // Only touch membership_status when a fee amount is actually entered
+        // here — flips Pending/Overdue to Paid. If left at 0/blank, leave
+        // whatever status the farmer already has untouched instead of
+        // setting it to null (which the column doesn't allow) or forcing
+        // it back to Pending just because this form was saved.
+        if (($f['membership_fee_paid'] ?? 0) > 0) {
+            $updateData['membership_status'] = 'Paid';
+        }
+
+        Farmer::where('farmer_id', $f['farmer_id'])->update($updateData);
 
         AuditHelper::log('Edit Farmer', 'Farmers',
             "Updated farmer: {$f['name']} (ID: {$f['farmer_id']}, Status: {$f['status']})",
@@ -213,6 +225,7 @@ class FarmerController extends Controller
                     'membership_fee_paid' => $reg->membership_fee_paid ?: null,
                     'receipt_no'          => $reg->receipt_no          ?: null,
                     'date_of_payment'     => $reg->date_of_payment     ?: null,
+                    'membership_status'   => $reg->membership_fee_paid > 0 ? 'Paid' : 'Pending',
                     'total_paid'          => 0,
                 ]);
 
@@ -381,6 +394,7 @@ class FarmerController extends Controller
                         'membership_fee_paid' => $reg->membership_fee_paid,
                         'receipt_no'          => $reg->receipt_no,
                         'date_of_payment'     => $reg->date_of_payment,
+                        'membership_status'   => $reg->membership_fee_paid > 0 ? 'Paid' : 'Pending',
                         'total_paid'          => 0,
                     ]);
 

@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <input type="hidden" id="sessionRole" value="{{ session('admin_role', 'admin') }}">
     <script>(function(){ if(localStorage.getItem('darkMode')==='enabled') document.documentElement.classList.add('dark-mode'); })()</script>
-    <title>@yield('title', 'NIA Portal') | NIA Portal</title>
+    <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
 </head>

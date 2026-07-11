@@ -63,7 +63,7 @@
                 </div>
                 <div class="form-group">
                     <label for="s_org_code">Organisation Code</label>
-                    <input type="text" id="s_org_code" value="NIA-001" readonly class="input-readonly">
+                    <input type="text" id="s_org_code" value="BFIA-001" readonly class="input-readonly">
                 </div>
             </div>
             <div class="form-row">

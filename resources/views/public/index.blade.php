@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#16a34a">
-    <meta name="description" content="NIA Contribution Record Management System">
-    <title>NIA Contribution Portal</title>
+    <meta name="description" content="BFIA Contribution Record Management System">
+    <title>BFIA Contribution Portal</title>
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/public.css') }}">
 </head>
@@ -14,9 +14,9 @@
 <header class="site-header" id="siteHeader">
     <div class="container header-inner">
         <a href="{{ route('home') }}" class="header-brand">
-            <img src="{{ asset('images/nia-logo.png') }}" alt="NIA" class="header-logo">
+            <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA" class="header-logo">
             <div class="header-brand-text">
-                <span class="brand-main">NIA Portal</span>
+                <span class="brand-main">BFIA Portal</span>
                 <span class="brand-sub">Contribution Record System</span>
             </div>
         </a>
@@ -45,7 +45,7 @@
     </div>
     <div class="container hero-inner">
         <div class="hero-content">
-            <div class="hero-badge" data-en="National Irrigation Administration" data-kry="National Irrigation Administration"><i class="fas fa-water"></i> National Irrigation Administration</div>
+            <div class="hero-badge" data-en="Barbaza Farmers Irrigators Association" data-kry="Barbaza Farmers Irrigators Association"><i class="fas fa-water"></i> Barbaza Farmers Irrigators Association</div>
             <h1 class="hero-title">
                 <span data-en="Irrigation Contribution" data-kry="Kontribusyon sa Irigasyon">Irrigation Contribution</span><br>
                 <span class="hero-accent" data-en="Record System" data-kry="Sistema sang Record">Record System</span>
@@ -167,9 +167,9 @@
             <div class="how-card">
                 <div class="how-icon purple"><i class="fas fa-user-plus"></i></div>
                 <h3 data-en="Register as Farmer" data-kry="Magpa-miembro Bilang Mangunguma">Register as Farmer</h3>
-                <p data-en="Submit your membership application and get approved by NIA admin."
-                    data-kry="I-submit ang imo aplikasyon sa pagpamiembro kag hulaton ang aprubar sang NIA admin.">
-                    Submit your membership application and get approved by NIA admin.
+                <p data-en="Submit your membership application and get approved by BFIA admin."
+                    data-kry="I-submit ang imo aplikasyon sa pagpamiembro kag hulaton ang aprubar sang BFIA admin.">
+                    Submit your membership application and get approved by BFIA admin.
                 </p>
             </div>
         </div>
@@ -181,10 +181,10 @@
 
         <div class="ftr-brand">
             <div class="ftr-brand-row">
-                <img src="{{ asset('images/nia-logo.png') }}" alt="NIA" class="ftr-logo">
+                <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA" class="ftr-logo">
                 <div>
-                    <div class="ftr-brand-name">NIA Portal</div>
-                    <div class="ftr-brand-sub">National Irrigation Administration</div>
+                    <div class="ftr-brand-name">BFIA Portal</div>
+                    <div class="ftr-brand-sub">Barbaza Farmers Irrigators Association</div>
                 </div>
             </div>
             <p class="ftr-desc" data-en="A transparent, self-service portal for irrigators to check contribution status, review payment history, and register for membership — no login required."
@@ -211,8 +211,8 @@
 
     <div class="ftr-bottom">
         <div class="container ftr-bottom-inner">
-            <span data-en="&copy; {{ date('Y') }} National Irrigation Administration. All rights reserved."
-                data-kry="&copy; {{ date('Y') }} National Irrigation Administration. Tanan nga kinamatarung ginatipigan.">&copy; {{ date('Y') }} National Irrigation Administration. All rights reserved.</span>
+            <span data-en="&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. All rights reserved."
+                data-kry="&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. Tanan nga kinamatarung ginatipigan.">&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. All rights reserved.</span>
             <span class="ftr-bottom-tag"><i class="fas fa-water"></i> <span data-en="Serving irrigators since 1963" data-kry="Nagaalagad sa mga mangunguma sadtong 1963">Serving irrigators since 1963</span></span>
         </div>
     </div>
@@ -224,10 +224,10 @@
     {{-- Modal Header --}}
     <div style="background:linear-gradient(135deg,#0a4d8c,#16a34a);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;">
         <div style="display:flex;align-items:center;gap:12px;">
-            <img src="{{ asset('images/nia-logo.png') }}" alt="NIA" style="width:36px;height:36px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;">
+            <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA" style="width:36px;height:36px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;">
             <div>
                 <div style="font-size:15px;font-weight:800;color:#fff;">Farmer Registration</div>
-                <div style="font-size:11px;color:rgba(255,255,255,.75);">Aplikasyon sa Pagpamiembro — NIA</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.75);">Aplikasyon sa Pagpamiembro — BFIA</div>
             </div>
         </div>
         <button onclick="closeRegisterModal()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">
@@ -362,13 +362,13 @@
                     <li>Sa pagbayad sang nakaigo nga ISF, Membership Fee, Annual Dues kag iban pa nga balayran.</li>
                     <li>Sa paghatag sang boluntaryo nga serbisyo sa pagmentinar sang mga pasilidad kag estraktura.</li>
                     <li>Sa pagpartisipar sa tanan nga aktibidades sang IA para sa tayuyon kag mayo nga pagdumalahan.</li>
-                    <li>Sa pag-asumer sa mga responsibilidad, pagsunod kag pagsakdag sang mga kondisyones kag kasugtanan nga ginpasar sang NIA kag IA.</li>
+                    <li>Sa pag-asumer sa mga responsibilidad, pagsunod kag pagsakdag sang mga kondisyones kag kasugtanan nga ginpasar sang BFIA kag IA.</li>
                 </ol>
                 <p>Sa pagmatuod, ako nagapirma sang akon ngalan sa sining adlaw, petsa ___ sang ___________, ____.</p>
                 <div style="display:flex;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px dashed #d1e8d9;">
                     <div style="text-align:center;">
                         <div style="width:180px;border-bottom:1.5px solid #334155;margin-bottom:4px;"></div>
-                        <div style="font-size:11px;color:#64748b;">NIA Representative</div>
+                        <div style="font-size:11px;color:#64748b;">BFIA Representative</div>
                     </div>
                     <div style="text-align:center;">
                         <div style="width:180px;border-bottom:1.5px solid #334155;margin-bottom:4px;"></div>

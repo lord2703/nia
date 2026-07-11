@@ -1,9 +1,9 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <div class="logo-container">
-            <img src="{{ asset('images/nia-logo.png') }}" alt="NIA Logo" class="sidebar-logo">
+            <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA Logo" class="sidebar-logo">
         </div>
-        <h2 class="sidebar-title">NIA Portal</h2>
+        <h2 class="sidebar-title">BFIA Portal</h2>
         <div class="sidebar-role-badge"><i class="fas fa-shield-alt"></i> Admin Panel</div>
     </div>
 
