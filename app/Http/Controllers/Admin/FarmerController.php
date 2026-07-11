@@ -9,8 +9,11 @@ use App\Models\PendingRegistration;
 use App\Models\IrrigationArea;
 use App\Models\Notification;
 use App\Helpers\AuditHelper;
+use App\Mail\FarmerRegistrationApproved;
+use App\Mail\FarmerRegistrationRejected;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Mail;
 
 class FarmerController extends Controller
 {
@@ -41,16 +44,23 @@ class FarmerController extends Controller
         ));
     }
 
-    // ── Membership fee → Contribution record ──────────────────────
-    // FIX: previously, membership_fee_paid was saved on the farmer's own
-    // record but total_paid stayed hardcoded at 0 and no Contribution
-    // record was ever created for it — so the fee looked like it "vanished"
-    // from the Farmers list (Total Paid always showed ₱0.00) even though
-    // it was correctly stored. This creates a matching Contribution so the
-    // fee flows through the same system as any other recorded payment:
-    // it shows up in Contributions, the farmer's payment history, and
-    // correctly increments total_paid.
-    private function recordMembershipFeeContribution($farmerId, $amount, $receiptNo, $datePaid, $adminId)
+    // ── Membership fee → Farmer's own record only ──────────────────
+    // CHANGED: this used to also create a synthetic "MF-" Contribution
+    // row so the fee would show up in Contributions/Receipts and
+    // increment total_paid (see old comment this replaced). That made
+    // a one-time joining fee indistinguishable from a recurring
+    // seasonal irrigation contribution in every report and the
+    // farmer's own payment history — and it silently triggered the
+    // "Payment Received" email meant for actual contributions.
+    //
+    // This version keeps the part that was genuinely needed (total_paid
+    // must reflect the fee, or it looks like ₱0.00 was ever paid) but
+    // does it directly on the Farmer record instead of fabricating a
+    // Contribution. The membership fee still fully exists — via the
+    // farmer's own membership_fee_paid/receipt_no/date_of_payment
+    // columns, already set on Farmer::create() above — it's just no
+    // longer masquerading as a seasonal contribution in the ledger.
+    private function applyMembershipFee($farmerId, $amount, $receiptNo, $adminId)
     {
         // Retire the receipt number as soon as it's used, regardless of
         // whether a fee amount was entered — once a C### number appears
@@ -60,32 +70,7 @@ class FarmerController extends Controller
         $amount = (float) $amount;
         if ($amount <= 0) return;
 
-        $receiptNo = $receiptNo ?: null;
-        $contributionReceipt = $receiptNo ? ('MF-' . $receiptNo) : ('MF-' . $farmerId . '-' . time());
-
-        // Guard against a duplicate receipt_no (unique constraint) if this
-        // ever runs twice for the same registration — skip creating a
-        // second Contribution rather than crashing the whole request.
-        if (Contribution::where('receipt_no', $contributionReceipt)->exists()) {
-            return;
-        }
-
-        try {
-            Contribution::create([
-                'receipt_no'        => $contributionReceipt,
-                'farmer_id'         => $farmerId,
-                'contribution_date' => $datePaid ?: now()->toDateString(),
-                'amount'            => $amount,
-                'status'            => 'Paid',
-                'payment_method'    => null,
-                'remarks'           => 'Membership fee (recorded at registration)',
-                'recorded_by'       => $adminId,
-            ]);
-
-            Farmer::where('farmer_id', $farmerId)->increment('total_paid', $amount);
-        } catch (\Exception $e) {
-            \Log::warning('Failed to record membership fee contribution: ' . $e->getMessage());
-        }
+        Farmer::where('farmer_id', $farmerId)->increment('total_paid', $amount);
     }
 
     public function store(Request $request)
@@ -126,11 +111,10 @@ class FarmerController extends Controller
             'total_paid'          => 0,
         ]);
 
-        $this->recordMembershipFeeContribution(
+        $this->applyMembershipFee(
             $farmer->farmer_id,
             $request->input('membership_fee_paid'),
             $request->input('receipt_no'),
-            $request->input('date_of_payment'),
             $adminId
         );
 
@@ -232,11 +216,10 @@ class FarmerController extends Controller
                     'total_paid'          => 0,
                 ]);
 
-                $this->recordMembershipFeeContribution(
+                $this->applyMembershipFee(
                     $reg->farmer_id,
                     $reg->membership_fee_paid,
                     $reg->receipt_no,
-                    $reg->date_of_payment,
                     $adminId
                 );
             }
@@ -247,6 +230,18 @@ class FarmerController extends Controller
                 'reviewed_at'   => now(),
                 'review_note'   => $request->input('review_note') ?: null,
             ]);
+
+            // Email the farmer directly — they have no login/portal, so this
+            // is their only way to learn their registration was approved.
+            // Wrapped defensively, same pattern as the Notification block
+            // below — a mail failure shouldn't block the approval itself.
+            if ($reg->email) {
+                try {
+                    Mail::to($reg->email)->send(new FarmerRegistrationApproved($reg));
+                } catch (\Exception $e) {
+                    \Log::warning('Approval email failed: ' . $e->getMessage());
+                }
+            }
 
             if ($reg->submitted_by) {
                 try {
@@ -288,6 +283,15 @@ class FarmerController extends Controller
                 'reviewed_at'   => now(),
                 'review_note'   => $note,
             ]);
+
+            // Email the farmer directly — same reasoning as approve() above.
+            if ($reg->email) {
+                try {
+                    Mail::to($reg->email)->send(new FarmerRegistrationRejected($reg));
+                } catch (\Exception $e) {
+                    \Log::warning('Rejection email failed: ' . $e->getMessage());
+                }
+            }
 
             if ($reg->submitted_by) {
                 try {
@@ -380,11 +384,10 @@ class FarmerController extends Controller
                         'total_paid'          => 0,
                     ]);
 
-                    $this->recordMembershipFeeContribution(
+                    $this->applyMembershipFee(
                         $reg->farmer_id,
                         $reg->membership_fee_paid,
                         $reg->receipt_no,
-                        $reg->date_of_payment,
                         $adminId
                     );
                 }

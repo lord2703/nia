@@ -10,6 +10,14 @@
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
 
     {{--
+        layout.css carries the shared chrome: :root color variables, base
+        reset, sidebar/topbar/notifications. Every other collector CSS file
+        depends on the variables and reset defined here — it must load
+        first, before any page-specific stylesheet below.
+    --}}
+    <link rel="stylesheet" href="{{ asset('css/collector/layout.css') }}">
+
+    {{--
         FIX: Load ALL page CSS files upfront in the layout.
         This way AJAX navigation never needs to inject/remove <link> tags —
         all styles are always present regardless of which page is active.

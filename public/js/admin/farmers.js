@@ -1,4 +1,4 @@
-function closeModal(id) {
+function farmersCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
@@ -68,9 +68,6 @@ function openFarmerEdit(f) {
     setSelect('ef_tenurial',     f.tenurial_status);
     setSelect('ef_civil_status', f.civil_status);
 
-    // Re-check spouse field state for THIS farmer — setting .value via JS
-    // doesn't fire the 'change' event, so the toggle wouldn't otherwise
-    // run again when switching between farmers with different statuses.
     if (typeof applySpouseFieldState === 'function') {
         applySpouseFieldState('ef_civil_status', 'ef_spouse');
     }
@@ -124,11 +121,6 @@ function openViewRegForm(reg) {
 }
 
 function openAddFarmerModal() {
-    // FIX: this used to call form.reset() unconditionally every time,
-    // which meant an accidental outside-click close + reopen wiped
-    // everything the person had typed. Now it only resets if the form
-    // is already empty (i.e. this really is a fresh open), so
-    // accidentally closing and reopening preserves your entries.
     var form = document.getElementById('addFarmerForm');
     if (form && !hasUnsavedFarmerData()) {
         form.reset();
@@ -137,14 +129,13 @@ function openAddFarmerModal() {
     document.getElementById('addFarmerModal')?.classList.add('active');
 }
 
-// ── Detect unsaved data so we don't nag on an already-empty form ──
 function hasUnsavedFarmerData() {
     var form = document.getElementById('addFarmerForm');
     if (!form) return false;
     var fields = form.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], input[type="email"], input[type="tel"], textarea, select');
     for (var i = 0; i < fields.length; i++) {
         var f = fields[i];
-        if (f.id === 'admin_reg_farmer_id') continue; // auto-filled, doesn't count
+        if (f.id === 'admin_reg_farmer_id') continue;
         if (f.type === 'checkbox' || f.type === 'radio') continue;
         if (f.tagName === 'SELECT' && f.selectedIndex > 0 && f.value) return true;
         if (f.tagName !== 'SELECT' && f.value && f.value.trim() !== '') return true;
@@ -153,12 +144,11 @@ function hasUnsavedFarmerData() {
     return checkboxes.length > 0;
 }
 
-// ── Close with a confirmation if there's unsaved data ─────────────
 function closeAddFarmerModal() {
     if (hasUnsavedFarmerData()) {
         if (!confirm('You have unsaved entries. Close this form anyway?')) return;
     }
-    closeModal('addFarmerModal');
+    farmersCloseModal('addFarmerModal');
 }
 
 function niaAdminGoStep1() {
@@ -276,9 +266,6 @@ function toggleEl(id) {
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        // addFarmerModal goes through the guarded close (confirms if there's
-        // unsaved data) — this was the main way people lost entered data,
-        // since Escape used to close it unconditionally like the others.
         if (document.getElementById('addFarmerModal')?.classList.contains('active')) {
             closeAddFarmerModal();
             return;
@@ -291,7 +278,6 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-// ── Registration history bulk-select (moved from farmers.blade.php inline script) ──
 function toggleAllHistory(masterCb) {
     document.querySelectorAll('.history-cb').forEach(function(cb) { cb.checked = masterCb.checked; });
     updateHistorySelection();
@@ -321,10 +307,6 @@ function prepareHistoryDelete(form) {
     return confirm('Delete ' + document.querySelectorAll('.history-cb:checked').length + ' selected record(s)?');
 }
 
-// ── Live age calculation (Register New Farmer modal) ───────────
-// The nia-form-field partial doesn't support a custom onchange attribute,
-// so this attaches the listener via JS instead of touching that shared
-// partial (used across admin/collector/public — don't want to risk it).
 function calcAgeFromDob(dobId, ageId) {
     var dobEl = document.getElementById(dobId);
     var ageEl = document.getElementById(ageId);
@@ -335,7 +317,7 @@ function calcAgeFromDob(dobId, ageId) {
 
 function initAgeAutoCalc() {
     var dobEl = document.getElementById('admin_reg_dob');
-    if (!dobEl || dobEl.dataset.ageAutoCalcBound) return; // avoid double-binding
+    if (!dobEl || dobEl.dataset.ageAutoCalcBound) return;
     dobEl.dataset.ageAutoCalcBound = '1';
     dobEl.addEventListener('change', function () {
         calcAgeFromDob('admin_reg_dob', 'admin_reg_age');
@@ -345,12 +327,6 @@ function initAgeAutoCalc() {
 document.addEventListener('DOMContentLoaded', initAgeAutoCalc);
 document.addEventListener('page:loaded', initAgeAutoCalc);
 
-// ── Spouse field reacts to Civil Status; children field never does ──
-// "Single" (or blank) disables + clears Spouse Name, since a single
-// person has no spouse to record. No. of Children is deliberately left
-// alone regardless of civil status — a single person can still have
-// children (e.g. through adoption), so that field always stays optional
-// and editable no matter what Civil Status is selected.
 function applySpouseFieldState(statusId, spouseId) {
     var statusEl = document.getElementById(statusId);
     var spouseEl = document.getElementById(spouseId);
@@ -372,17 +348,17 @@ function applySpouseFieldState(statusId, spouseId) {
 
 function initSpouseFieldToggle(statusId, spouseId) {
     var statusEl = document.getElementById(statusId);
-    if (!statusEl || statusEl.dataset.spouseToggleBound) return; // avoid double-binding
+    if (!statusEl || statusEl.dataset.spouseToggleBound) return;
     statusEl.dataset.spouseToggleBound = '1';
     statusEl.addEventListener('change', function () {
         applySpouseFieldState(statusId, spouseId);
     });
-    applySpouseFieldState(statusId, spouseId); // run once on load too
+    applySpouseFieldState(statusId, spouseId);
 }
 
 function initAllSpouseToggles() {
-    initSpouseFieldToggle('civil_status', 'spouse_name');       // Add Farmer modal
-    initSpouseFieldToggle('ef_civil_status', 'ef_spouse');      // Edit Farmer modal
+    initSpouseFieldToggle('civil_status', 'spouse_name');
+    initSpouseFieldToggle('ef_civil_status', 'ef_spouse');
 }
 
 document.addEventListener('DOMContentLoaded', initAllSpouseToggles);

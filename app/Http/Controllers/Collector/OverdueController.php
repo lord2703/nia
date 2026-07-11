@@ -63,11 +63,21 @@ class OverdueController extends Controller
         $contrib   = Contribution::find($id);
         $paidReceipt = $contrib ? $contrib->receipt_no : '';
 
-        Contribution::where('id',$id)->update([
-            'status'         => 'Paid',
-            'payment_method' => $method ?: null,
-            'updated_at'     => now(),
-        ]);
+        // FIX: this used to run Contribution::where('id',$id)->update([...])
+        // right after fetching $contrib — a separate query-builder call
+        // that completely ignored the model instance already retrieved
+        // above. That matters because Eloquent's query-builder ->update()
+        // does NOT fire model events (saving/saved/updating/updated) the
+        // way calling ->update() on an actual model instance does — so the
+        // ContributionObserver (which sends the Payment Received email)
+        // was silently never triggered by this button. Now updates
+        // $contrib directly, which fires events correctly.
+        if ($contrib) {
+            $contrib->update([
+                'status'         => 'Paid',
+                'payment_method' => $method ?: null,
+            ]);
+        }
 
         if ($farmerId && $amount > 0) {
             Farmer::where('farmer_id',$farmerId)->increment('total_paid',$amount);
@@ -81,10 +91,13 @@ class OverdueController extends Controller
 
     public function markPending(Request $request)
     {
-        Contribution::where('id',(int)$request->id)->update([
-            'status'     => 'Pending',
-            'updated_at' => now(),
-        ]);
+        // FIX: same query-builder-vs-model-instance issue as markPaid()
+        // above — fetching first, then updating the instance, so this
+        // status change also correctly fires Eloquent model events.
+        $contrib = Contribution::find((int)$request->id);
+        if ($contrib) {
+            $contrib->update(['status' => 'Pending']);
+        }
         return redirect()->route('collector.overdue.index', ['msg' => 'pending']);
     }
 
