@@ -19,8 +19,8 @@
 <body>
 <div class="wrap">
     <div class="head">
-        <h1>NIA Portal</h1>
-        <p>National Irrigation Administration</p>
+        <h1>BFIA Portal</h1>
+        <p>Barbaza Farmers Irrigators Association</p>
     </div>
     <div class="body">
         <span class="badge">Registration Not Approved</span>
@@ -31,9 +31,9 @@
         <div class="note"><strong>Reason:</strong><br>{{ $reviewNote }}</div>
         @endif
 
-        <p style="margin-top:18px;">If you believe this was a mistake, or would like to correct and resubmit your application, please visit your local Irrigators' Association office or contact NIA directly.</p>
+        <p style="margin-top:18px;">If you believe this was a mistake, or would like to correct and resubmit your application, please visit your local Irrigators' Association office or contact BFIA directly.</p>
     </div>
-    <div class="foot">&copy; {{ date('Y') }} National Irrigation Administration. This is an automated message.</div>
+    <div class="foot">&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. This is an automated message.</div>
 </div>
 </body>
 </html>

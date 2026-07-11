@@ -1,7 +1,7 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <img src="{{ asset('images/nia-logo.png') }}" alt="NIA Logo" class="sidebar-logo">
-        <h2 class="sidebar-title">NIA Portal</h2>
+        <h2 class="sidebar-title">BFIA Portal</h2>
         <div class="sidebar-subtitle">Collector Panel</div>
     </div>
     <nav class="sidebar-nav" aria-label="Main navigation">

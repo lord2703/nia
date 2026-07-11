@@ -19,13 +19,13 @@
 <body>
 <div class="wrap">
     <div class="head">
-        <h1>NIA Portal</h1>
-        <p>National Irrigation Administration</p>
+        <h1>BFIA Portal</h1>
+        <p>Barbaza Farmers Irrigators Association</p>
     </div>
     <div class="body">
         <span class="badge">✓ Registration Approved</span>
         <p>Hello {{ $name }},</p>
-        <p>Good news — your farmer membership registration has been reviewed and <strong>approved</strong> by the NIA administrator.</p>
+        <p>Good news — your farmer membership registration has been reviewed and <strong>approved</strong> by the BFIA administrator.</p>
 
         <div class="row"><span>Farmer ID</span>{{ $farmerId }}</div>
         <div class="row"><span>Irrigation Area</span>{{ $area ?: '—' }}</div>
@@ -34,9 +34,9 @@
         <div class="note"><strong>Note from admin:</strong><br>{{ $reviewNote }}</div>
         @endif
 
-        <p style="margin-top:18px;">You can now check your contribution status anytime using your name or Farmer ID on the NIA Portal — no account or login needed.</p>
+        <p style="margin-top:18px;">You can now check your contribution status anytime using your name or Farmer ID on the BFIA Portal — no account or login needed.</p>
     </div>
-    <div class="foot">&copy; {{ date('Y') }} National Irrigation Administration. This is an automated message.</div>
+    <div class="foot">&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. This is an automated message.</div>
 </div>
 </body>
 </html>

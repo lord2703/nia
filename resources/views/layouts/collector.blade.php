@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ asset('css/collector/profile.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/receipts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/record.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/collector/layout.css') }}">
 
     {{--
         @yield('styles') is kept ONLY for truly page-specific inline <style> blocks

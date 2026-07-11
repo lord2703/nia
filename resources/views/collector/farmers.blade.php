@@ -3,7 +3,6 @@
 @section('page_title','Farmers')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/collector/farmers.css') }}">
 
 @if(request('msg'))
 <div id="pageToast" class="toast-success">
