@@ -43,16 +43,16 @@ class PaymentReceived extends Mailable
         $isMembershipFee = str_starts_with($c->receipt_no, 'MF-');
 
         if ($isMembershipFee) {
-            $subject   = 'Welcome to NIA — Membership Fee Received';
+            $subject   = 'Welcome to BFIA — Membership Fee Received';
             $badgeText = '&#10003; Membership Confirmed';
-            $intro     = "We've received your NIA Irrigators' Association membership fee. Welcome aboard!";
-            $closing   = "Your farmer registration is now complete. You can check your irrigation contribution status anytime using your name or Farmer ID on the NIA Portal.";
+            $intro     = "We've received your BFIA membership fee. Welcome aboard!";
+            $closing   = "Your farmer registration is now complete. You can check your irrigation contribution status anytime using your name or Farmer ID on the BFIA Portal.";
             $labelRow  = 'Membership Fee';
         } else {
             $subject   = 'Payment Received — Receipt ' . $c->receipt_no;
             $badgeText = '&#10003; Payment Received';
             $intro     = "We've received your irrigation contribution payment. Thank you!";
-            $closing   = "You can check your full contribution history anytime using your name or Farmer ID on the NIA Portal.";
+            $closing   = "You can check your full contribution history anytime using your name or Farmer ID on the BFIA Portal.";
             $labelRow  = 'Amount';
         }
 
@@ -74,7 +74,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0fdf4;margin:0;padding:
 .foot{text-align:center;padding:18px;font-size:11px;color:#a0b8a4;border-top:1px solid #f0f7f2;}
 </style></head><body>
 <div class="wrap">
-    <div class="head"><h1>NIA Portal</h1><p>National Irrigation Administration</p></div>
+    <div class="head"><h1>BFIA Portal</h1><p>Barbaza Farmers Irrigators Association</p></div>
     <div class="body">
         <span class="badge">{$badgeText}</span>
         <p>Hello {$this->farmerName},</p>
@@ -86,7 +86,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0fdf4;margin:0;padding:
         {$remarksRow}
         <p style="margin-top:18px;">{$closing}</p>
     </div>
-    <div class="foot">&copy; {date} National Irrigation Administration. This is an automated message.</div>
+    <div class="foot">&copy; {date} Barbaza Farmers Irrigators Association. This is an automated message.</div>
 </div>
 </body></html>
 HTML;

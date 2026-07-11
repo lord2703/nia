@@ -21,7 +21,7 @@ class FarmerRegistrationApproved extends Mailable
 
     public function build()
     {
-        return $this->subject('Your NIA Farmer Registration Has Been Approved')
+        return $this->subject('Your BFIA Farmer Registration Has Been Approved')
             ->view('emails.farmer-registration-approved')
             ->with([
                 'name'      => $this->registration->name,

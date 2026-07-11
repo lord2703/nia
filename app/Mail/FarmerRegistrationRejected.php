@@ -20,7 +20,7 @@ class FarmerRegistrationRejected extends Mailable
 
     public function build()
     {
-        return $this->subject('Update on Your NIA Farmer Registration')
+        return $this->subject('Update on Your BFIA Farmer Registration')
             ->view('emails.farmer-registration-rejected')
             ->with([
                 'name'       => $this->registration->name,

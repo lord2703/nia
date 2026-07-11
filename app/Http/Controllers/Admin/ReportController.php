@@ -447,7 +447,7 @@ class ReportController extends Controller
         </tbody>
     </table>
     <div class="footer">
-        NIA Portal &mdash; National Irrigation Administration &mdash; Total records: ' . count($rows) . '
+        BFIA Portal &mdash; Barbaza Farmers Irrigators Association &mdash; Total records: ' . count($rows) . '
     </div>
 </body>
 </html>';

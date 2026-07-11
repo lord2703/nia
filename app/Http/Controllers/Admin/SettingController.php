@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 class SettingController extends Controller
 {
     private array $defaults = [
-        'site_name'           => 'NIA Portal',
+        'site_name'           => 'BFIA Portal',
         'site_email'          => 'info@nia.gov.ph',
         'hotline'             => '(02) 8929-6071',
         'maintenance_mode'    => '0',

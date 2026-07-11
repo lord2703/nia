@@ -44,7 +44,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff7ed;margin:0;padding:
 .foot{text-align:center;padding:18px;font-size:11px;color:#a0b8a4;border-top:1px solid #f0f7f2;}
 </style></head><body>
 <div class="wrap">
-    <div class="head"><h1>NIA Portal</h1><p>National Irrigation Administration</p></div>
+    <div class="head"><h1>BFIA Portal</h1><p>Barbaza Farmers Irrigators Association</p></div>
     <div class="body">
         <span class="badge">Payment Reminder</span>
         <p>Hello {$this->farmerName},</p>
@@ -62,6 +62,6 @@ HTML;
 
         $html = str_replace('{date}', date('Y'), $html);
 
-        return $this->subject('Payment Reminder — NIA Irrigation Contribution')->html($html);
+        return $this->subject('Payment Reminder — BFIA Irrigation Contribution')->html($html);
     }
 }
