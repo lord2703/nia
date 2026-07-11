@@ -398,10 +398,10 @@
         <div id="niaAdminStep2" style="display: none; flex: 1; overflow-y: auto; padding: 18px 24px;">
             <div style="font-family: Georgia, serif; font-size: 13px; line-height: 1.9; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 28px; background: #fafffe;">
                 <h3 style="text-align: center; font-size: 15px; font-weight: 800; color: #0a4d8c; letter-spacing: 1px; margin-bottom: 4px;">KASUGTANAN SA PAGPAMIEMBRO</h3>
-                <p style="text-align: center; font-size: 12px; color: #64748b; margin-bottom: 16px;">National Irrigation Administration — Irrigation Association</p>
+                <p style="text-align: center; font-size: 12px; color: #64748b; margin-bottom: 16px;">Barbaza Farmers Irrigators Association</p>
                 <p>Ako, si <strong id="ag2_name">_______________</strong>, nga naga-estar sa <strong id="ag2_addr">_______________</strong>, nagahimo sini nga sugtanan bilang miyembro sang Irrigation Association sa <strong id="ag2_area">_______________</strong>.</p>
                 <ol style="padding-left: 20px; margin: 12px 0;">
-                    <li>Nagapasakop ako sa mga polisiya kag regulasyon sang NIA kag sang Irrigation Association.</li>
+                    <li>Nagapasakop ako sa mga polisiya kag regulasyon sang BFIA kag sang Irrigation Association.</li>
                     <li>Nagaako ako nga magbayad sang nakatakda nga kontribusyon sa husto nga oras.</li>
                     <li>Aktibo ako nga magsalmot sa mga aktibidad kag miting sang asosasyon.</li>
                     <li>Ang pag-apil ko sa IA para sa tama kag husto nga pagpangabudlay sang tubig para sa tanan nga miyembro sa <strong id="ag2_area2">_______________</strong>.</li>
@@ -409,7 +409,7 @@
                 </ol>
                 <div style="display: flex; justify-content: space-between; margin-top: 32px; gap: 20px;">
                     <div style="text-align: center; flex: 1;">
-                        <div style="border-top: 1.5px solid #334155; padding-top: 6px; font-size: 11px; color: #64748b;">NIA Representative</div>
+                        <div style="border-top: 1.5px solid #334155; padding-top: 6px; font-size: 11px; color: #64748b;">BFIA Representative</div>
                         <div style="font-size: 13px; font-weight: 700; color: #1e293b;">_______________</div>
                     </div>
                     <div style="text-align: center; flex: 1;">

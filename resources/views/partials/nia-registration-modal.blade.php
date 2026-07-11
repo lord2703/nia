@@ -1,5 +1,5 @@
 {{--
-    NIA 2-Step Farmer Registration Modal (shared partial)
+    BFIA 2-Step Farmer Registration Modal (shared partial)
     Include with:
       @include('partials.nia-registration-modal', [
         'submit_route'   => route('admin.farmers.store'),
@@ -439,7 +439,7 @@
                     <li>Sa paghatag sang boluntaryo nga serbisyo sa pagmentinar sang mga pasilidad kag estraktura nga sakup sang asosasyon para madevelop ang "Sense of Ownership and Belongingness" sa Irrigation System.</li>
                     <li>Sa pagtuman sang mga plano sang IA nahanungod sap ag-implementar sang Cropping Calendar and Pattern of Planting (CCPP) kag Water Delivery and Distribution (WDD).</li>
                     <li>Sa pagpartisipar sa tanan nga aktibidades sang IA para sa tayuyon kag mayo nga pagdumalahan.</li>
-                    <li>Sa pag-asumer sa mga responsibilidad, pagsunod kag pagsakdag sang mga kondisyones kag kasugtanan nga ginpasar sang NIA kag IA sa pagdumala kag pagmentinar sang Irrigation system.</li>
+                    <li>Sa pag-asumer sa mga responsibilidad, pagsunod kag pagsakdag sang mga kondisyones kag kasugtanan nga ginpasar sang BFIA kag IA sa pagdumala kag pagmentinar sang Irrigation system.</li>
                 </ol>
 
                 <p>Sa pagmatuod, ako nagapirma sang akon ngalan sa sin inga adlaw, petsa ___ sang ___________, ____.</p>

@@ -267,8 +267,8 @@
                     <div style="background: #fff; border: 1px solid #e2f0e8; border-radius: 12px; padding: 20px; font-family: 'Courier New', monospace; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px dashed #d1e8d9;">
                             <i class="fas fa-water" style="font-size: 22px; color: #16a34a; margin-bottom: 6px;"></i>
-                            <div style="font-size: 14px; font-weight: 900; color: #16a34a; letter-spacing: 2px;">NIA PORTAL</div>
-                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">National Irrigation Administration</div>
+                            <div style="font-size: 14px; font-weight: 900; color: #16a34a; letter-spacing: 2px;">BFIA PORTAL</div>
+                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Barbaza Farmers Irrigators Association</div>
                             <div id="arv_receipt" style="font-size: 13px; font-weight: 800; color: #15803d; margin-top: 6px; letter-spacing: 1px;">{{ $next_receipt ?? 'C001' }}</div>
                         </div>
 

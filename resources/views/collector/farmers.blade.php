@@ -132,7 +132,7 @@
 </div>
 
 {{-- ══════════════════════════════════════════════════════════
-     NIA REGISTRATION MODAL — matches farmer self-registration
+     BFIA REGISTRATION MODAL — matches farmer self-registration
 ══════════════════════════════════════════════════════════ --}}
 <div class="modal-overlay" id="registerModal" onclick="if(event.target===this)closeModal('registerModal')">
 <div class="modal-box" style="max-width:800px;width:95%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;">
@@ -290,7 +290,7 @@
                 <p style="text-align:center;font-size:11px;color:#64748b;margin-bottom:14px;">Irrigators' Association, Inc.</p>
                 <p>Ako, si <strong id="coll_ag_name">_______________</strong>, nga naga-estar sa <strong id="coll_ag_addr">_______________</strong>, nagahimo sini nga sugtanan bilang miyembro sang Irrigation Association sa <strong id="coll_ag_area">_______________</strong>.</p>
                 <ol style="padding-left:20px;margin:12px 0;">
-                    <li>Nagapasakop ako sa mga polisiya kag regulasyon sang NIA kag sang Irrigation Association.</li>
+                    <li>Nagapasakop ako sa mga polisiya kag regulasyon sang BFIA kag sang Irrigation Association.</li>
                     <li>Nagaako ako nga magbayad sang nakatakda nga kontribusyon sa husto nga oras.</li>
                     <li>Aktibo ako nga magsalmot sa mga aktibidad kag miting sang asosasyon.</li>
                     <li>Ang pag-apil ko sa IA para sa tama kag husto nga pagpangabudlay sang tubig para sa tanan nga miyembro sa <strong id="coll_ag_area2">_______________</strong>.</li>
@@ -298,7 +298,7 @@
                 </ol>
                 <div style="display:flex;justify-content:space-between;margin-top:28px;gap:20px;">
                     <div style="text-align:center;flex:1;">
-                        <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">NIA Representative</div>
+                        <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">BFIA Representative</div>
                         <div style="font-size:13px;font-weight:700;color:#1e293b;">_______________</div>
                     </div>
                     <div style="text-align:center;flex:1;">
@@ -348,3 +348,7 @@
 </form>
 
 @endsection
+
+{{-- All this page's JS (tabs, view/toggle status, filters, Register
+     Farmer modal) lives in the globally-loaded farmers.js — no
+     per-page script tag needed here. --}}
