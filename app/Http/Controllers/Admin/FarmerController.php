@@ -20,7 +20,9 @@ class FarmerController extends Controller
     public function index()
     {
         $farmers               = Farmer::orderBy('farmer_id')->get();
-        $areas                 = IrrigationArea::where('status', 'active')->pluck('area_code');
+        $areas                 = IrrigationArea::where('status', 'active')
+                                    ->orderBy('area_code')
+                                    ->get(['area_code', 'area_name', 'location']);
         $pending_reg_count     = PendingRegistration::where('review_status', 'pending')->count();
         $pending_registrations = PendingRegistration::with('submittedBy')
             ->where('review_status', 'pending')

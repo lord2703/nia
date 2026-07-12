@@ -326,7 +326,7 @@
                         style="padding: 8px 10px; border: 1.5px solid #d1e8d9; border-radius: 8px; font-size: 12px; font-family: inherit; background: #f8fffe; outline: none; width: 100%; box-sizing: border-box; cursor: pointer;">
                         <option value="">Select</option>
                         @foreach($areas as $a)
-                            <option value="{{ $a }}">{{ $a }}</option>
+                            <option value="{{ $a->area_code }}">{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -473,7 +473,7 @@
                 <div class="form-group"><label for="ef_name">Full Name *</label><input type="text" name="name" id="ef_name" required autocomplete="off"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label for="ef_area">Irrigation Area *</label><select name="irrigation_area" id="ef_area" required>@foreach($areas as $a)<option value="{{ $a }}">{{ $a }}</option>@endforeach</select></div>
+                <div class="form-group"><label for="ef_area">Irrigation Area *</label><select name="irrigation_area" id="ef_area" required>@foreach($areas as $a)<option value="{{ $a->area_code }}">{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>@endforeach</select></div>
                 <div class="form-group"><label for="ef_contact">Contact</label><input type="text" name="contact" id="ef_contact" autocomplete="off"></div>
             </div>
             <div class="form-row">
