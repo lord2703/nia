@@ -302,7 +302,7 @@
                     <select name="irrigation_area" required id="hm_area" style="padding:7px 9px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;background:#f8fffe;outline:none;width:100%;">
                         <option value="">Select</option>
                         @foreach($areas as $a)
-                            <option value="{{ $a }}">{{ $a }}</option>
+                            <option value="{{ $a->area_code }}">{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>
                         @endforeach
                     </select>
                 </div>

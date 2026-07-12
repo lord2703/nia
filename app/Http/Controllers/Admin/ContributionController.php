@@ -61,13 +61,14 @@ class ContributionController extends Controller
         // actual retirement of a number happens in store(), so opening
         // this page never burns a number that doesn't get used.
         $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
+        $next_invoice = \App\Helpers\InvoiceHelper::peekNext();
         $seasons = ['Wet Season', 'Dry Season'];
 
         $current_page = $page; 
 
         return view('admin.contributions', compact(
             'contributions', 'farmers', 'total_paid', 'total_pending', 'total_overdue',
-            'total_records', 'pending_count', 'overdue_count', 'next_receipt', 'seasons',
+            'total_records', 'pending_count', 'overdue_count', 'next_receipt', 'next_invoice', 'seasons',
             'pending_reg_count', 'filter_status', 'filter_from', 'filter_to', 'search',
             'total', 'current_page', 'total_pages', 'per_page', 'offset'
         ));
@@ -77,11 +78,9 @@ class ContributionController extends Controller
     {
         $adminId = Session::get('admin_id');
 
-        $invoiceNo = \App\Helpers\InvoiceHelper::peekNext();
-
         Contribution::create([
             'receipt_no'        => $request->receipt_no,
-            'invoice_no'        => $invoiceNo,
+            'invoice_no'        => $request->invoice_no,
             'farmer_id'         => $request->farmer_id,
             'contribution_date' => $request->contribution_date,
             'amount'            => $request->amount,
@@ -97,10 +96,10 @@ class ContributionController extends Controller
         }
 
         \App\Helpers\ReceiptHelper::retire($request->receipt_no);
-        \App\Helpers\InvoiceHelper::retire($invoiceNo);
+        \App\Helpers\InvoiceHelper::retire($request->invoice_no);
 
         AuditHelper::log('Add Contribution', 'Contributions',
-            "Added contribution receipt {$request->receipt_no} (invoice {$invoiceNo}) for farmer {$request->farmer_id}, amount ₱{$request->amount}, status {$request->status}",
+            "Added contribution receipt {$request->receipt_no} (invoice {$request->invoice_no}) for farmer {$request->farmer_id}, amount ₱{$request->amount}, status {$request->status}",
             $adminId);
 
         return redirect()->route('admin.contributions.index', ['msg' => 'added']);
