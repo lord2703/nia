@@ -320,6 +320,9 @@
                 <button type="button" class="btn-cancel" onclick="contributionsCloseModal('addContributionModal')">
                     <i class="fas fa-times"></i> Cancel
                 </button>
+                <button type="button" class="btn-cancel" onclick="printAddPreview()">
+                    <i class="fas fa-print"></i> Print Preview
+                </button>
                 <button type="submit" class="btn-submit">
                     <i class="fas fa-save"></i> Save
                 </button>
@@ -335,6 +338,14 @@
             <button class="btn-close" onclick="contributionsCloseModal('viewContributionModal')"><i class="fas fa-times"></i></button>
         </div>
         <div class="modal-body" id="viewBody"></div>
+        <div style="padding:14px 20px;border-top:1px solid #e2f0e8;display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-cancel" onclick="contributionsCloseModal('viewContributionModal')">
+                <i class="fas fa-times"></i> Close
+            </button>
+            <button type="button" class="btn-submit" onclick="printViewContribution()">
+                <i class="fas fa-print"></i> Print Receipt
+            </button>
+        </div>
     </div>
 </div>
 
