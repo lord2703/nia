@@ -22,7 +22,7 @@ class PublicController extends Controller
 
         $areas = IrrigationArea::where('status', 'active')
             ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
-            ->pluck('area_code');
+            ->get(['area_code', 'area_name', 'location']);
 
         // FIX: the registration modal's "Official Receipt No." field reads
         // $next_receipt, but this controller never computed it — it always

@@ -15,8 +15,8 @@ class FarmerController extends Controller
     public function index(Request $request)
     {
         $collectorId = Session::get('admin_id');
-        $status      = $request->get('status');
-        $page        = max(1, (int)$request->get('page', 1));
+        $status      = $request->input('status');
+        $page        = max(1, (int)$request->input('page', 1));
         $perPage     = 15;
 
         $query = Farmer::query();
@@ -25,7 +25,7 @@ class FarmerController extends Controller
 
         $areas = IrrigationArea::where('status', 'active')
             ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
-            ->pluck('area_code');
+            ->get(['area_code', 'area_name', 'location']);
 
         // Next farmer ID
         $lastFarmer  = Farmer::orderBy('id', 'desc')->value('farmer_id');
