@@ -49,13 +49,13 @@
             @csrf
 
             <div class="fld">
-                <label><i class="fas fa-user"></i> USERNAME</label>
-                <input type="text" name="username" required autocomplete="username"
+                <label for="username"><i class="fas fa-user"></i> USERNAME</label>
+                <input type="text" id="username" name="username" required autocomplete="username"
                     placeholder="Enter your username" value="{{ old('username') }}">
             </div>
 
             <div class="fld">
-                <label><i class="fas fa-lock"></i> PASSWORD</label>
+                <label for="pw"><i class="fas fa-lock"></i> PASSWORD</label>
                 <div class="pw-wrap">
                     <input type="password" id="pw" name="password" required
                         autocomplete="current-password" placeholder="Enter your password">
