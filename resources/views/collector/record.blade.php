@@ -32,10 +32,11 @@
 
 {{--
     DATA BRIDGE: PHP variables passed to external record.js via data-* attributes.
-    record.js reads: el.dataset.nextReceipt and el.dataset.today
+    record.js reads: el.dataset.nextReceipt, el.dataset.nextInvoice, and el.dataset.today
 --}}
 <div id="recordMeta"
     data-next-receipt="{{ $next_receipt }}"
+    data-next-invoice="{{ $next_invoice }}"
     data-today="{{ date('Y-m-d') }}"
     style="display:none;">
 </div>
@@ -75,6 +76,8 @@
                             value="{{ old('receipt_no', $next_receipt) }}"
                             required autocomplete="off"
                             oninput="updatePreview()">
+                        <input type="hidden" name="invoice_no" id="invoice_no"
+                            value="{{ old('invoice_no', $next_invoice) }}">
                     </div>
                     <div class="form-group">
                         <label class="form-label required" for="contribution_date">
@@ -210,6 +213,7 @@
                     <div class="rp-title">BFIA PORTAL</div>
                     <div class="rp-sub">Barbaza Farmers Irrigators Association</div>
                     <div class="rp-receipt-no" id="rv_receipt">{{ $next_receipt }}</div>
+                    <div style="font-size:10px;color:#94a3b8;margin-top:2px;letter-spacing:1px;" id="rv_invoice">Invoice No. {{ $next_invoice }}</div>
                 </div>
                 <div class="rp-body">
                     <div class="rp-row"><span class="rp-label">Farmer</span><span class="rp-val" id="rv_farmer">—</span></div>

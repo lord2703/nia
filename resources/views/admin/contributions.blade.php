@@ -167,6 +167,7 @@
                             <input type="text" id="a_receipt_no" name="receipt_no"
                                 class="form-input" value="{{ $next_receipt ?? 'C001' }}"
                                 oninput="updateAddPreview()" required>
+                            <input type="hidden" id="a_invoice_no" name="invoice_no" value="{{ $next_invoice ?? '0000001' }}">
                         </div>
                         <div>
                             <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_date">Date</label>
@@ -270,6 +271,7 @@
                             <div style="font-size: 14px; font-weight: 900; color: #16a34a; letter-spacing: 2px;">BFIA PORTAL</div>
                             <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Barbaza Farmers Irrigators Association</div>
                             <div id="arv_receipt" style="font-size: 13px; font-weight: 800; color: #15803d; margin-top: 6px; letter-spacing: 1px;">{{ $next_receipt ?? 'C001' }}</div>
+                            <div id="arv_invoice" style="font-size: 10px; color: #94a3b8; margin-top: 2px; letter-spacing: 1px;">Invoice No. {{ $next_invoice ?? '0000001' }}</div>
                         </div>
 
                         <div style="display: flex; flex-direction: column; gap: 0;">

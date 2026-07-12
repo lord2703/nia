@@ -1,10 +1,11 @@
 <?php
-
-namespace App\Http\Controllers\Collector;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contribution;
 use App\Models\Farmer;
+use App\Models\PendingRegistration;
+use App\Helpers\AuditHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
@@ -13,130 +14,153 @@ class ContributionController extends Controller
 {
     public function index(Request $request)
     {
-        $filter_status = $request->get('status','');
-        $filter_season = $request->get('season','');
-        $filter_method = $request->get('method','');
-        $filter_from   = $request->get('from','');
-        $filter_to     = $request->get('to','');
-        $search        = trim($request->get('search',''));
+        $adminId    = Session::get('admin_id');
+        $per_page   = 10;
+        $page       = max(1, (int)($request->page ?? 1));
+        $offset     = ($page - 1) * $per_page;
 
-        $query = DB::table('contributions as c')
-            ->leftJoin('farmers as f','c.farmer_id','=','f.farmer_id')
-            ->select('c.*','f.name as farmer_name');
+        $filter_status = $request->status  ?? '';
+        $filter_from   = $request->from    ?? '';
+        $filter_to     = $request->to      ?? '';
+        $search        = $request->search  ?? '';
 
-        if ($filter_status) $query->where('c.status',$filter_status);
-        if ($filter_season) $query->where('c.cropping_season',$filter_season);
-        if ($filter_method) $query->where('c.payment_method',$filter_method);
-        if ($filter_from)   $query->where('c.contribution_date','>=',$filter_from);
-        if ($filter_to)     $query->where('c.contribution_date','<=',$filter_to);
+        $q = DB::table('contributions as c')
+            ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
+            ->select('c.*', 'f.name as farmer_name');
+
+        if ($filter_status) $q->where('c.status', $filter_status);
+        if ($filter_from)   $q->where('c.contribution_date', '>=', $filter_from);
+        if ($filter_to)     $q->where('c.contribution_date', '<=', $filter_to);
         if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('c.receipt_no','like',"%$search%")
-                  ->orWhere('f.name','like',"%$search%")
-                  ->orWhere('c.farmer_id','like',"%$search%");
+            $q->where(function($sq) use ($search) {
+                $sq->where('c.receipt_no',  'like', "%$search%")
+                   ->orWhere('c.farmer_id', 'like', "%$search%")
+                   ->orWhere('f.name',      'like', "%$search%");
             });
         }
 
-        $per_page     = 15;
-        $total        = $query->count();
-        $current_page = max(1,(int)$request->get('page',1));
-        $total_pages  = max(1,(int)ceil($total/$per_page));
-        $current_page = min($current_page,$total_pages);
-        $offset       = ($current_page-1)*$per_page;
+        $total_records = $q->count();
+        $total_pages   = max(1, ceil($total_records / $per_page));
+        $contributions = $q->orderBy('c.contribution_date', 'desc')
+                           ->orderBy('c.id', 'desc')
+                           ->skip($offset)->take($per_page)->get();
 
-        $contributions = $query->orderBy('c.created_at','desc')
-            ->offset($offset)->limit($per_page)->get();
+        $total_paid    = Contribution::where('status', 'Paid')->sum('amount');
+        $total_pending = Contribution::where('status', 'Pending')->sum('amount');
+        $total_overdue = Contribution::where('status', 'Overdue')->sum('amount');
+        $total         = $total_paid + $total_pending + $total_overdue;
+        $pending_count = Contribution::where('status', 'Pending')->count();
+        $overdue_count = Contribution::where('status', 'Overdue')->count();
 
-        $pending_count = Contribution::where('status','Pending')->count();
-        $overdue_count = Contribution::where('status','Overdue')->count();
-        $total_paid    = Contribution::where('status','Paid')->sum('amount');
-        $total_pending = Contribution::where('status','Pending')->sum('amount');
-        $total_overdue = Contribution::where('status','Overdue')->sum('amount');
-        $total_records = Contribution::count();
+        $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
 
+        $farmers = Farmer::where('status', 'Active')
+            ->orderBy('name')->get(['farmer_id', 'name']);
+
+        // next resibo — read-only "what would be next" preview. The
+        // actual retirement of a number happens in store(), so opening
+        // this page never burns a number that doesn't get used.
+        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
+        $next_invoice = \App\Helpers\InvoiceHelper::peekNext();
         $seasons = ['Wet Season', 'Dry Season'];
 
-        return view('collector.contributions', compact(
-            'contributions','pending_count','overdue_count','total_paid',
-            'total_pending','total_overdue','total_records','seasons',
-            'filter_status','filter_season','filter_method','filter_from',
-            'filter_to','search','total','current_page','total_pages','per_page','offset'
+        $current_page = $page; 
+
+        return view('admin.contributions', compact(
+            'contributions', 'farmers', 'total_paid', 'total_pending', 'total_overdue',
+            'total_records', 'pending_count', 'overdue_count', 'next_receipt', 'next_invoice', 'seasons',
+            'pending_reg_count', 'filter_status', 'filter_from', 'filter_to', 'search',
+            'total', 'current_page', 'total_pages', 'per_page', 'offset'
         ));
     }
 
-    public function updateStatus(Request $request)
+    public function store(Request $request)
     {
-        $newStatus = $request->status;
-        $id        = (int)$request->id;
+        $adminId = Session::get('admin_id');
 
-        if (in_array($newStatus,['Paid','Pending','Overdue']) && $id > 0) {
-            $prev = Contribution::find($id);
-            if ($prev) {
-                $oldStatus = $prev->status;
-                $amount    = (float)$prev->amount;
-                $farmerId  = $prev->farmer_id;
+        Contribution::create([
+            'receipt_no'        => $request->receipt_no,
+            'invoice_no'        => $request->invoice_no,
+            'farmer_id'         => $request->farmer_id,
+            'contribution_date' => $request->contribution_date,
+            'amount'            => $request->amount,
+            'status'            => $request->status,
+            'payment_method'    => $request->payment_method ?: null,
+            'cropping_season'   => $request->cropping_season ?: null,
+            'remarks'           => $request->remarks ?: null,
+        ]);
 
-                $prev->update(['status' => $newStatus]);
-
-                if ($oldStatus !== 'Paid' && $newStatus === 'Paid') {
-                    Farmer::where('farmer_id',$farmerId)->increment('total_paid',$amount);
-                } elseif ($oldStatus === 'Paid' && $newStatus !== 'Paid') {
-                    Farmer::where('farmer_id',$farmerId)->decrement('total_paid',$amount);
-                }
-            }
+        if ($request->status === 'Paid') {
+            Farmer::where('farmer_id', $request->farmer_id)
+                ->increment('total_paid', $request->amount);
         }
 
-        return redirect()->route('collector.contributions.index', ['msg' => 'updated']);
+        \App\Helpers\ReceiptHelper::retire($request->receipt_no);
+        \App\Helpers\InvoiceHelper::retire($request->invoice_no);
+
+        AuditHelper::log('Add Contribution', 'Contributions',
+            "Added contribution receipt {$request->receipt_no} (invoice {$request->invoice_no}) for farmer {$request->farmer_id}, amount ₱{$request->amount}, status {$request->status}",
+            $adminId);
+
+        return redirect()->route('admin.contributions.index', ['msg' => 'added']);
     }
 
-    public function export(Request $request)
+    public function update(Request $request)
     {
-        $adminName     = Session::get('admin_name','Collector');
-        $filter_status = $request->get('status','');
-        $filter_season = $request->get('season','');
-        $filter_method = $request->get('method','');
-        $filter_from   = $request->get('from','');
-        $filter_to     = $request->get('to','');
-        $search        = trim($request->get('search',''));
+        $adminId    = Session::get('admin_id');
+        $id         = $request->id;
+        $old        = Contribution::find($id);
+        if (!$old) return redirect()->route('admin.contributions.index');
 
-        $query = DB::table('contributions as c')
-            ->leftJoin('farmers as f','c.farmer_id','=','f.farmer_id')
-            ->select('c.receipt_no','c.farmer_id','f.name as farmer_name',
-                'c.contribution_date','c.cropping_season','c.amount','c.status','c.payment_method','c.remarks');
+        $old_status = $old->status;
+        $old_amount = (float)$old->amount;
+        $fid        = $old->farmer_id;
+        $new_status = $request->status;
+        $new_amount = (float)$request->amount;
 
-        if ($filter_status) $query->where('c.status',$filter_status);
-        if ($filter_season) $query->where('c.cropping_season',$filter_season);
-        if ($filter_method) $query->where('c.payment_method',$filter_method);
-        if ($filter_from)   $query->where('c.contribution_date','>=',$filter_from);
-        if ($filter_to)     $query->where('c.contribution_date','<=',$filter_to);
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('c.receipt_no','like',"%$search%")
-                  ->orWhere('f.name','like',"%$search%")
-                  ->orWhere('c.farmer_id','like',"%$search%");
-            });
+        $old->update([
+            'contribution_date' => $request->contribution_date,
+            'amount'            => $new_amount,
+            'status'            => $new_status,
+            'payment_method'    => $request->payment_method ?: null,
+            'cropping_season'   => $request->cropping_season ?: null,
+            'remarks'           => $request->remarks ?: null,
+        ]);
+
+        // Adjust total_paid on farmer
+        $was_paid = ($old_status === 'Paid');
+        $now_paid = ($new_status === 'Paid');
+        if ($was_paid && !$now_paid) {
+            Farmer::where('farmer_id', $fid)->decrement('total_paid', $old_amount);
+        } elseif (!$was_paid && $now_paid) {
+            Farmer::where('farmer_id', $fid)->increment('total_paid', $new_amount);
+        } elseif ($was_paid && $now_paid && $old_amount !== $new_amount) {
+            $diff = $new_amount - $old_amount;
+            if ($diff > 0) Farmer::where('farmer_id', $fid)->increment('total_paid', $diff);
+            else           Farmer::where('farmer_id', $fid)->decrement('total_paid', abs($diff));
         }
 
-        $rows     = $query->orderBy('c.created_at','desc')->get();
-        $filename = 'contributions_'.now()->format('Y-m-d').'.csv';
-        $headers  = ['Content-Type'=>'text/csv; charset=utf-8','Content-Disposition'=>"attachment; filename=\"$filename\""];
+        AuditHelper::log('Update Contribution', 'Contributions',
+            "Updated contribution ID $id for farmer $fid — status: {$old_status} to {$new_status}, amount: P{$old_amount} to P{$new_amount}",
+            $adminId);
 
-        $callback = function() use ($rows,$adminName) {
-            $out = fopen('php://output','w');
-            fputs($out,"\xEF\xBB\xBF");
-            fputcsv($out,['NIA Portal — Contributions Export']);
-            fputcsv($out,['Generated: '.now()->format('Y-m-d H:i:s').' by '.$adminName]);
-            fputcsv($out,['Total records: '.count($rows)]);
-            fputcsv($out,[]);
-            fputcsv($out,['Receipt #','Farmer ID','Farmer Name','Date','Season','Amount (₱)','Status','Method','Remarks']);
-            foreach ($rows as $r) {
-                fputcsv($out,[$r->receipt_no,$r->farmer_id,$r->farmer_name??$r->farmer_id,
-                    $r->contribution_date,$r->cropping_season??'—',number_format($r->amount,2),
-                    $r->status,$r->payment_method??'—',$r->remarks??'—']);
+        return redirect()->route('admin.contributions.index', ['msg' => 'updated']);
+    }
+
+    public function destroy(Request $request)
+    {
+        $adminId = Session::get('admin_id');
+        $contrib = Contribution::find($request->id);
+        if ($contrib) {
+            if ($contrib->status === 'Paid') {
+                Farmer::where('farmer_id', $contrib->farmer_id)
+                    ->decrement('total_paid', $contrib->amount);
             }
-            fclose($out);
-        };
-
-        return response()->stream($callback,200,$headers);
+            AuditHelper::log('Delete Contribution', 'Contributions',
+                "Deleted contribution receipt {$contrib->receipt_no} for farmer {$contrib->farmer_id}",
+                $adminId);
+            $contrib->delete();
+        }
+        return redirect()->route('admin.contributions.index', ['msg' => 'deleted']);
     }
 }

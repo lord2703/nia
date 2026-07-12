@@ -25,6 +25,7 @@ class RecordController extends Controller
         // contribution got deleted. Now pulls from the same persistent,
         // non-reusable sequence used everywhere else in the app.
         $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
+        $next_invoice = \App\Helpers\InvoiceHelper::peekNext();
 
         $seasons = ['Wet Season', 'Dry Season'];
         return view('collector.record', compact(
@@ -34,6 +35,7 @@ class RecordController extends Controller
             'today_count',
             'today_amount',
             'next_receipt',
+            'next_invoice',
             'seasons'
         ));
     }
@@ -50,6 +52,7 @@ class RecordController extends Controller
 
         Contribution::create([
             'receipt_no'        => $request->receipt_no,
+            'invoice_no'        => $request->invoice_no,
             'farmer_id'         => $request->farmer_id,
             'contribution_date' => $request->contribution_date,
             'amount'            => $request->amount,
@@ -63,6 +66,7 @@ class RecordController extends Controller
         // floor advances and this same C00X can never be handed out again
         // — matching how farmer registration already retires its receipt.
         \App\Helpers\ReceiptHelper::retire($request->receipt_no);
+        \App\Helpers\InvoiceHelper::retire($request->invoice_no);
 
         if ($request->status === 'Paid') {
             Farmer::where('farmer_id', $request->farmer_id)

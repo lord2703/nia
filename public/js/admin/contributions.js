@@ -9,6 +9,10 @@ function openModal(id) {
 function openView(c) {
     if (!document.getElementById('viewContributionModal')) return;
 
+    // Stored so printViewContribution() can build the same printable
+    // receipt without needing another server round-trip.
+    window._lastViewedContribution = c;
+
     var fld = function (label, val) {
         return '<div style="margin-bottom:10px;">'
             + '<span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;">' + label + '</span>'
@@ -17,6 +21,7 @@ function openView(c) {
     };
     var html = '<div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
         + fld('Receipt #', c.receipt_no)
+        + fld('Invoice No.', c.invoice_no)
         + fld('Farmer', (c.farmer_name || c.farmer_id))
         + fld('Date', c.contribution_date)
         + fld('Season', c.cropping_season)
@@ -27,6 +32,74 @@ function openView(c) {
         + '</div>';
     document.getElementById('viewBody').innerHTML = html;
     document.getElementById('viewContributionModal')?.classList.add('active');
+}
+
+// ── Printable receipt — shared by both View and Add-preview ─────────
+// Builds the same BFIA-branded layout used in the Live Receipt Preview,
+// opens it in a new tab, and triggers the browser's print dialog.
+function buildPrintableReceiptHtml(data) {
+    var amountFmt = '₱' + Number(data.amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+    var row = function (label, val) {
+        if (!val) return '';
+        return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px dotted #e2f0e8;">'
+            + '<span style="color:#7aaa82;">' + label + '</span>'
+            + '<span style="font-weight:700;color:#1a2e1a;text-align:right;max-width:60%;">' + val + '</span></div>';
+    };
+    return '<!DOCTYPE html><html><head><title>Receipt ' + (data.receipt_no || '') + '</title>'
+        + '<style>body{font-family:"Courier New",monospace;padding:30px;max-width:420px;margin:0 auto;color:#1a2e1a;}'
+        + '.hd{text-align:center;border-bottom:2px dashed #d1e8d9;padding-bottom:14px;margin-bottom:14px;}'
+        + '.hd h1{font-size:18px;color:#16a34a;letter-spacing:2px;margin:6px 0 2px;}'
+        + '.hd p{font-size:11px;color:#64748b;margin:0;}'
+        + '.hd .rcpt{font-size:14px;font-weight:800;color:#15803d;margin-top:8px;letter-spacing:1px;}'
+        + '.hd .inv{font-size:10px;color:#94a3b8;margin-top:2px;letter-spacing:1px;}'
+        + '.total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:2px dashed #d1e8d9;font-size:16px;font-weight:900;}'
+        + '.total .amt{color:#16a34a;}'
+        + '@media print{body{padding:10px;}}</style></head><body>'
+        + '<div class="hd"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p>'
+        + '<div class="rcpt">' + (data.receipt_no || '') + '</div>'
+        + (data.invoice_no ? '<div class="inv">Invoice No. ' + data.invoice_no + '</div>' : '')
+        + '</div>'
+        + row('Farmer', data.farmer_name || data.farmer_id)
+        + row('Date', data.contribution_date)
+        + row('Season', data.cropping_season)
+        + row('Payment Method', data.payment_method)
+        + row('Status', data.status)
+        + row('Remarks', data.remarks)
+        + '<div class="total"><span>Amount</span><span class="amt">' + amountFmt + '</span></div>'
+        + '</body></html>';
+}
+
+function printReceiptHtml(data) {
+    var win = window.open('', '_blank', 'width=460,height=640');
+    if (!win) { alert('Please allow pop-ups to print this receipt.'); return; }
+    win.document.write(buildPrintableReceiptHtml(data));
+    win.document.close();
+    win.focus();
+    win.print();
+}
+
+// Print button inside the View Contribution modal
+function printViewContribution() {
+    if (!window._lastViewedContribution) return;
+    printReceiptHtml(window._lastViewedContribution);
+}
+
+// Print button inside the Add Contribution modal — reads current form
+// values directly, since nothing's been saved yet.
+function printAddPreview() {
+    var farmerId     = document.getElementById('a_farmer_id')?.value || '';
+    var farmerSearch = document.getElementById('farmerSearch')?.value || '';
+    printReceiptHtml({
+        receipt_no:         document.getElementById('a_receipt_no')?.value || '',
+        invoice_no:         document.getElementById('a_invoice_no')?.value || '',
+        farmer_name:        farmerId ? farmerSearch : '',
+        contribution_date:  document.getElementById('a_date')?.value || '',
+        cropping_season:    document.getElementById('a_season')?.value || '',
+        payment_method:     document.getElementById('a_method')?.value || '',
+        status:             document.getElementById('a_status')?.value || 'Paid',
+        remarks:            document.getElementById('a_remarks')?.value || '',
+        amount:             parseFloat(document.getElementById('a_amount')?.value) || 0,
+    });
 }
 
 function openEdit(c) {

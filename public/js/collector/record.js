@@ -68,9 +68,11 @@
 
         setTimeout(function () {
             var nextReceipt = getMeta('nextReceipt');
+            var nextInvoice = getMeta('nextInvoice');
             var today       = getMeta('today');
 
             var rvReceipt = document.getElementById('rv_receipt');
+            var rvInvoice = document.getElementById('rv_invoice');
             var rvFarmer  = document.getElementById('rv_farmer');
             var rvDate    = document.getElementById('rv_date');
             var rvSeason  = document.getElementById('rv_season');
@@ -79,6 +81,7 @@
             var rvStatus  = document.getElementById('rv_status');
 
             if (rvReceipt) rvReceipt.textContent = nextReceipt || '—';
+            if (rvInvoice) rvInvoice.textContent = nextInvoice ? ('Invoice No. ' + nextInvoice) : '';
             if (rvFarmer)  rvFarmer.textContent  = '—';
             if (rvDate)    rvDate.textContent     = today || '—';
             if (rvSeason)  rvSeason.textContent   = '—';

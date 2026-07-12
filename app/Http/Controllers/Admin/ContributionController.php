@@ -77,8 +77,11 @@ class ContributionController extends Controller
     {
         $adminId = Session::get('admin_id');
 
+        $invoiceNo = \App\Helpers\InvoiceHelper::peekNext();
+
         Contribution::create([
             'receipt_no'        => $request->receipt_no,
+            'invoice_no'        => $invoiceNo,
             'farmer_id'         => $request->farmer_id,
             'contribution_date' => $request->contribution_date,
             'amount'            => $request->amount,
@@ -94,9 +97,10 @@ class ContributionController extends Controller
         }
 
         \App\Helpers\ReceiptHelper::retire($request->receipt_no);
+        \App\Helpers\InvoiceHelper::retire($invoiceNo);
 
         AuditHelper::log('Add Contribution', 'Contributions',
-            "Added contribution receipt {$request->receipt_no} for farmer {$request->farmer_id}, amount ₱{$request->amount}, status {$request->status}",
+            "Added contribution receipt {$request->receipt_no} (invoice {$invoiceNo}) for farmer {$request->farmer_id}, amount ₱{$request->amount}, status {$request->status}",
             $adminId);
 
         return redirect()->route('admin.contributions.index', ['msg' => 'added']);

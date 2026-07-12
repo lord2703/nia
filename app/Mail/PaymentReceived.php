@@ -34,6 +34,12 @@ class PaymentReceived extends Mailable
             $remarksRow = '<div class="row"><span>Remarks</span>' . e($c->remarks) . '</div>';
         }
 
+        // Only shown when an invoice number exists — contributions created
+        // before this feature was added won't have one.
+        $invoiceRow = $c->invoice_no
+            ? '<div class="row"><span>Invoice No.</span>' . e($c->invoice_no) . '</div>'
+            : '';
+
         // Membership fees (recorded at registration) get a "MF-" prefixed
         // receipt number instead of the normal C0XX sequence — same signal
         // recordMembershipFeeContribution() already uses internally. This
@@ -81,6 +87,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0fdf4;margin:0;padding:
         <p>{$intro}</p>
         <div class="amt"><div class="num">&#8369;{$amount}</div><div class="lbl">{$labelRow}</div></div>
         <div class="row"><span>Receipt No.</span>{$c->receipt_no}</div>
+        {$invoiceRow}
         <div class="row"><span>Date</span>{$c->contribution_date}</div>
         <div class="row"><span>Payment Method</span>{$method}</div>
         {$remarksRow}
