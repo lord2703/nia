@@ -253,7 +253,7 @@ class FarmerController extends Controller
             if ($reg->email) {
                 try {
                     Mail::to($reg->email)->send(new FarmerRegistrationApproved($reg));
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     \Log::warning('Approval email failed: ' . $e->getMessage());
                 }
             }
@@ -270,7 +270,7 @@ class FarmerController extends Controller
                         'ref_id'      => $reg->id,
                         'created_at'  => now(),
                     ]);
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     \Log::warning('Notification failed: ' . $e->getMessage());
                 }
             }
@@ -303,7 +303,7 @@ class FarmerController extends Controller
             if ($reg->email) {
                 try {
                     Mail::to($reg->email)->send(new FarmerRegistrationRejected($reg));
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     \Log::warning('Rejection email failed: ' . $e->getMessage());
                 }
             }
@@ -320,7 +320,7 @@ class FarmerController extends Controller
                         'ref_id'      => $reg->id,
                         'created_at'  => now(),
                     ]);
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     \Log::warning('Notification failed: ' . $e->getMessage());
                 }
             }

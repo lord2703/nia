@@ -54,7 +54,7 @@ class SendOverdueReminders extends Command
                     (float) $row->total
                 ));
                 $sent++;
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 \Log::warning("Overdue reminder failed for {$farmer->farmer_id}: " . $e->getMessage());
                 $skipped++;
             }

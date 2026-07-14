@@ -34,7 +34,7 @@ class ContributionObserver
 
         try {
             Mail::to($farmer->email)->send(new PaymentReceived($contribution, $farmer->name));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::warning('Payment received email failed: ' . $e->getMessage());
         }
     }
