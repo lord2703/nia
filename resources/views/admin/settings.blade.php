@@ -98,11 +98,34 @@
                 <div class="form-group">
                     <label for="s_late_penalty">Late Payment Penalty (%) *</label>
                     <input type="number" id="s_late_penalty" step="0.1" min="0" required value="{{ $settings['late_penalty']??'2' }}">
+                    <p class="setting-hint">Added on top of overdue totals on the collector Overdue page and in reminder emails.</p>
                 </div>
                 <div class="form-group">
                     <label for="s_fiscal_year">Current Fiscal Year *</label>
                     <input type="number" id="s_fiscal_year" min="2000" max="2100" required value="{{ $settings['fiscal_year']??date('Y') }}">
                     <p class="setting-hint">&#8369;{{ number_format($annual_collected,2) }} collected.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Security: used by LoginController (attempt limit) and EnforcesSessionTimeout (idle sign-out) --}}
+    <div class="settings-card">
+        <div class="card-header">
+            <h3 class="card-title">Security</h3>
+            <p class="card-subtitle">Sign-in protection for admin and collector accounts</p>
+        </div>
+        <div class="card-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s_login_attempts">Max Login Attempts *</label>
+                    <input type="number" id="s_login_attempts" min="1" max="20" required value="{{ $settings['login_attempts'] ?? 5 }}">
+                    <p class="setting-hint">Failed sign-ins allowed before the account is locked for 5 minutes on that device.</p>
+                </div>
+                <div class="form-group">
+                    <label for="s_session_timeout">Session Timeout (minutes) *</label>
+                    <input type="number" id="s_session_timeout" min="5" max="1440" required value="{{ (int) round(($settings['session_timeout'] ?? 3600) / 60) }}">
+                    <p class="setting-hint">Users are signed out after this long with no activity.</p>
                 </div>
             </div>
         </div>
@@ -119,7 +142,7 @@
                 ['email_notifications', 'tog_email',      'Email Notifications',           'Email farmers their payment receipts and registration results'],
                 ['payment_reminders',  'tog_reminders',   'Payment Reminders',             'Email farmers a weekly reminder about their overdue contributions'],
                 ['delinquency_alerts', 'tog_delinquency', 'Delinquency Alerts',            'Get notified when accounts become overdue past the grace period'],
-                ['auto_reports',       'tog_auto_reports','Auto-generate Monthly Reports', 'Automatically queue a Monthly Collection Report on the 1st of each month'],
+                ['auto_reports',       'tog_auto_reports','Auto-generate Monthly Reports', "Email last month's Monthly Collection Report (CSV) to all admins on the 1st of each month"],
             ] as [$key, $inputId, $title, $desc])
             <div class="toggle-item">
                 <div class="toggle-info">

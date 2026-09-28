@@ -15,7 +15,7 @@ Route::get('/farmer-detail', [PublicController::class, 'farmerDetail'])->name('p
 // ── Staff Login (Admin + Collector only) ──────────────────────
 Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.post');
-Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // ── Farmer Registration (public form only — no farmer login/portal) ──
 Route::prefix('farmer')->name('farmer.')->group(function () {

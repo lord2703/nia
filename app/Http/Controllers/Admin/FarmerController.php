@@ -22,7 +22,8 @@ class FarmerController extends Controller
 {
     public function index()
     {
-        $farmers               = Farmer::orderBy('farmer_id')->get();
+        // contributions_count feeds the delete warning (contributions cascade with the farmer).
+        $farmers               = Farmer::withCount('contributions')->orderBy('farmer_id')->get();
         $areas                 = IrrigationArea::where('status', 'active')
                                     ->orderBy('area_code')
                                     ->get(['area_code', 'area_name', 'location']);

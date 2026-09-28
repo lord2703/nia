@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\DateHelper;
 use App\Helpers\AuditHelper;
 use App\Helpers\InvoiceHelper;
 use App\Helpers\ReceiptHelper;
@@ -19,8 +20,8 @@ class RecordController extends Controller
         $pending_count = Contribution::where('status', 'Pending')->count();
         $overdue_count = Contribution::where('status', 'Overdue')->count();
 
-        $today_count  = Contribution::whereDate('created_at', today())->count();
-        $today_amount = Contribution::whereDate('created_at', today())->where('status', 'Paid')->sum('amount');
+        $today_count  = Contribution::whereBetween('created_at', DateHelper::todayRange())->count();
+        $today_amount = Contribution::whereBetween('created_at', DateHelper::todayRange())->where('status', 'Paid')->sum('amount');
 
         // Same persistent sequences used by admin Contributions and farmer registration.
         $next_receipt = ReceiptHelper::peekNext();

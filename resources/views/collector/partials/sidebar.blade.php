@@ -39,7 +39,7 @@
             <i class="fas fa-user-circle"></i><span>Profile</span>
         </a>
 
-        <a href="{{ route('logout') }}" class="nav-item danger">
+        <a href="{{ route('logout') }}" class="nav-item danger" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
             <i class="fas fa-sign-out-alt"></i><span>Logout</span>
         </a>
     </nav>

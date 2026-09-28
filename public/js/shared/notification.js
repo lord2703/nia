@@ -61,10 +61,16 @@ document.addEventListener('click', function (e) {
 function fetchAdminNotifications() {
     fetch(notifBase() + 'get-notifications?_=' + Date.now(), { credentials: 'same-origin' })
         .then(function (r) {
+            // 401 = the session timed out (EnforcesSessionTimeout); reloading shows the login page.
+            if (r.status === 401) {
+                window.location.reload();
+                return null;
+            }
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();
         })
         .then(function (data) {
+            if (!data) return;
             if (!data.success) {
                 setNotifList(notifEmpty('exclamation-circle', 'Could not load notifications.'));
                 return;

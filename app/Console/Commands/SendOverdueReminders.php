@@ -36,8 +36,9 @@ class SendOverdueReminders extends Command
             return self::SUCCESS;
         }
 
-        $sent    = 0;
-        $skipped = 0;
+        $sent        = 0;
+        $skipped     = 0;
+        $penaltyRate = (float) SystemSetting::get('late_penalty', 0);
 
         foreach ($overdueByFarmer as $row) {
             $farmer = Farmer::where('farmer_id', $row->farmer_id)->first();
@@ -52,7 +53,8 @@ class SendOverdueReminders extends Command
                     $farmer->name,
                     $farmer->farmer_id,
                     (int) $row->cnt,
-                    (float) $row->total
+                    (float) $row->total,
+                    $penaltyRate
                 ));
                 $sent++;
             } catch (\Throwable $e) {

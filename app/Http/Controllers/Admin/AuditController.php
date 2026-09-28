@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\DateHelper;
 use App\Models\AuditLog;
 use App\Models\LoginLog;
 use App\Models\PendingRegistration;
@@ -101,12 +102,12 @@ class AuditController extends Controller
             $out = fopen('php://output', 'w');
             fputs($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Audit Trail Export']);
-            fputcsv($out, ['Generated: ' . now()->format('Y-m-d H:i:s') . ' by ' . $adminName]);
+            fputcsv($out, ['Generated: ' . DateHelper::now()->format('Y-m-d H:i:s') . ' by ' . $adminName]);
             fputcsv($out, ['Total records: ' . count($rows)]);
             fputcsv($out, []);
             fputcsv($out, ['Timestamp', 'Action', 'Module', 'User', 'Description', 'IP Address']);
             foreach ($rows as $row) {
-                fputcsv($out, [$row->ts, $row->action, $row->module, $row->user, $row->description, $row->ip_address ?? '—']);
+                fputcsv($out, [DateHelper::local($row->ts)->format('Y-m-d H:i:s'), $row->action, $row->module, $row->user, $row->description, $row->ip_address ?? '—']);
             }
             fputcsv($out, []);
             fputcsv($out, ['End of report']);

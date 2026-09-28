@@ -78,7 +78,7 @@ function saveSettings() {
     if (!cfg) return;
 
     // Browser-side check of the required/min/max attributes before posting.
-    var fieldsToCheck = ['s_org_name', 's_default_rate', 's_grace_period', 's_late_penalty', 's_fiscal_year'];
+    var fieldsToCheck = ['s_org_name', 's_default_rate', 's_grace_period', 's_late_penalty', 's_fiscal_year', 's_login_attempts', 's_session_timeout'];
     for (var i = 0; i < fieldsToCheck.length; i++) {
         var el = document.getElementById(fieldsToCheck[i]);
         if (el && !el.reportValidity()) return;
@@ -97,6 +97,8 @@ function saveSettings() {
         grace_period: document.getElementById('s_grace_period').value,
         late_penalty: document.getElementById('s_late_penalty').value,
         fiscal_year: document.getElementById('s_fiscal_year').value,
+        login_attempts: document.getElementById('s_login_attempts').value,
+        session_timeout: document.getElementById('s_session_timeout').value,
         email_notifications: document.getElementById('tog_email').checked ? '1' : '0',
         payment_reminders: document.getElementById('tog_reminders').checked ? '1' : '0',
         delinquency_alerts: document.getElementById('tog_delinquency').checked ? '1' : '0',

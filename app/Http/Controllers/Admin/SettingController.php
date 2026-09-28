@@ -82,6 +82,8 @@ class SettingController extends Controller
             'grace_period'  => 'required|integer|min:0',
             'late_penalty'  => 'required|numeric|min:0',
             'fiscal_year'   => 'required|integer|min:2000|max:2100',
+            'login_attempts'  => 'required|integer|min:1|max:20',
+            'session_timeout' => 'required|integer|min:5|max:1440',
         ], [], [
             'org_name'      => 'Organisation Name',
             'contact_email' => 'Contact Email',
@@ -90,6 +92,8 @@ class SettingController extends Controller
             'grace_period'  => 'Grace Period',
             'late_penalty'  => 'Late Payment Penalty',
             'fiscal_year'   => 'Current Fiscal Year',
+            'login_attempts'  => 'Max Login Attempts',
+            'session_timeout' => 'Session Timeout',
         ]);
 
         $map = [
@@ -100,6 +104,9 @@ class SettingController extends Controller
             'grace_period'        => $validated['grace_period'],
             'late_penalty'        => $validated['late_penalty'],
             'fiscal_year'         => $validated['fiscal_year'],
+            // Read by LoginController (attempt limit) and EnforcesSessionTimeout (idle seconds).
+            'login_attempts'      => $validated['login_attempts'],
+            'session_timeout'     => $validated['session_timeout'] * 60,
             'email_notifications' => $request->email_notifications === '1' ? '1' : '0',
             'payment_reminders'   => $request->payment_reminders   === '1' ? '1' : '0',
             'delinquency_alerts'  => $request->delinquency_alerts  === '1' ? '1' : '0',

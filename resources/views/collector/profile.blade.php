@@ -127,7 +127,7 @@
                     <div>
                         <div class="info-label">Last Login</div>
                         <div class="info-value">
-                            {{ $user->last_login ? \Carbon\Carbon::parse($user->last_login)->timezone('Asia/Manila')->format('M d, Y h:i A') : 'Never' }}
+                            {{ $user->last_login ? \App\Helpers\DateHelper::local($user->last_login)->format('M d, Y h:i A') : 'Never' }}
                         </div>
                     </div>
                 </div>
@@ -246,7 +246,7 @@
                     </div>
                     <div class="activity-detail">
                         <div class="activity-action">{{ $isLogout ? 'Signed out' : ($isSuccess ? 'Signed in' : 'Failed login attempt') }}</div>
-                        <div class="activity-time">{{ \Carbon\Carbon::parse($log->login_time)->timezone('Asia/Manila')->format('M d, Y h:i A') }}</div>
+                        <div class="activity-time">{{ \App\Helpers\DateHelper::local($log->login_time)->format('M d, Y h:i A') }}</div>
                     </div>
                     <span class="activity-badge {{ $badge }}">{{ $label }}</span>
                 </div>

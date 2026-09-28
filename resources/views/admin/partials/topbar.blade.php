@@ -27,7 +27,7 @@
             <div class="dropdown-menu">
                 <a href="{{ route('admin.profile.index') }}"><i class="fas fa-user"></i> Profile</a>
                 <a href="{{ route('admin.settings.index') }}"><i class="fas fa-cog"></i> Settings</a>
-                <a href="{{ route('logout') }}" style="color:#e74c3c;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <a href="{{ route('logout') }}" style="color:#e74c3c;" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>
         </div>
     </div>

@@ -36,7 +36,7 @@
                 <span class="last-gen">
                     <i class="fas fa-clock"></i> Last:
                     @if($r['last_gen']==='—') <em style="color:#bdc3c7;">Never</em>
-                    @else {{ date('M d, Y H:i', strtotime($r['last_gen'])) }}
+                    @else {{ \App\Helpers\DateHelper::local($r['last_gen'])->format('M d, Y H:i') }}
                     @endif
                 </span>
                 <button class="btn-generate" onclick="openGenerateModal('{{ $r['id'] }}', this.dataset.title)" data-title="{{ $r['title'] }}">

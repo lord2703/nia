@@ -85,7 +85,7 @@
                         <td><span class="status-badge {{ $u->status }}">{{ ucfirst($u->status) }}</span></td>
                         <td>
                             @if($u->last_login)
-                                {{ \Carbon\Carbon::parse($u->last_login)->timezone('Asia/Manila')->format('M d, Y g:i A') }}
+                                {{ \App\Helpers\DateHelper::local($u->last_login)->format('M d, Y g:i A') }}
                             @else
                                 <span style="color:#bdc3c7;font-size:13px;">Never</span>
                             @endif

@@ -92,7 +92,7 @@
                 @forelse($logs as $log)
                 @php
                     $action = $log->action;
-                    $localTs = \Carbon\Carbon::parse($log->ts)->timezone('Asia/Manila');
+                    $localTs = \App\Helpers\DateHelper::local($log->ts);
                     $actionSlug = match(true) {
                         str_contains($action, 'Login') && str_contains($action, 'Failed') => 'failedlogin',
                         $action === 'Logout'                                               => 'login',

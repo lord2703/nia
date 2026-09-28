@@ -179,7 +179,7 @@
                         <div>
                             <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_date">Date</label>
                             <input type="date" id="a_date" name="contribution_date"
-                                class="form-input" value="{{ date('Y-m-d') }}"
+                                class="form-input" value="{{ \App\Helpers\DateHelper::now()->toDateString() }}"
                                 onchange="updateAddPreview()" required>
                         </div>
                     </div>
@@ -288,7 +288,7 @@
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
                                 <span style="color: #7aaa82;">Date</span>
-                                <span id="arv_date" style="font-weight: 700; color: #1a2e1a;">{{ date('Y-m-d') }}</span>
+                                <span id="arv_date" style="font-weight: 700; color: #1a2e1a;">{{ \App\Helpers\DateHelper::now()->toDateString() }}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
                                 <span style="color: #7aaa82;">Season</span>

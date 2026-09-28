@@ -18,13 +18,15 @@
 
 @include('admin.partials.sidebar')
 
+{{-- Submitted by the Logout links in the sidebar and topbar (POST, so other sites can't sign users out). --}}
+<form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none;">@csrf</form>
+
 <main class="main-content">
     @include('admin.partials.topbar')
 
     @yield('content')
 </main>
 
-<script src="{{ asset('css/fontawesome/js/all.min.js') }}" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 
 {{-- Every admin page script is loaded here; each one re-initialises on the "page:loaded" event from navigate.js. --}}

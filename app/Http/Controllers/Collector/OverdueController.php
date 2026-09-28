@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Collector;
 use App\Http\Controllers\Controller;
 use App\Helpers\AuditHelper;
 use App\Models\Contribution;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
@@ -42,6 +43,10 @@ class OverdueController extends Controller
         $total_farmers_overdue = (clone $overdue)->distinct('farmer_id')->count('farmer_id');
         $highest_overdue       = (clone $overdue)->max('amount') ?? 0;
         $pending_count         = Contribution::where('status', 'Pending')->count();
+
+        // "Late Payment Penalty (%)" from the Settings page, shown on top of the overdue total.
+        $late_penalty   = (float) SystemSetting::get('late_penalty', 0);
+        $penalty_amount = round($total_overdue_amount * $late_penalty / 100, 2);
         $overdue_count         = $total_overdue_records;
 
         $areas = DB::table('contributions as c')
@@ -55,7 +60,7 @@ class OverdueController extends Controller
         return view('collector.overdue', compact(
             'overdue_list', 'total_overdue_amount', 'total_overdue_records',
             'total_farmers_overdue', 'highest_overdue', 'pending_count', 'overdue_count',
-            'areas', 'filter_area', 'filter_from', 'filter_to', 'search'
+            'areas', 'filter_area', 'filter_from', 'filter_to', 'search', 'late_penalty', 'penalty_amount'
         ));
     }
 

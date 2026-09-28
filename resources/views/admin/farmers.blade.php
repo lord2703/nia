@@ -92,7 +92,7 @@
                                 <div class="action-buttons">
                                     <button class="btn-action btn-view" onclick='openFarmerView(@json($f))'><i class="fas fa-eye"></i></button>
                                     <button class="btn-action btn-edit" onclick='openFarmerEdit(@json($f))'><i class="fas fa-edit"></i></button>
-                                    <form method="POST" action="{{ route('admin.farmers.destroy') }}" style="display: inline;" data-name="{{ $f->name }}" onsubmit="return confirm('Delete ' + this.dataset.name + '?')">
+                                    <form method="POST" action="{{ route('admin.farmers.destroy') }}" style="display: inline;" data-name="{{ $f->name }}" data-contributions="{{ $f->contributions_count }}" onsubmit="return farmersConfirmDelete(this)">
                                         @csrf
                                         <input type="hidden" name="farmer_id" value="{{ $f->farmer_id }}">
                                         <button type="submit" class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
@@ -140,7 +140,7 @@
                                     <i class="fas fa-{{ $reg->submitted_by ? 'user-tie' : 'globe' }}"></i>
                                     {{ $reg->submitted_by ? ($reg->submittedBy?->full_name ?? 'Collector') : 'Self-Registered' }}
                                 </span>
-                                <span><i class="fas fa-clock"></i> {{ date('M d, Y g:i A', strtotime($reg->submitted_at)) }}</span>
+                                <span><i class="fas fa-clock"></i> {{ \App\Helpers\DateHelper::local($reg->submitted_at)->format('M d, Y g:i A') }}</span>
                             </div>
                         </div>
                         <span style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: {{ $reg->review_status === 'approved' ? '#dcfce7' : ($reg->review_status === 'rejected' ? '#fff1f2' : '#fff7ed') }}; color: {{ $reg->review_status === 'approved' ? '#16a34a' : ($reg->review_status === 'rejected' ? '#be123c' : '#c2410c') }};">
@@ -244,7 +244,7 @@
                             <td>{{ $reg->name }}</td>
                             <td>{{ $reg->irrigation_area }}</td>
                             <td>{{ $reg->submittedBy ? $reg->submittedBy->full_name : 'Self' }}</td>
-                            <td style="font-size: 12px;">{{ date('M d, Y', strtotime($reg->submitted_at)) }}</td>
+                            <td style="font-size: 12px;">{{ \App\Helpers\DateHelper::local($reg->submitted_at)->format('M d, Y') }}</td>
                             <td>
                                 <span style="padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: {{ $bgs[$reg->review_status] ?? 'rgba(0, 0, 0, 0.05)' }}; color: {{ $colors[$reg->review_status] ?? '#7f8c8d' }};">
                                     {{ ucfirst($reg->review_status) }}
@@ -396,7 +396,7 @@
                 Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang
                 <strong id="admin_reg_approval_area">_______________</strong>
                 Irrigators' Association, Inc. sa ila miting nga ginhiwat sang
-                <strong>{{ now()->format('F d, Y') }}</strong>.
+                <strong>{{ \App\Helpers\DateHelper::now()->format('F d, Y') }}</strong>.
             </div>
 
         </div>
@@ -530,7 +530,7 @@
         <button class="btn-close" onclick="farmersCloseModal('editHistoryModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-form">
-        <form method="POST" action="{{ route('admin.farmers.editHistory') }}">
+        <form method="POST" action="{{ route('admin.farmers.editHistory') }}" onsubmit="return farmersConfirmHistoryChange()">
             @csrf
             <input type="hidden" name="reg_id" id="eh_reg_id" autocomplete="off">
             <div class="form-row">

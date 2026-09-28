@@ -78,7 +78,7 @@
                         </label>
                         <input type="date" name="contribution_date" id="contribution_date"
                             class="form-input"
-                            value="{{ old('contribution_date', date('Y-m-d')) }}"
+                            value="{{ old('contribution_date', \App\Helpers\DateHelper::now()->toDateString()) }}"
                             required onchange="autoSetStatus(); updatePreview()">
                     </div>
                 </div>
@@ -219,7 +219,7 @@
                 </div>
                 <div class="rp-body">
                     <div class="rp-row"><span class="rp-label">Farmer</span><span class="rp-val" id="rv_farmer">—</span></div>
-                    <div class="rp-row"><span class="rp-label">Date</span><span class="rp-val" id="rv_date">{{ date('Y-m-d') }}</span></div>
+                    <div class="rp-row"><span class="rp-label">Date</span><span class="rp-val" id="rv_date">{{ \App\Helpers\DateHelper::now()->toDateString() }}</span></div>
                     <div class="rp-row"><span class="rp-label">Season</span><span class="rp-val" id="rv_season">—</span></div>
                     <div class="rp-row"><span class="rp-label">Method</span><span class="rp-val" id="rv_method">—</span></div>
                     <div class="rp-row rp-amount-row">

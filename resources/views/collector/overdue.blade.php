@@ -22,7 +22,14 @@
             <div class="stat-info">
                 <span class="stat-label">Total Overdue Amount</span>
                 <span class="stat-value">&#8369;{{ number_format($total_overdue_amount, 0) }}</span>
-                <span class="stat-change negative"><i class="fas fa-exclamation-circle"></i> Needs collection</span>
+                <span class="stat-change negative">
+                    <i class="fas fa-exclamation-circle"></i>
+                    @if($late_penalty > 0)
+                        +&#8369;{{ number_format($penalty_amount, 2) }} late penalty ({{ rtrim(rtrim(number_format($late_penalty, 2), '0'), '.') }}%)
+                    @else
+                        Needs collection
+                    @endif
+                </span>
             </div>
             <div class="stat-icon" style="background:linear-gradient(135deg,#e74c3c,#c0392b);"><i class="fas fa-exclamation-circle"></i></div>
         </div>

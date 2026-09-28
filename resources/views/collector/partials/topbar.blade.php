@@ -41,7 +41,7 @@
                         <i class="fas fa-user-circle"></i> Profile
                     </a>
                     <div class="divider"></div>
-                    <a href="{{ route('logout') }}" class="danger">
+                    <a href="{{ route('logout') }}" class="danger" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
                         <i class="fas fa-sign-out-alt"></i> Logout
                     </a>
                 </div>

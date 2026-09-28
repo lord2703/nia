@@ -58,7 +58,7 @@
             </div>
             <i class="fas fa-chevron-right" style="color:rgba(255,255,255,0.30);font-size:11px;"></i>
         </a>
-        <a href="{{ route('logout') }}" class="nav-item-logout">
+        <a href="{{ route('logout') }}" class="nav-item-logout" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
             <i class="fas fa-sign-out-alt"></i><span>Logout</span>
         </a>
     </div>

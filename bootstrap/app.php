@@ -17,5 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Logging out with an expired session fails the CSRF check; the user is signed out anyway.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, $request) {
+            if ($request->routeIs('logout')) {
+                return redirect()->route('login');
+            }
+        });
     })->create();

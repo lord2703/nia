@@ -1,58 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BFIA Portal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Contribution record management system for the Barbaza Farmers Irrigators Association (BFIA). Built with Laravel 13 and MySQL.
 
-## About Laravel
+## What it does
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Public homepage** (`/`): farmers look up their contribution status by name or Farmer ID and submit a membership registration. No login.
+- **Admin** (`/admin`): dashboard, farmers and registration approvals, contributions, reports (PDF/CSV), audit trail, users and settings.
+- **Collector** (`/collector`): record payments, update payment status, overdue follow-up, receipts and farmer registrations for admin review.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Staff sign in at `/login`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`
+- Composer
+- MySQL 8 (or MariaDB)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+# create an empty "nia" database, then:
+php artisan migrate
+php artisan db:seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The seeder creates these accounts (change the passwords after the first login):
 
-## Contributing
+| Role      | Username     | Password       |
+|-----------|--------------|----------------|
+| Admin     | `admin`      | `admin123`     |
+| Collector | `collector1` | `collector123` |
+| Collector | `collector2` | `collector123` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+With Laragon the site is served at `http://nia.test`; otherwise run `php artisan serve`.
 
-## Code of Conduct
+## Scheduled jobs
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Defined in `routes/console.php` (times are Philippine time):
 
-## Security Vulnerabilities
+| Command                     | When                 | What it does |
+|-----------------------------|----------------------|--------------|
+| `reports:auto-generate`     | Daily 00:05, acts on the 1st | Emails last month's Monthly Collection Report CSV to active admins (Settings → Auto-generate Monthly Reports) |
+| `membership:check-overdue`  | Daily 00:10          | Marks unpaid membership fees Overdue after the grace period |
+| `reminders:overdue`         | Mondays 08:00        | Emails farmers who have overdue contributions (Settings → Payment Reminders) |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Keep `php artisan schedule:work` running, or add a cron entry for `php artisan schedule:run` every minute. On Railway, `nixpacks.toml` starts the scheduler next to the web server.
 
-## License
+Each command can be run by hand, e.g. `php artisan reports:auto-generate --force`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Email
+
+Set the `MAIL_*` values in `.env`. On hosts that block SMTP ports, set `MAIL_MAILER=brevo` and `BREVO_API_KEY`. The Settings page has an "Email Notifications" switch that turns off all farmer and admin emails.
+
+## Tests
+
+Tests use a separate database so they never touch real data. Create an empty `nia_test` database once, then:
+
+```bash
+php artisan test
+```
+
+## Project layout
+
+| Path | Contents |
+|------|----------|
+| `app/Http/Controllers/Admin`, `app/Http/Controllers/Collector` | Page controllers for each role |
+| `app/Helpers` | Receipt/invoice numbering, farmer IDs, audit logging, local-time helpers |
+| `app/Observers/ContributionObserver.php` | Keeps each farmer's `total_paid` in sync and sends the Payment Received email |
+| `app/Reports/ReportBuilder.php` | Report data shared by the Reports page and the monthly auto-report |
+| `resources/views` | Blade views (`layouts`, `admin`, `collector`, `public`, `emails`) |
+| `public/css`, `public/js` | Page stylesheets and scripts (`public/js/shared` is used by both staff layouts) |

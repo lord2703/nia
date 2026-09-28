@@ -1,14 +1,15 @@
 <?php
 
+use App\Helpers\DateHelper;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-// Commands in app/Console/Commands. These run only while the scheduler is active
-// (a cron entry for "php artisan schedule:run" or a "php artisan schedule:work" process).
-Schedule::command('reports:auto-generate')->dailyAt('00:05');
-Schedule::command('membership:check-overdue')->dailyAt('00:10');
-Schedule::command('reminders:overdue')->weeklyOn(1, '08:00');
+// Commands in app/Console/Commands, run by "php artisan schedule:work"
+// (started next to the web server in nixpacks.toml) or a cron entry for "php artisan schedule:run".
+Schedule::command('reports:auto-generate')->dailyAt('00:05')->timezone(DateHelper::zone());
+Schedule::command('membership:check-overdue')->dailyAt('00:10')->timezone(DateHelper::zone());
+Schedule::command('reminders:overdue')->weeklyOn(1, '08:00')->timezone(DateHelper::zone());
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\DateHelper;
 use App\Helpers\AuditHelper;
 use App\Models\Contribution;
 use Illuminate\Http\Request;
@@ -15,13 +16,12 @@ class DashboardController extends Controller
     {
         // Both this card and "Recorded Today" count by created_at (when the payment was entered).
         $total_collected = Contribution::where('status', 'Paid')
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
+            ->whereBetween('created_at', DateHelper::monthRange())
             ->sum('amount');
 
         $pending_count = Contribution::where('status', 'Pending')->count();
         $overdue_count = Contribution::where('status', 'Overdue')->count();
-        $today_count   = Contribution::whereDate('created_at', today())->count();
+        $today_count   = Contribution::whereBetween('created_at', DateHelper::todayRange())->count();
 
         $recent = DB::table('contributions as c')
             ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')

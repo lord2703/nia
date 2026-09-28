@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\DateHelper;
 use App\Http\Controllers\Collector\Concerns\FiltersContributions;
 use App\Helpers\AuditHelper;
 use App\Models\Contribution;
@@ -86,7 +87,7 @@ class ContributionController extends Controller
             $out = fopen('php://output', 'w');
             fputs($out, "\xEF\xBB\xBF");
             fputcsv($out, ['BFIA Portal — Contributions Export']);
-            fputcsv($out, ['Generated: ' . now()->format('Y-m-d H:i:s') . ' by ' . $adminName]);
+            fputcsv($out, ['Generated: ' . DateHelper::now()->format('Y-m-d H:i:s') . ' by ' . $adminName]);
             fputcsv($out, ['Total records: ' . count($rows)]);
             fputcsv($out, []);
             fputcsv($out, ['Receipt #', 'Farmer ID', 'Farmer Name', 'Date', 'Season', 'Amount (₱)', 'Status', 'Method', 'Remarks']);

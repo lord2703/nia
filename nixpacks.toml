@@ -15,4 +15,5 @@ cmds = [
 ]
 
 [start]
-cmd = "php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"
+# The scheduler (routes/console.php) runs in the background next to the web server.
+cmd = "sh -c 'php artisan schedule:work >> storage/logs/scheduler.log 2>&1 & exec php artisan serve --host=0.0.0.0 --port=${PORT:-8080}'"

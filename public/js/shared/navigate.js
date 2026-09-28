@@ -140,7 +140,7 @@
         if (!link) return;
 
         var href = link.getAttribute('href');
-        if (!href || href.includes('/logout')) return;
+        if (!href || link.hasAttribute('data-logout')) return;
         if (href.startsWith('http') && !href.startsWith(window.location.origin)) return;
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 

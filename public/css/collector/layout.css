@@ -6,8 +6,6 @@ mobile toggle, root color variables and base resets.
 Loaded last by layouts/collector.blade.php, so its responsive
 rules at the bottom of this file override the desktop layout.
 ══════════════════════════════════════════════════════════════ */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
 :root {
     --green-50: #f0fdf4;
     --green-100: #dcfce7;

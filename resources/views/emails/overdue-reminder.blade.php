@@ -10,5 +10,11 @@
         <div class="lbl">Total Amount Overdue</div>
     </div>
 
+    @if($penaltyRate > 0)
+        @php $penalty = round($overdueTotal * $penaltyRate / 100, 2); @endphp
+        <div class="row"><span>Late Payment Penalty ({{ rtrim(rtrim(number_format($penaltyRate, 2), '0'), '.') }}%)</span>&#8369;{{ number_format($penalty, 2) }}</div>
+        <div class="row"><span>Total Due With Penalty</span><strong>&#8369;{{ number_format($overdueTotal + $penalty, 2) }}</strong></div>
+    @endif
+
     <p>Please settle this with your local collector or Irrigators' Association office at your earliest convenience. If you've already paid recently, please disregard this message — it may not yet be reflected in our records.</p>
 @endsection

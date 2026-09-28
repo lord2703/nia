@@ -91,7 +91,20 @@ function openFarmerEdit(f) {
     document.getElementById('editFarmerModal')?.classList.add('active');
 }
 
+// Deleting a farmer also deletes their contributions (foreign key cascade), so the prompt says so.
+function farmersConfirmDelete(form) {
+    var count = parseInt(form.dataset.contributions, 10) || 0;
+    var message = 'Delete ' + form.dataset.name + '?';
+    if (count > 0) {
+        message += '\n\nThis also permanently deletes their ' + count + ' contribution record(s) and payment history.';
+    }
+    return confirm(message);
+}
+
+var editHistoryOriginalStatus = '';
+
 function openEditHistory(reg) {
+    editHistoryOriginalStatus = reg.review_status || '';
     document.getElementById('eh_reg_id').value = reg.id || '';
     document.getElementById('eh_farmer_name').value = reg.name || '';
     document.getElementById('eh_status').value = reg.review_status || 'pending';
@@ -133,6 +146,17 @@ function openViewRegForm(reg) {
         + fld('Review Note', reg.review_note)
         + '</div></div>';
     document.getElementById('viewRegFormModal')?.classList.add('active');
+}
+
+// Admin\FarmerController::editHistory() deletes the farmer (and their contributions)
+// when an approved registration is changed to Rejected.
+function farmersConfirmHistoryChange() {
+    var newStatus = document.getElementById('eh_status').value;
+    if (editHistoryOriginalStatus === 'approved' && newStatus === 'rejected') {
+        return confirm('Rejecting an approved registration removes ' + document.getElementById('eh_farmer_name').value
+            + ' from the farmers list and permanently deletes all of their contribution records. Continue?');
+    }
+    return true;
 }
 
 // ── Register Farmer draft ─────────────────────────────────────

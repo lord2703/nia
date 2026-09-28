@@ -15,13 +15,16 @@ class OverdueReminder extends Mailable
     public string $farmerId;
     public int $overdueCount;
     public float $overdueTotal;
+    public float $penaltyRate;
 
-    public function __construct(string $farmerName, string $farmerId, int $overdueCount, float $overdueTotal)
+    // $penaltyRate is the "Late Payment Penalty (%)" from the Settings page.
+    public function __construct(string $farmerName, string $farmerId, int $overdueCount, float $overdueTotal, float $penaltyRate = 0)
     {
         $this->farmerName   = $farmerName;
         $this->farmerId     = $farmerId;
         $this->overdueCount = $overdueCount;
         $this->overdueTotal = $overdueTotal;
+        $this->penaltyRate  = $penaltyRate;
     }
 
     public function build()

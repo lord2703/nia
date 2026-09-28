@@ -7,6 +7,7 @@
     <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
 
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/fonts/inter.css') }}">
 
     {{-- Every collector page stylesheet is loaded here so navigate.js can swap .page-body without touching <head>. --}}
     <link rel="stylesheet" href="{{ asset('css/collector/base.css') }}">
@@ -27,6 +28,9 @@
 </button>
 
 @include('collector.partials.sidebar')
+
+{{-- Submitted by the Logout links in the sidebar and topbar (POST, so other sites can't sign users out). --}}
+<form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none;">@csrf</form>
 
 <main class="main-content" id="mainContent">
     @include('collector.partials.topbar')

@@ -115,7 +115,7 @@
                             <td><strong>{{ $reg->farmer_id }}</strong></td>
                             <td>{{ $reg->name }}</td>
                             <td>{{ $reg->irrigation_area }}</td>
-                            <td style="font-size:12px;">{{ date('M d, Y', strtotime($reg->submitted_at)) }}</td>
+                            <td style="font-size:12px;">{{ \App\Helpers\DateHelper::local($reg->submitted_at)->format('M d, Y') }}</td>
                             <td><span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:{{ $bgs[$reg->review_status]??'rgba(0,0,0,.05)' }};color:{{ $colors[$reg->review_status]??'#7f8c8d' }};">{{ ucfirst($reg->review_status) }}</span></td>
                             <td style="font-size:12px;color:#64748b;">{{ $reg->review_note ?: '—' }}</td>
                         </tr>
@@ -293,7 +293,7 @@
                 Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang
                 <strong id="coll_reg_approval_area">_______________</strong>
                 Irrigators' Association, Inc. sa ila miting nga ginhiwat sang
-                <strong>{{ now()->format('F d, Y') }}</strong>.
+                <strong>{{ \App\Helpers\DateHelper::now()->format('F d, Y') }}</strong>.
             </div>
         </div>{{-- /collRegStep1 --}}
 
