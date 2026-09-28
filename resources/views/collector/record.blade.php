@@ -2,10 +2,6 @@
 @section('title', 'Record Payment')
 @section('page_title', 'Record Payment')
 
-{{-- No @section('styles') — record.css loaded in layout.
-     updatePreview/resetPreview moved to public/js/collector/record.js
-     PHP data passed via data-* attributes on #recordMeta element --}}
-
 @section('content')
 
 @if(request('msg') === 'success')
@@ -30,14 +26,11 @@
 </div>
 @endif
 
-{{--
-    DATA BRIDGE: PHP variables passed to external record.js via data-* attributes.
-    record.js reads: el.dataset.nextReceipt, el.dataset.nextInvoice, and el.dataset.today
---}}
+{{-- Read by record.js. --}}
 <div id="recordMeta"
     data-next-receipt="{{ $next_receipt }}"
     data-next-invoice="{{ $next_invoice }}"
-    data-today="{{ date('Y-m-d') }}"
+    data-old-status="{{ old('status') ? '1' : '0' }}"
     style="display:none;">
 </div>
 
@@ -61,7 +54,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('collector.record.store') }}" id="recordForm">
+        <form method="POST" action="{{ route('collector.record.store') }}" id="recordForm" onsubmit="return collValidateRecord(this)">
             @csrf
             <div class="form-body">
 
@@ -96,13 +89,13 @@
                         <i class="fas fa-user"></i> Farmer
                     </label>
 
-                    {{-- Hidden input submitted with form --}}
-                    <input type="hidden" id="farmer_id" name="farmer_id" required>
+                    @php $oldFarmer = $farmers->firstWhere('farmer_id', old('farmer_id')); @endphp
+                    <input type="hidden" id="farmer_id" name="farmer_id" value="{{ $oldFarmer?->farmer_id }}">
 
-                    {{-- Search box + dropdown share the same positioning context --}}
                     <div style="position:relative;">
                         <input type="text" id="collFarmerSearch"
                             placeholder="Search by name or farmer ID..."
+                            value="{{ $oldFarmer ? $oldFarmer->name . ' — ' . $oldFarmer->farmer_id : '' }}"
                             autocomplete="off"
                             class="form-input"
                             style="padding-right:36px;"
@@ -111,14 +104,12 @@
                             onkeydown="collFarmerKeydown(event)">
                         <i class="fas fa-search" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none;font-size:13px;"></i>
 
-                        {{-- Dropdown list — nested here so top:100% is relative
-                             to the search box itself, not the whole form-group --}}
                         <div id="collFarmerDd"
                              style="display:none;position:absolute;top:100%;left:0;margin-top:2px;z-index:999;width:100%;background:#fff;border:1.5px solid #d1e8d9;border-radius:8px;max-height:200px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.12);">
                         </div>
                     </div>
 
-                    {{-- Farmer data for JS --}}
+                    {{-- Farmer list for the search dropdown in record.js --}}
                     <script id="collFarmerData" type="application/json">
                         @json($farmers->map(fn($f) => ['id' => $f->farmer_id, 'name' => $f->name]))
                     </script>
@@ -160,9 +151,8 @@
                         </label>
                         <select name="payment_method" id="payment_method" class="form-input" onchange="updatePreview()">
                             <option value="">— Select Method —</option>
-                            <option value="Cash">Cash</option>
-                            <option value="GCash">GCash</option>
-                            
+                            <option value="Cash" {{ old('payment_method')==='Cash' ? 'selected':'' }}>Cash</option>
+                            <option value="GCash" {{ old('payment_method')==='GCash' ? 'selected':'' }}>GCash</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -184,6 +174,18 @@
                     </label>
                     <textarea name="remarks" id="remarks" class="form-input" rows="2"
                         placeholder="Optional notes...">{{ old('remarks') }}</textarea>
+                </div>
+
+                {{-- GCash QR uploaded on the admin Settings page; shown by updatePreview() when GCash is selected. --}}
+                <div id="gcashQrWrap" style="display:none;margin-bottom:12px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;text-align:center;">
+                    <div style="font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase;margin-bottom:8px;">
+                        <i class="fas fa-qrcode"></i> Scan to Pay via GCash
+                    </div>
+                    @if(!empty($gcash_qr_image))
+                        <img src="{{ $gcash_qr_image }}" alt="GCash QR" style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:8px;padding:6px;border:1px solid #d1e8d9;">
+                    @else
+                        <div style="font-size:12px;color:#94a3b8;padding:10px;">No GCash QR code has been uploaded yet. Ask an admin to add one in Settings.</div>
+                    @endif
                 </div>
 
             </div>{{-- /form-body --}}
@@ -287,5 +289,3 @@
 </div>{{-- /record-layout --}}
 
 @endsection
-
-{{-- updatePreview/resetPreview/collFilterFarmer/collOpenFarmerDd/collSelectFarmer/collFarmerKeydown all live in record.js --}}

@@ -1,17 +1,9 @@
-// public/js/admin/dashboard.js
-// Chart building + delinquency filter logic for the admin dashboard.
-// Data (chart_labels, chart_values, etc.) used to be passed in via a
-// window.dashboardData global set in an inline <script> inside
-// @section('scripts') — but that section lives outside the region
-// navigate.js swaps on AJAX navigation, so the chart only ever
-// initialized on a hard page load/refresh and stayed blank if you
-// reached the Dashboard via a sidebar click or any other tab/card
-// navigation instead. Reading the data from a data-* element inside
-// @section('content') fixes that, since it's re-rendered on every AJAX
-// swap and we re-read it on the page:loaded event navigate.js dispatches.
+// Admin dashboard charts and delinquent table (resources/views/admin/dashboard.blade.php).
+// Chart data is JSON in #dashboardPageData, built by Admin\DashboardController::index();
+// it is re-read on "page:loaded" after navigate.js swaps the page in.
 function initDashboardPageData() {
     var d = document.getElementById('dashboardPageData');
-    if (!d) return; // not on the Dashboard page right now
+    if (!d) return;
     var data;
     try {
         data = JSON.parse(d.dataset.dashboard);
@@ -195,4 +187,4 @@ function initDashboardCharts(data) {
             .find(function (b) { return b.textContent.trim().startsWith(urlFilter); });
         if (matchBtn) filterDelinquent(urlFilter, matchBtn);
     }
-}    
+}

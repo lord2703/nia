@@ -6,13 +6,10 @@ use App\Models\SystemSetting;
 
 class InvoiceHelper
 {
-    // Same pattern as ReceiptHelper::FLOOR_KEY — persisted in
-    // system_settings, only ever moves forward.
+    // system_settings key holding the highest invoice number ever used (same idea as ReceiptHelper).
     const FLOOR_KEY = 'invoice_seq_floor';
 
-    /**
-     * The highest invoice number ever retired or currently in use.
-     */
+    // Highest invoice number in contributions.invoice_no, or the stored floor if higher.
     public static function highestIssued(): int
     {
         $max = (int) SystemSetting::get(self::FLOOR_KEY, 0);
@@ -26,19 +23,13 @@ class InvoiceHelper
         return $max;
     }
 
-    /**
-     * Read-only — safe to call on every page load without burning the
-     * number (e.g. to pre-fill an "Add Contribution" form preview).
-     */
+    // Read-only preview for the Add Contribution / Record Payment forms.
     public static function peekNext(): string
     {
         return self::format(self::highestIssued() + 1);
     }
 
-    /**
-     * Call once an invoice number has actually been saved, so the floor
-     * advances past it and it can never be reissued.
-     */
+    // Called after a contribution is saved so the invoice number is never reissued.
     public static function retire(?string $invoiceNo): void
     {
         if (!$invoiceNo || !preg_match('/(\d{5,})/', $invoiceNo, $m)) {
@@ -53,7 +44,7 @@ class InvoiceHelper
         }
     }
 
-    // 7 digits, zero-padded — matches the sample receipt's "0022140" format.
+    // 7-digit zero-padded serial, printed on the receipt as "Invoice No. 0022140".
     public static function format(int $num): string
     {
         return str_pad($num, 7, '0', STR_PAD_LEFT);

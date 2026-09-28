@@ -14,6 +14,13 @@
 <script>setTimeout(() => document.getElementById('pageToast')?.remove(), 3500)</script>
 @endif
 
+@if($errors->any())
+<div id="pageErrorToast" style="position: fixed; top: 80px; right: 24px; background: #e74c3c; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+    <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
+</div>
+<script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 5000)</script>
+@endif
+
 <section class="contributions-section">
     <div class="stats-grid">
         <div class="stat-card">
@@ -54,7 +61,7 @@
         <div class="controls-card-left">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Receipt #, farmer name, season..." value="{{ $search }}" onkeyup="contributionsApplyFilters()">
+                <input type="text" id="searchInput" placeholder="Receipt #, farmer name, season... (press Enter)" value="{{ $search }}" onkeydown="contributionsSearchKeydown(event)">
             </div>
             <div class="filter-chips-row">
                 <button class="filter-chip {{ $filter_status === '' ? 'active' : '' }}" onclick="setStatus('all', this)">All</button>
@@ -118,7 +125,7 @@
                             <div class="action-buttons">
                                 <button class="btn-action btn-view" onclick='openView(@json($c))'><i class="fas fa-eye"></i></button>
                                 <button class="btn-action btn-edit" onclick='openEdit(@json($c))'><i class="fas fa-edit"></i></button>
-                                <button class="btn-action btn-delete" onclick='contributionsConfirmDelete({{ $c->id }}, "{{ $c->receipt_no }}")'><i class="fas fa-trash"></i></button>
+                                <button class="btn-action btn-delete" onclick='contributionsConfirmDelete({{ $c->id }}, @json($c->receipt_no))'><i class="fas fa-trash"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -155,7 +162,7 @@
             <button class="btn-close" onclick="contributionsCloseModal('addContributionModal')"><i class="fas fa-times"></i></button>
         </div>
 
-        <form method="POST" action="{{ route('admin.contributions.store') }}" id="addContribForm">
+        <form method="POST" action="{{ route('admin.contributions.store') }}" id="addContribForm" onsubmit="return contributionsValidateAdd(this)">
             @csrf
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-height: 72vh; overflow: hidden;">
 
@@ -180,7 +187,7 @@
                     <div style="margin-bottom: 12px; position: relative;">
                         <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="farmerSearch">Farmer</label>
 
-                        <input type="hidden" id="a_farmer_id" name="farmer_id" required>
+                        <input type="hidden" id="a_farmer_id" name="farmer_id">
 
                         <div style="position: relative;">
                             <input type="text" id="farmerSearch"
@@ -359,8 +366,6 @@
             <form method="POST" action="{{ route('admin.contributions.update') }}">
                 @csrf
                 <input type="hidden" name="id" id="e_id">
-                <input type="hidden" name="receipt_no" id="e_receipt">
-                <input type="hidden" name="farmer_id" id="e_farmer">
                 <div class="form-row">
                     <div class="form-group"><label for="e_receipt_display">Receipt #</label><input type="text" id="e_receipt_display" class="input-readonly" disabled></div>
                     <div class="form-group"><label for="e_farmer_display">Farmer ID</label><input type="text" id="e_farmer_display" class="input-readonly" disabled></div>

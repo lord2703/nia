@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
+    const REPORT_IDS = [
+        'monthly_collection', 'delinquency', 'farmer_registration',
+        'irrigation_summary', 'annual_financial', 'payment_history',
+    ];
+
     public function index()
     {
         $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
@@ -33,21 +38,14 @@ class ReportController extends Controller
             'total_contrib'    => Contribution::count(),
         ];
 
-        $report_ids = [
-            'monthly_collection', 'delinquency', 'farmer_registration',
-            'irrigation_summary', 'annual_financial', 'payment_history',
-        ];
         $last_gen = [];
-        foreach ($report_ids as $rid) {
+        foreach (self::REPORT_IDS as $rid) {
             $last_gen[$rid] = SystemSetting::get('report_last_gen_' . $rid, '—');
         }
 
         $areas = IrrigationArea::where('status', 'active')
             ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
             ->pluck('area_code');
-        if ($areas->isEmpty()) {
-            $areas = collect(['IA-001', 'IA-002', 'IA-003', 'IA-004', 'IA-005']);
-        }
 
         $seasons = collect(['Wet Season', 'Dry Season']);
         $reports = $this->buildReportsList($stats, $last_gen);
@@ -57,16 +55,26 @@ class ReportController extends Controller
         ));
     }
 
+    // Posted by the Generate modal and the quick CSV button in reports.js.
     public function generate(Request $request)
     {
-        $reportId  = $request->report_id;
-        $format    = $request->input('format', 'pdf');
-        $dateFrom  = $request->input('date_from', now()->startOfMonth()->toDateString());
-        $dateTo    = $request->input('date_to', now()->toDateString());
+        $request->validate([
+            'report_id' => ['required', 'in:' . implode(',', self::REPORT_IDS)],
+            'format'    => ['nullable', 'in:pdf,csv'],
+            'date_from' => ['nullable', 'date'],
+            'date_to'   => ['nullable', 'date', 'after_or_equal:date_from'],
+            'area'      => ['nullable', 'string', 'max:20'],
+            'season'    => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $reportId  = $request->input('report_id');
+        $format    = $request->input('format') ?: 'pdf';
+        $dateFrom  = $request->input('date_from') ?: now()->startOfMonth()->toDateString();
+        $dateTo    = $request->input('date_to') ?: now()->toDateString();
         $adminName = Session::get('admin_name', 'Admin');
         $adminId   = Session::get('admin_id');
-        $area      = (string) ($request->input('area',   '') ?? '');
-        $season    = (string) ($request->input('season', '') ?? '');
+        $area      = (string) $request->input('area', '');
+        $season    = (string) $request->input('season', '');
 
         [$rows, $columns, $title] = $this->buildReport(
             $reportId, $dateFrom, $dateTo, $area, $season
@@ -187,11 +195,10 @@ class ReportController extends Controller
                         'f.irrigation_area',
                         DB::raw('COUNT(DISTINCT f.id) as farmer_count'),
                         DB::raw('COUNT(c.id) as contrib_count'),
-                        DB::raw('SUM(CASE WHEN c.status="Paid" THEN c.amount ELSE 0 END) as paid'),
-                        DB::raw('SUM(CASE WHEN c.status="Pending" THEN c.amount ELSE 0 END) as pending'),
-                        DB::raw('SUM(CASE WHEN c.status="Overdue" THEN c.amount ELSE 0 END) as overdue'),
-                        DB::raw('COUNT(c.id) as total_c'),
-                        DB::raw('SUM(CASE WHEN c.status="Paid" THEN 1 ELSE 0 END) as paid_c')
+                        DB::raw("SUM(CASE WHEN c.status='Paid' THEN c.amount ELSE 0 END) as paid"),
+                        DB::raw("SUM(CASE WHEN c.status='Pending' THEN c.amount ELSE 0 END) as pending"),
+                        DB::raw("SUM(CASE WHEN c.status='Overdue' THEN c.amount ELSE 0 END) as overdue"),
+                        DB::raw("SUM(CASE WHEN c.status='Paid' THEN 1 ELSE 0 END) as paid_c")
                     )
                     ->where('f.status', 'Active');
                 if ($area) $q->where('f.irrigation_area', $area);
@@ -205,7 +212,7 @@ class ReportController extends Controller
                         number_format($r->paid, 2),
                         number_format($r->pending, 2),
                         number_format($r->overdue, 2),
-                        $r->total_c > 0 ? round(($r->paid_c / $r->total_c) * 100, 1) . '%' : '0%',
+                        $r->contrib_count > 0 ? round(($r->paid_c / $r->contrib_count) * 100, 1) . '%' : '0%',
                     ])->toArray();
                 return [$rows, $columns, 'Irrigation Area Summary Report'];
 
@@ -217,15 +224,15 @@ class ReportController extends Controller
                 $q = DB::table('contributions as c')
                     ->leftJoin('farmers as f', 'f.farmer_id', '=', 'c.farmer_id')
                     ->select(
-                        DB::raw('DATE_FORMAT(c.contribution_date,"%Y-%m") as month'),
-                        DB::raw('SUM(CASE WHEN c.status="Paid" THEN c.amount ELSE 0 END) as paid'),
-                        DB::raw('SUM(CASE WHEN c.status="Pending" THEN c.amount ELSE 0 END) as pending'),
-                        DB::raw('SUM(CASE WHEN c.status="Overdue" THEN c.amount ELSE 0 END) as overdue'),
+                        DB::raw("DATE_FORMAT(c.contribution_date,'%Y-%m') as month"),
+                        DB::raw("SUM(CASE WHEN c.status='Paid' THEN c.amount ELSE 0 END) as paid"),
+                        DB::raw("SUM(CASE WHEN c.status='Pending' THEN c.amount ELSE 0 END) as pending"),
+                        DB::raw("SUM(CASE WHEN c.status='Overdue' THEN c.amount ELSE 0 END) as overdue"),
                         DB::raw('COUNT(c.id) as cnt')
                     )
                     ->whereBetween('c.contribution_date', [$from, $to]);
                 if ($area) $q->where('f.irrigation_area', $area);
-                $rows = $q->groupBy(DB::raw('DATE_FORMAT(c.contribution_date,"%Y-%m")'))
+                $rows = $q->groupBy(DB::raw("DATE_FORMAT(c.contribution_date,'%Y-%m')"))
                     ->orderBy('month')
                     ->get()
                     ->map(fn($r) => [
@@ -322,8 +329,8 @@ class ReportController extends Controller
         $noData = empty($rows)
             ? '<tr><td colspan="' . count($columns) . '" style="text-align:center;padding:20px;color:#999;">No records found for this period.</td></tr>'
             : '';
-            
-        // aragay
+
+        // Printable page opened in a new tab by the Generate form (target="_blank").
         $html = '<!DOCTYPE html>
 <html>
 <head>
@@ -465,7 +472,7 @@ class ReportController extends Controller
                 'badge'       => 'Monthly',
                 'color'       => 'blue',
                 'icon'        => 'fas fa-file-invoice-dollar',
-                'stat'        => number_format($stats['monthly_collected'], 2) . ' collected this month',
+                'stat'        => '₱' . number_format($stats['monthly_collected'], 2) . ' collected this month',
                 'last_gen'    => $last_gen['monthly_collection'],
                 'has_season'  => true,
             ],
@@ -509,7 +516,7 @@ class ReportController extends Controller
                 'badge'       => 'Annual',
                 'color'       => 'purple',
                 'icon'        => 'fas fa-chart-line',
-                'stat'        => number_format($stats['annual_collected'], 2) . ' collected this year',
+                'stat'        => '₱' . number_format($stats['annual_collected'], 2) . ' collected this year',
                 'last_gen'    => $last_gen['annual_financial'],
                 'has_season'  => false,
             ],

@@ -114,12 +114,11 @@ class SettingController extends Controller
             "Updated system settings — Org: {$map['site_name']}, Rate: ₱{$map['default_rate']}/ha, Grace: {$map['grace_period']}d, FY: {$map['fiscal_year']}",
             $adminId);
 
-        // Naga Return JSON for AJAX
+        // saveSettings() in settings.js posts via fetch and expects JSON.
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json(['success' => true, 'message' => 'Settings saved successfully.']);
         }
 
-        // Fallback for non-AJAX 
         return redirect()->route('admin.settings.index', ['msg' => 'saved']);
     }
 
@@ -133,17 +132,16 @@ class SettingController extends Controller
         ]);
     }
 
-    // ── GCash QR code (stored as base64 in the DB, not a file) ────────
-    // This app is deployed on Vercel, whose serverless functions have an
-    // ephemeral filesystem — a normal file upload would very likely be
-    // wiped on the next cold start/deployment. Storing it as a data URI
-    // in system_settings persists correctly regardless of hosting platform.
+    // ── GCash QR code ─────────────────────────────────────────────
+    // Stored as a data URI in system_settings (not on disk) so it survives redeploys
+    // on hosts with an ephemeral filesystem. Shown in the admin Contributions modals
+    // and on the collector Record Payment page.
     public function uploadGcashQr(Request $request)
     {
         $adminId = Session::get('admin_id');
 
         $request->validate([
-            'qr_image' => 'required|image|mimes:png,jpg,jpeg|max:2048', // 2MB raw upload limit
+            'qr_image' => 'required|image|mimes:png,jpg,jpeg|max:2048',
         ]);
 
         $file     = $request->file('qr_image');

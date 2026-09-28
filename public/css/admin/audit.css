@@ -3,6 +3,7 @@
         opacity: 0;
         transform: translateY(-8px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -318,15 +319,6 @@
     overflow: hidden;
 }
 
-.table-container {
-    overflow-x: auto;
-}
-
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
 .data-table thead {
     background: linear-gradient(135deg, #0a4d8c, #1e5fa8);
 }
@@ -637,8 +629,8 @@
     transform: translateY(-1px);
 }
 
-/* ── FIX: these media queries were sitting outside the <style> tag in the blade file (rendered as raw text, never applied) ── */
 @media (max-width: 1024px) {
+    /* ── Responsive layout for the Audit Trail table ── */
     .desc-text {
         max-width: 220px;
     }
@@ -704,8 +696,8 @@
         font-size: 22px;
     }
 }
-/* ── Dark mode (Audit Trail-specific pieces not covered by the shared
-   rules in dashboard.css) ── */
+
+/* ── Dark mode: Audit Trail page (html.dark-mode is toggled in settings.js) ── */
 html.dark-mode .stat-pill {
     background: rgba(30, 39, 46, 0.95);
     color: #ecf0f1;

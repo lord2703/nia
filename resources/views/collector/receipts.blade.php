@@ -2,12 +2,9 @@
 @section('title', 'Receipts')
 @section('page_title', 'Receipts')
 
-{{-- No @section('styles') — receipts.css loaded in layout --}}
-
 @section('content')
 
 <section class="receipts-section">
-    {{-- Title removed — already shown in top-bar --}}
     <div class="section-header">
         <a href="{{ route('collector.record.index') }}" class="btn-add-receipt">
             <i class="fas fa-plus"></i> Add New Receipt
@@ -34,7 +31,6 @@
         <div class="stat-card">
             <div class="stat-info">
                 <span class="stat-label">Paid</span>
-                {{-- FIX: controller sends $paid_receipts, not $paid_count --}}
                 <span class="stat-value">{{ number_format($paid_receipts) }}</span>
                 <span class="stat-change positive"><i class="fas fa-check-circle"></i> Receipts</span>
             </div>
@@ -67,7 +63,7 @@
 
     <div id="statusFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="filter-chip {{ ($filter_status??'')==='all'||($filter_status??'')=== '' ? 'active':'' }}" onclick="receiptsSetStatus('all',this)">All</button>
+            <button class="filter-chip {{ ($filter_status ?? '') === '' ? 'active' : '' }}" onclick="receiptsSetStatus('all',this)">All</button>
             <button class="filter-chip {{ ($filter_status??'')==='Paid' ? 'active':'' }}" onclick="receiptsSetStatus('Paid',this)">Paid</button>
             <button class="filter-chip {{ ($filter_status??'')==='Pending' ? 'active':'' }}" onclick="receiptsSetStatus('Pending',this)">Pending</button>
             <button class="filter-chip {{ ($filter_status??'')==='Overdue' ? 'active':'' }}" onclick="receiptsSetStatus('Overdue',this)">Overdue</button>
@@ -172,6 +168,4 @@
         </div>
     </div>
 </div>
-<div id="hiddenPrintArea" style="display:none;"></div>
 @endsection
-{{-- No @section('scripts') — collReceiptsGoPage() lives in receipts.js --}}

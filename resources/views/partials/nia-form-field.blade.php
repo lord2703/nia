@@ -12,6 +12,7 @@
         'required'    => true,               // optional
         'readonly'    => false,              // optional
         'step'        => '0.01',             // optional, for number inputs
+        'min' / 'max' => '0' / '999',        // optional, for number inputs
         'span'        => 2,                  // optional, for grid-column span
     ])
 --}}
@@ -20,9 +21,11 @@
     $fType    = $type ?? 'text';
     $fReq     = $required ?? false;
     $fRO      = $readonly ?? false;
-    $fVal     = $value ?? '';
+    $fVal     = old($name, $value ?? '');
     $fPH      = $placeholder ?? '';
     $fStep    = $step ?? null;
+    $fMin     = $min ?? null;
+    $fMax     = $max ?? null;
     $fSpan    = $span ?? null;
 @endphp
 <div style="display:flex;flex-direction:column;gap:4px;{{ $fSpan ? 'grid-column:span '.$fSpan.';' : '' }}">
@@ -38,7 +41,9 @@
         autocomplete="off"
         {{ $fReq ? 'required' : '' }}
         {{ $fRO  ? 'readonly' : '' }}
-        {{ $fStep ? 'step="'.$fStep.'"' : '' }}
+        @if($fStep !== null) step="{{ $fStep }}" @endif
+        @if($fMin !== null) min="{{ $fMin }}" @endif
+        @if($fMax !== null) max="{{ $fMax }}" @endif
         style="padding:8px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;
                background:{{ $fRO ? '#f1f5f9' : '#f8fffe' }};
                color:{{ $fRO ? '#64748b' : '#1a2e1a' }};

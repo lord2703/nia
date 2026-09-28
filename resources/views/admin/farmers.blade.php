@@ -23,6 +23,13 @@
 <script>setTimeout(() => document.getElementById('pageToast')?.remove(), 3500)</script>
 @endif
 
+@if($errors->any())
+<div id="pageErrorToast" class="toast-success" style="background: #e74c3c;">
+    <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
+</div>
+<script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 5000)</script>
+@endif
+
 <section class="farmers-section">
 
     <div class="farmers-card" style="padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
@@ -49,7 +56,7 @@
 
         <div class="tab-content {{ !in_array(request('tab'), ['pending', 'history']) ? 'active' : '' }}" id="tab-all">
             <div style="display: flex; gap: 10px; padding: 14px; flex-wrap: wrap; align-items: center;">
-                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search by name, ID, area..." onkeyup="farmersApplyFilters()"></div>
+                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search by name, ID, area..." value="{{ request('search') }}" onkeyup="farmersApplyFilters()"></div>
                 <button class="btn-filter" onclick="farmersToggleEl('statusFilterAll')"><i class="fas fa-filter"></i> Status</button>
             </div>
             <div id="statusFilterAll" style="display: none; padding: 0 14px 14px; gap: 8px; flex-wrap: wrap;">
@@ -85,7 +92,7 @@
                                 <div class="action-buttons">
                                     <button class="btn-action btn-view" onclick='openFarmerView(@json($f))'><i class="fas fa-eye"></i></button>
                                     <button class="btn-action btn-edit" onclick='openFarmerEdit(@json($f))'><i class="fas fa-edit"></i></button>
-                                    <form method="POST" action="{{ route('admin.farmers.destroy') }}" style="display: inline;" onsubmit="return confirm('Delete {{ addslashes($f->name) }}?')">
+                                    <form method="POST" action="{{ route('admin.farmers.destroy') }}" style="display: inline;" data-name="{{ $f->name }}" onsubmit="return confirm('Delete ' + this.dataset.name + '?')">
                                         @csrf
                                         <input type="hidden" name="farmer_id" value="{{ $f->farmer_id }}">
                                         <button type="submit" class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
@@ -159,7 +166,7 @@
                             style="flex: 1; min-width: 180px; padding: 7px 12px; border: 1.5px solid #d1e8d9; border-radius: 8px; font-size: 12px; font-family: inherit; outline: none;">
                         <button type="submit"
                             style="padding: 7px 16px; background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
-                            onclick="return confirm('Approve registration for {{ addslashes($reg->name) }}?')">
+                            data-name="{{ $reg->name }}" onclick="return confirm('Approve registration for ' + this.dataset.name + '?')">
                             <i class="fas fa-check"></i> Approve
                         </button>
                         <button type="button" onclick="rejectReg({{ $reg->id }})"
@@ -322,7 +329,6 @@
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                     <label for="admin_reg_area" style="font-size: 10px; font-weight: 700; color: #5a8060; text-transform: uppercase; letter-spacing: 0.4px;">IRRIGATION AREA <span style="color: #e74c3c;">*</span></label>
                     <select id="admin_reg_area" name="irrigation_area" required
-                        onchange="document.getElementById('admin_reg_pledge_area').textContent = this.value || '_______________'; document.getElementById('admin_reg_approval_area').textContent = this.value || '_______________';"
                         style="padding: 8px 10px; border: 1.5px solid #d1e8d9; border-radius: 8px; font-size: 12px; font-family: inherit; background: #f8fffe; outline: none; width: 100%; box-sizing: border-box; cursor: pointer;">
                         <option value="">Select</option>
                         @foreach($areas as $a)
@@ -474,7 +480,7 @@
             </div>
             <div class="form-row">
                 <div class="form-group"><label for="ef_area">Irrigation Area *</label><select name="irrigation_area" id="ef_area" required>@foreach($areas as $a)<option value="{{ $a->area_code }}">{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>@endforeach</select></div>
-                <div class="form-group"><label for="ef_contact">Contact</label><input type="text" name="contact" id="ef_contact" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_contact">Contact *</label><input type="text" name="contact" id="ef_contact" required autocomplete="off"></div>
             </div>
             <div class="form-row">
                 <div class="form-group"><label for="ef_email">Email</label><input type="email" name="email" id="ef_email" autocomplete="off"></div>
@@ -496,7 +502,7 @@
                 <div class="form-group"><label for="ef_spouse">Spouse Name</label><input type="text" name="spouse_name" id="ef_spouse" autocomplete="off"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label for="ef_tenurial">Tenurial Status</label><select name="tenurial_status" id="ef_tenurial"><option value="">—</option><option>Owner</option><option>Tenant</option><option>Lessee</option><option>Other</option></select></div>
+                <div class="form-group"><label for="ef_tenurial">Tenurial Status</label><input type="text" name="tenurial_status" id="ef_tenurial" maxlength="50" placeholder="e.g. Tag-iya, Agsador" autocomplete="off"></div>
                 <div class="form-group"><label for="ef_children">No. of Children</label><input type="number" name="num_children" id="ef_children" min="0" autocomplete="off"></div>
             </div>
             <div class="form-row">
@@ -541,15 +547,15 @@
 </div>
 </div>
 
-<div class="modal-overlay" id="viewRegFormModal" onclick="if(event.target === this) document.getElementById('viewRegFormModal').classList.remove('active')">
+<div class="modal-overlay" id="viewRegFormModal" onclick="if(event.target === this) farmersCloseModal('viewRegFormModal')">
 <div class="modal-content" style="max-width: 700px;">
     <div class="modal-header">
         <h3><i class="fas fa-file-alt"></i> Submitted Registration Form</h3>
-        <button class="btn-close" onclick="document.getElementById('viewRegFormModal').classList.remove('active')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="farmersCloseModal('viewRegFormModal')"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body" id="viewRegFormBody"></div>
     <div class="modal-footer">
-        <button class="btn-cancel" onclick="document.getElementById('viewRegFormModal').classList.remove('active')"><i class="fas fa-times"></i> Close</button>
+        <button class="btn-cancel" onclick="farmersCloseModal('viewRegFormModal')"><i class="fas fa-times"></i> Close</button>
     </div>
 </div>
 </div>

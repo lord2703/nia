@@ -49,12 +49,8 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
-        // Brevo HTTPS API transport — used on Railway, where outbound SMTP
-        // ports (25/465/587) are blocked on Free/Trial/Hobby plans. This
-        // sends mail over port 443 (plain HTTPS), which is never blocked.
-        // The 'brevo+api' transport itself is registered in
-        // App\Providers\AppServiceProvider::boot() via Mail::extend().
-        // Locally, MAIL_MAILER stays 'smtp' (Gmail) and this is unused.
+        // Brevo API mailer (sends over HTTPS, for hosts that block SMTP ports).
+        // The 'brevo+api' transport is registered in AppServiceProvider::boot().
         'brevo' => [
             'transport' => 'brevo+api',
             'key' => env('BREVO_API_KEY'),

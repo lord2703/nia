@@ -8,17 +8,12 @@ use App\Models\SystemSetting;
 
 class ReceiptHelper
 {
-    // Persisted in system_settings. This floor only ever moves forward —
-    // once a C### number is retired, it can never be handed out again,
-    // even if the record that used it is later deleted.
+    // system_settings key holding the highest C### number ever used.
+    // It only moves forward, so a number stays retired after its record is deleted.
     const FLOOR_KEY = 'receipt_seq_floor';
 
-    /**
-     * The highest C### number ever retired or currently in use anywhere
-     * (contributions, farmers, pending_registrations). Deleted rows no
-     * longer contribute to this once their number has been retired, but
-     * the persisted floor still remembers them.
-     */
+    // Highest C### number in use across contributions, farmers and
+    // pending_registrations, or the stored floor if that is higher.
     public static function highestIssued(): int
     {
         $max = (int) SystemSetting::get(self::FLOOR_KEY, 0);
@@ -38,22 +33,15 @@ class ReceiptHelper
         return $max;
     }
 
-    /**
-     * The number that would be assigned right now if a receipt were
-     * issued this instant. Read-only — safe to call on every page load
-     * (e.g. to pre-fill an "Add" form) without burning the number.
-     */
+    // Read-only preview used to pre-fill the receipt field on the
+    // registration and payment forms; it does not reserve the number.
     public static function peekNext(): string
     {
         return self::format(self::highestIssued() + 1);
     }
 
-    /**
-     * Call this once a receipt number has actually been saved (farmer
-     * registered, contribution created) so the floor advances past it.
-     * This is what guarantees a used number is never reissued after the
-     * record that used it gets deleted.
-     */
+    // Called after a receipt number is saved (contribution recorded or farmer
+    // registered) so the floor moves past it.
     public static function retire(?string $receiptNo): void
     {
         if (!$receiptNo || !preg_match('/C(\d{3,})/', $receiptNo, $m)) {

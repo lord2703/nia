@@ -1,0 +1,206 @@
+// Topbar notification bell for both layouts (layouts/admin.blade.php and layouts/collector.blade.php).
+// The endpoints come from <body data-role>: Admin\NotificationController or Collector\NotificationController.
+
+let notifPollTimer = null;
+const selectedNotifIds = new Set();
+
+function notifBase() {
+    return document.body.dataset.role === 'collector' ? '/collector/ajax/' : '/admin/ajax/';
+}
+
+function getBellEl()  { return document.getElementById('notifBellAdmin') || document.getElementById('notifBell'); }
+function getCountEl() { return document.getElementById('adminNotifCount') || document.getElementById('notifCount'); }
+function getListEl()  { return document.getElementById('adminNotifList') || document.getElementById('notifList'); }
+
+function setNotifList(html) {
+    const el = getListEl();
+    if (el) el.innerHTML = html;
+}
+
+function notifEmpty(icon, text) {
+    return '<div class="notif-empty"><i class="fas fa-' + icon + '"></i><p>' + text + '</p></div>';
+}
+
+function notifPost(action, body) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    return fetch(notifBase() + action, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': csrfToken },
+        body: body || '',
+    });
+}
+
+// Called on page load and again by navigate.js after each AJAX page swap (the admin topbar is re-rendered).
+function initAdminNotifications() {
+    const bell = getBellEl();
+    if (!bell || bell.dataset.notifBound) return;
+    bell.dataset.notifBound = '1';
+
+    bell.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const wasOpen = bell.classList.contains('open');
+        bell.classList.toggle('open');
+        if (!wasOpen) fetchAdminNotifications();
+    });
+
+    bell.querySelector('.notif-dropdown')?.addEventListener('click', function (e) {
+        e.stopPropagation();
+    });
+
+    fetchAdminNotifications();
+    if (notifPollTimer) clearInterval(notifPollTimer);
+    notifPollTimer = setInterval(fetchAdminNotifications, 20000);
+}
+
+document.addEventListener('click', function (e) {
+    const bell = getBellEl();
+    if (bell && !bell.contains(e.target)) bell.classList.remove('open');
+});
+
+function fetchAdminNotifications() {
+    fetch(notifBase() + 'get-notifications?_=' + Date.now(), { credentials: 'same-origin' })
+        .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
+        .then(function (data) {
+            if (!data.success) {
+                setNotifList(notifEmpty('exclamation-circle', 'Could not load notifications.'));
+                return;
+            }
+            renderAdminNotifications(data.notifications, data.unread_count);
+        })
+        .catch(function (err) {
+            console.warn('Notification fetch error:', err);
+            setNotifList(notifEmpty('wifi', 'Could not reach server.'));
+        });
+}
+
+function renderAdminNotifications(notifications, unreadCount) {
+    const badge = getCountEl();
+    if (badge) {
+        badge.textContent = unreadCount;
+        badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+    }
+
+    selectedNotifIds.clear();
+    updateNotifDeleteBar();
+
+    if (!notifications || notifications.length === 0) {
+        setNotifList(notifEmpty('check-circle', 'No notifications yet.'));
+        return;
+    }
+
+    const iconMap = {
+        new_registration: 'user-plus',
+        approved: 'check-circle',
+        rejected: 'times-circle',
+        overdue_contribution: 'exclamation-circle',
+        pending_overdue_contribution: 'clock',
+        info: 'info-circle',
+    };
+
+    setNotifList(notifications.map(function (n) {
+        const href = '/' + String(n.link || '').replace(/^\/+/, '');
+        const unread = Number(n.is_read) === 0;
+        const open = 'handleAdminNotifClick(this.closest(\'.notif-item-a\'))';
+
+        return '<div class="notif-item-a ' + (unread ? 'unread' : '') + '" data-id="' + Number(n.id) + '" data-href="' + escHtml(href) + '">'
+            + '<input type="checkbox" class="notif-checkbox" onclick="event.stopPropagation(); toggleNotifSelect(' + Number(n.id) + ', this)">'
+            + (unread ? '<span class="notif-unread-dot" title="Unread"></span>' : '')
+            + '<div class="notif-icon-a ' + escHtml(n.type || 'info') + '" onclick="' + open + '">'
+            + '<i class="fas fa-' + (iconMap[n.type] || 'bell') + '"></i>'
+            + '</div>'
+            + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="' + open + '">'
+            + '<div class="notif-text-a">' + escHtml(n.message) + '</div>'
+            + '<div class="notif-time-a"><i class="fas fa-clock"></i> ' + formatNotifTime(n.created_at) + '</div>'
+            + '</div>'
+            + '</div>';
+    }).join(''));
+}
+
+function toggleNotifSelect(id, checkbox) {
+    if (checkbox.checked) selectedNotifIds.add(id);
+    else selectedNotifIds.delete(id);
+    updateNotifDeleteBar();
+}
+
+function updateNotifDeleteBar() {
+    const bar = document.getElementById('notifDeleteBar');
+    const count = document.getElementById('notifSelCount');
+    if (count) count.textContent = selectedNotifIds.size;
+    if (bar) bar.style.display = selectedNotifIds.size > 0 ? 'flex' : 'none';
+}
+
+function deleteSelectedNotifs() {
+    if (selectedNotifIds.size === 0) return;
+    if (!confirm('Delete ' + selectedNotifIds.size + ' selected notification(s)?')) return;
+
+    notifPost('delete-notifications', 'ids=' + Array.from(selectedNotifIds).join(','))
+        .then(function (r) { return r.json(); })
+        .then(function () { fetchAdminNotifications(); })
+        .catch(function () { alert('Network error. Please try again.'); });
+}
+
+function deleteAllNotifs() {
+    if (!getListEl()?.querySelector('.notif-item-a')) return;
+    if (!confirm('Delete ALL notifications? This cannot be undone.')) return;
+
+    notifPost('delete-notifications', 'ids=all')
+        .then(function (r) { return r.json(); })
+        .then(function () { fetchAdminNotifications(); })
+        .catch(function () { alert('Network error. Please try again.'); });
+}
+
+// Marks everything read, then follows the notification's link.
+function handleAdminNotifClick(el) {
+    const href = el.dataset.href || '/';
+    notifPost('mark-notifications-read').finally(function () {
+        window.location.href = href;
+    });
+}
+
+function adminMarkAllRead() {
+    notifPost('mark-notifications-read')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (!data.success) return;
+            document.querySelectorAll('.notif-item-a.unread').forEach(function (item) {
+                item.classList.remove('unread');
+                item.querySelector('.notif-unread-dot')?.remove();
+            });
+            const badge = getCountEl();
+            if (badge) badge.style.display = 'none';
+        })
+        .catch(function () {});
+}
+
+// notifications.created_at is stored in UTC without a zone suffix, so "Z" is added before parsing.
+function formatNotifTime(datetimeStr) {
+    if (!datetimeStr) return '—';
+
+    let normalized = String(datetimeStr).replace(' ', 'T');
+    if (!/[zZ]|[+-]\d\d:?\d\d$/.test(normalized)) normalized += 'Z';
+
+    const then = new Date(normalized);
+    if (isNaN(then.getTime())) return '—';
+
+    const diff = Math.floor(Math.max(0, Date.now() - then.getTime()) / 1000);
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+    if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
+
+    return then.toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function escHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+document.addEventListener('DOMContentLoaded', initAdminNotifications);
+document.addEventListener('page:loaded', initAdminNotifications);

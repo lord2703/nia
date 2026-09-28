@@ -4,16 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Farmer;
-use App\Models\Contribution;
 use App\Models\PendingRegistration;
 use App\Models\IrrigationArea;
 use App\Models\Notification;
+use App\Models\SystemSetting;
 use App\Helpers\AuditHelper;
+use App\Helpers\FarmerHelper;
+use App\Helpers\ReceiptHelper;
 use App\Mail\FarmerRegistrationApproved;
 use App\Mail\FarmerRegistrationRejected;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
 
 class FarmerController extends Controller
 {
@@ -32,13 +35,8 @@ class FarmerController extends Controller
             ->orderBy('submitted_at', 'desc')
             ->get();
 
-        $last_farmer  = Farmer::orderBy('id', 'desc')->value('farmer_id');
-        $last_pending = PendingRegistration::orderBy('id', 'desc')->value('farmer_id');
-        $nums = [1];
-        if ($last_farmer  && preg_match('/F(\d+)/', $last_farmer,  $m)) $nums[] = (int)$m[1] + 1;
-        if ($last_pending && preg_match('/F(\d+)/', $last_pending, $m)) $nums[] = (int)$m[1] + 1;
-        $next_farmer_id = 'F' . str_pad(max($nums), 3, '0', STR_PAD_LEFT);
-        $next_receipt   = \App\Helpers\ReceiptHelper::peekNext();
+        $next_farmer_id = FarmerHelper::nextFarmerId();
+        $next_receipt   = ReceiptHelper::peekNext();
 
         return view('admin.farmers', compact(
             'farmers', 'areas', 'pending_reg_count', 'pending_registrations',
@@ -46,80 +44,22 @@ class FarmerController extends Controller
         ));
     }
 
-    // ── Membership fee → Farmer's own record only ──────────────────
-    // CHANGED: this used to also create a synthetic "MF-" Contribution
-    // row so the fee would show up in Contributions/Receipts and
-    // increment total_paid (see old comment this replaced). That made
-    // a one-time joining fee indistinguishable from a recurring
-    // seasonal irrigation contribution in every report and the
-    // farmer's own payment history — and it silently triggered the
-    // "Payment Received" email meant for actual contributions.
-    //
-    // This version keeps the part that was genuinely needed (total_paid
-    // must reflect the fee, or it looks like ₱0.00 was ever paid) but
-    // does it directly on the Farmer record instead of fabricating a
-    // Contribution. The membership fee still fully exists — via the
-    // farmer's own membership_fee_paid/receipt_no/date_of_payment
-    // columns, already set on Farmer::create() above — it's just no
-    // longer masquerading as a seasonal contribution in the ledger.
-    private function applyMembershipFee($farmerId, $amount, $receiptNo, $adminId)
-    {
-        // Retire the receipt number as soon as it's used, regardless of
-        // whether a fee amount was entered — once a C### number appears
-        // on a farmer's record it must never be handed out again.
-        \App\Helpers\ReceiptHelper::retire($receiptNo);
-
-        $amount = (float) $amount;
-        if ($amount <= 0) return;
-
-        Farmer::where('farmer_id', $farmerId)->increment('total_paid', $amount);
-    }
-
     public function store(Request $request)
     {
         $adminId = Session::get('admin_id');
-
-        $tenurialArr = $request->input('tenurial_status', []);
-        if ($request->filled('tenurial_others')) {
-            $tenurialArr[] = $request->input('tenurial_others');
-        }
-        $tenurialStatus = !empty($tenurialArr) ? implode(', ', $tenurialArr) : null;
-
-        $farmer = Farmer::create([
-            'farmer_id'           => $request->input('farmer_id'),
-            'name'                => $request->input('name'),
-            'irrigation_area'     => $request->input('irrigation_area'),
-            'contact'             => $request->input('contact'),
-            'email'               => $request->input('email')               ?: null,
-            'date_of_birth'       => $request->input('date_of_birth')       ?: null,
-            'address'             => $request->input('address')             ?: null,
-            'farm_size'           => $request->input('farm_size')           ?: null,
-            'crop_type'           => $request->input('crop_type')           ?: null,
-            'notes'               => $request->input('notes')               ?: null,
-            'status'              => $request->input('status', 'Active'),
-            'civil_status'        => $request->input('civil_status')        ?: null,
-            'occupation'          => $request->input('occupation')          ?: null,
-            'education'           => $request->input('education')           ?: null,
-            'spouse_name'         => $request->input('spouse_name')         ?: null,
-            'num_children'        => $request->filled('num_children') ? (int) $request->input('num_children') : null,
-            'birthplace'          => $request->input('birthplace')          ?: null,
-            'tenurial_status'     => $tenurialStatus,
-            'position_in_ia'      => $request->input('position_in_ia')      ?: null,
-            'owner_name'          => $request->input('owner_name')          ?: null,
-            'owner_address'       => $request->input('owner_address')       ?: null,
-            'membership_fee_paid' => $request->input('membership_fee_paid') ?: null,
-            'receipt_no'          => $request->input('receipt_no')          ?: null,
-            'date_of_payment'     => $request->input('date_of_payment')     ?: null,
-            'membership_status'   => $request->input('membership_fee_paid') > 0 ? 'Paid' : 'Pending',
-            'total_paid'          => 0,
+        $request->validate(FarmerHelper::registrationRules() + [
+            'status' => ['nullable', 'in:Active,Inactive'],
         ]);
 
-        $this->applyMembershipFee(
-            $farmer->farmer_id,
-            $request->input('membership_fee_paid'),
-            $request->input('receipt_no'),
-            $adminId
-        );
+        $profile = FarmerHelper::profileFromRequest($request);
+        $farmer  = Farmer::create($profile + [
+            'farmer_id'         => FarmerHelper::nextFarmerId(),
+            'status'            => $request->input('status') ?: 'Active',
+            'membership_status' => FarmerHelper::membershipStatus($profile['membership_fee_paid']),
+            'total_paid'        => 0,
+        ]);
+
+        FarmerHelper::applyMembershipFee($farmer->farmer_id, $profile['membership_fee_paid'], $profile['receipt_no']);
 
         AuditHelper::log('Add Farmer', 'Farmers',
             "Registered new farmer: {$farmer->name} (ID: {$farmer->farmer_id}, Area: {$farmer->irrigation_area})",
@@ -131,48 +71,54 @@ class FarmerController extends Controller
     public function update(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $f       = $request->all();
+        $request->validate([
+            'farmer_id'           => ['required', 'exists:farmers,farmer_id'],
+            'name'                => ['required', 'string', 'max:100'],
+            'irrigation_area'     => ['required', 'string', 'exists:irrigation_areas,area_code'],
+            'contact'             => ['required', 'string', 'max:20'],
+            'email'               => ['nullable', 'email', 'max:100'],
+            'date_of_birth'       => ['nullable', 'date'],
+            'farm_size'           => ['nullable', 'numeric', 'min:0'],
+            'crop_type'           => ['nullable', 'in:Rice,Corn,Vegetables,Mixed'],
+            'status'              => ['required', 'in:Active,Inactive'],
+            'total_paid'          => ['nullable', 'numeric', 'min:0'],
+            'num_children'        => ['nullable', 'integer', 'min:0', 'max:999'],
+            'tenurial_status'     => ['nullable', 'string', 'max:50'],
+            'membership_fee_paid' => ['nullable', 'numeric', 'min:0'],
+            'receipt_no'          => ['nullable', 'string', 'max:50'],
+            'date_of_payment'     => ['nullable', 'date'],
+        ]);
 
-        $updateData = [
-            'name'                => $f['name']                ?? null,
-            'irrigation_area'     => $f['irrigation_area']     ?? null,
-            'contact'             => $f['contact']             ?? null,
-            'email'               => $f['email']               ?? null,
-            'date_of_birth'       => $f['date_of_birth']       ?? null,
-            'address'             => $f['address']             ?? null,
-            'farm_size'           => $f['farm_size']           ?? null,
-            'crop_type'           => $f['crop_type']           ?? null,
-            'status'              => $f['status']              ?? 'Active',
-            'total_paid'          => $f['total_paid']          ?? 0,
-            'notes'               => $f['notes']               ?? null,
-            'civil_status'        => $f['civil_status']        ?? null,
-            'occupation'          => $f['occupation']          ?? null,
-            'education'           => $f['education']           ?? null,
-            'spouse_name'         => $f['spouse_name']         ?? null,
-            'num_children'        => $f['num_children']        ?? null,
-            'birthplace'          => $f['birthplace']          ?? null,
-            'tenurial_status'     => $f['tenurial_status']     ?? null,
-            'position_in_ia'      => $f['position_in_ia']      ?? null,
-            'owner_name'          => $f['owner_name']          ?? null,
-            'owner_address'       => $f['owner_address']       ?? null,
-            'membership_fee_paid' => $f['membership_fee_paid'] ?? null,
-            'receipt_no'          => $f['receipt_no']          ?? null,
-            'date_of_payment'     => $f['date_of_payment']     ?? null,
+        // Only columns present in the Edit Farmer modal are written, so fields the
+        // modal does not show (education, birthplace, owner details) keep their values.
+        $editable = [
+            'name', 'irrigation_area', 'contact', 'email', 'date_of_birth', 'address', 'farm_size',
+            'crop_type', 'status', 'total_paid', 'notes', 'civil_status', 'occupation', 'spouse_name',
+            'num_children', 'tenurial_status', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
         ];
+        $updateData = [];
+        foreach ($editable as $field) {
+            if ($request->exists($field)) {
+                $updateData[$field] = $request->input($field);
+            }
+        }
+        $updateData['total_paid'] = $updateData['total_paid'] ?? 0;
 
-        // Only touch membership_status when a fee amount is actually entered
-        // here — flips Pending/Overdue to Paid. If left at 0/blank, leave
-        // whatever status the farmer already has untouched instead of
-        // setting it to null (which the column doesn't allow) or forcing
-        // it back to Pending just because this form was saved.
-        if (($f['membership_fee_paid'] ?? 0) > 0) {
-            $updateData['membership_status'] = 'Paid';
+        // The Spouse field is disabled (and not submitted) when civil status is Single.
+        if (in_array($request->input('civil_status'), [null, '', 'Single'], true)) {
+            $updateData['spouse_name'] = null;
         }
 
-        Farmer::where('farmer_id', $f['farmer_id'])->update($updateData);
+        // Entering a fee marks the membership Paid; leaving it blank keeps the current status.
+        if ((float) $request->input('membership_fee_paid') > 0) {
+            $updateData['membership_status'] = 'Paid';
+            ReceiptHelper::retire($request->input('receipt_no'));
+        }
+
+        Farmer::where('farmer_id', $request->input('farmer_id'))->update($updateData);
 
         AuditHelper::log('Edit Farmer', 'Farmers',
-            "Updated farmer: {$f['name']} (ID: {$f['farmer_id']}, Status: {$f['status']})",
+            "Updated farmer: {$request->input('name')} (ID: {$request->input('farmer_id')}, Status: {$request->input('status')})",
             $adminId);
 
         return redirect()->route('admin.farmers.index', ['msg' => 'updated']);
@@ -181,14 +127,14 @@ class FarmerController extends Controller
     public function destroy(Request $request)
     {
         $adminId  = Session::get('admin_id');
-        $farmerId = $request->farmer_id;
+        $farmerId = $request->input('farmer_id');
         $farmer   = Farmer::where('farmer_id', $farmerId)->first();
-        $fname    = $farmer ? $farmer->name : $farmerId;
 
-        Farmer::where('farmer_id', $farmerId)->delete();
-
-        AuditHelper::log('Delete Farmer', 'Farmers',
-            "Deleted farmer: $fname (ID: $farmerId)", $adminId);
+        if ($farmer) {
+            $farmer->delete();
+            AuditHelper::log('Delete Farmer', 'Farmers',
+                "Deleted farmer: {$farmer->name} (ID: {$farmerId})", $adminId);
+        }
 
         return redirect()->route('admin.farmers.index', ['msg' => 'deleted']);
     }
@@ -196,48 +142,11 @@ class FarmerController extends Controller
     public function approve(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $reg = PendingRegistration::where('id', $request->reg_id)
+        $reg = PendingRegistration::where('id', $request->input('reg_id'))
             ->where('review_status', 'pending')->first();
 
         if ($reg) {
-            $existing = Farmer::where('farmer_id', $reg->farmer_id)->exists();
-            if (!$existing) {
-                Farmer::create([
-                    'farmer_id'           => $reg->farmer_id,
-                    'name'                => $reg->name,
-                    'irrigation_area'     => $reg->irrigation_area,
-                    'contact'             => $reg->contact,
-                    'email'               => $reg->email               ?: null,
-                    'date_of_birth'       => $reg->date_of_birth       ?: null,
-                    'address'             => $reg->address             ?: null,
-                    'farm_size'           => $reg->farm_size           ?: null,
-                    'crop_type'           => $reg->crop_type           ?: null,
-                    'notes'               => $reg->notes               ?: null,
-                    'status'              => $reg->status              ?? 'Active',
-                    'civil_status'        => $reg->civil_status        ?: null,
-                    'occupation'          => $reg->occupation          ?: null,
-                    'education'           => $reg->education           ?: null,
-                    'spouse_name'         => $reg->spouse_name         ?: null,
-                    'num_children'        => $reg->num_children        ?: null,
-                    'birthplace'          => $reg->birthplace          ?: null,
-                    'tenurial_status'     => $reg->tenurial_status     ?: null,
-                    'position_in_ia'      => $reg->position_in_ia     ?: null,
-                    'owner_name'          => $reg->owner_name          ?: null,
-                    'owner_address'       => $reg->owner_address       ?: null,
-                    'membership_fee_paid' => $reg->membership_fee_paid ?: null,
-                    'receipt_no'          => $reg->receipt_no          ?: null,
-                    'date_of_payment'     => $reg->date_of_payment     ?: null,
-                    'membership_status'   => $reg->membership_fee_paid > 0 ? 'Paid' : 'Pending',
-                    'total_paid'          => 0,
-                ]);
-
-                $this->applyMembershipFee(
-                    $reg->farmer_id,
-                    $reg->membership_fee_paid,
-                    $reg->receipt_no,
-                    $adminId
-                );
-            }
+            $this->createFarmerFromRegistration($reg);
 
             $reg->update([
                 'review_status' => 'approved',
@@ -246,34 +155,10 @@ class FarmerController extends Controller
                 'review_note'   => $request->input('review_note') ?: null,
             ]);
 
-            // Email the farmer directly — they have no login/portal, so this
-            // is their only way to learn their registration was approved.
-            // Wrapped defensively, same pattern as the Notification block
-            // below — a mail failure shouldn't block the approval itself.
-            if ($reg->email) {
-                try {
-                    Mail::to($reg->email)->send(new FarmerRegistrationApproved($reg));
-                } catch (\Throwable $e) {
-                    \Log::warning('Approval email failed: ' . $e->getMessage());
-                }
-            }
-
-            if ($reg->submitted_by) {
-                try {
-                    Notification::create([
-                        'type'        => 'approved',
-                        'title'       => 'Registration Approved',
-                        'message'     => "Your registration for {$reg->name} ({$reg->farmer_id}) has been APPROVED.",
-                        'link'        => 'collector/farmers?tab=submissions',
-                        'for_role'    => 'collector',
-                        'for_user_id' => $reg->submitted_by,
-                        'ref_id'      => $reg->id,
-                        'created_at'  => now(),
-                    ]);
-                } catch (\Throwable $e) {
-                    \Log::warning('Notification failed: ' . $e->getMessage());
-                }
-            }
+            // Farmers have no login, so this email is how they hear about the decision.
+            $this->emailFarmer($reg, new FarmerRegistrationApproved($reg));
+            $this->notifyCollector($reg, 'approved', 'Registration Approved',
+                "Your registration for {$reg->name} ({$reg->farmer_id}) has been APPROVED.");
 
             AuditHelper::log('Approve Registration', 'Farmers',
                 "Approved registration for {$reg->name} (ID: {$reg->farmer_id})",
@@ -286,7 +171,7 @@ class FarmerController extends Controller
     public function reject(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $reg = PendingRegistration::where('id', $request->reg_id)
+        $reg = PendingRegistration::where('id', $request->input('reg_id'))
             ->where('review_status', 'pending')->first();
 
         if ($reg) {
@@ -299,31 +184,9 @@ class FarmerController extends Controller
                 'review_note'   => $note,
             ]);
 
-            // Email the farmer directly — same reasoning as approve() above.
-            if ($reg->email) {
-                try {
-                    Mail::to($reg->email)->send(new FarmerRegistrationRejected($reg));
-                } catch (\Throwable $e) {
-                    \Log::warning('Rejection email failed: ' . $e->getMessage());
-                }
-            }
-
-            if ($reg->submitted_by) {
-                try {
-                    Notification::create([
-                        'type'        => 'rejected',
-                        'title'       => 'Registration Rejected',
-                        'message'     => "Your registration for {$reg->name} ({$reg->farmer_id}) was REJECTED. Reason: {$note}",
-                        'link'        => 'collector/farmers?tab=submissions',
-                        'for_role'    => 'collector',
-                        'for_user_id' => $reg->submitted_by,
-                        'ref_id'      => $reg->id,
-                        'created_at'  => now(),
-                    ]);
-                } catch (\Throwable $e) {
-                    \Log::warning('Notification failed: ' . $e->getMessage());
-                }
-            }
+            $this->emailFarmer($reg, new FarmerRegistrationRejected($reg));
+            $this->notifyCollector($reg, 'rejected', 'Registration Rejected',
+                "Your registration for {$reg->name} ({$reg->farmer_id}) was REJECTED. Reason: {$note}");
 
             AuditHelper::log('Reject Registration', 'Farmers',
                 "Rejected registration for {$reg->name} (ID: {$reg->farmer_id}) — Reason: {$note}",
@@ -337,17 +200,17 @@ class FarmerController extends Controller
     {
         $adminId = Session::get('admin_id');
 
-        if ($request->delete_all) {
+        if ($request->input('delete_all')) {
             $count = PendingRegistration::count();
             PendingRegistration::truncate();
             AuditHelper::log('Delete All Registration History', 'Farmers',
                 "Deleted all {$count} registration history record(s).", $adminId);
         } else {
-            $ids = array_filter(explode(',', $request->ids ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $request->input('ids', ''))));
             if (!empty($ids)) {
-                PendingRegistration::whereIn('id', $ids)->delete();
+                $deleted = PendingRegistration::whereIn('id', $ids)->delete();
                 AuditHelper::log('Delete Registration History', 'Farmers',
-                    'Deleted ' . count($ids) . ' registration history record(s).', $adminId);
+                    "Deleted {$deleted} registration history record(s).", $adminId);
             }
         }
 
@@ -357,9 +220,9 @@ class FarmerController extends Controller
     public function editHistory(Request $request)
     {
         $adminId   = Session::get('admin_id');
-        $reg       = PendingRegistration::find($request->reg_id);
-        $newStatus = in_array($request->review_status, ['approved', 'rejected', 'pending'])
-            ? $request->review_status : null;
+        $reg       = PendingRegistration::find($request->input('reg_id'));
+        $newStatus = in_array($request->input('review_status'), ['approved', 'rejected', 'pending'], true)
+            ? $request->input('review_status') : null;
 
         if ($reg && $newStatus) {
             $oldStatus = $reg->review_status;
@@ -369,49 +232,12 @@ class FarmerController extends Controller
             }
 
             if ($newStatus === 'approved' && $oldStatus !== 'approved') {
-                $exists = Farmer::where('farmer_id', $reg->farmer_id)->exists();
-                if (!$exists) {
-                    Farmer::create([
-                        'farmer_id'           => $reg->farmer_id,
-                        'name'                => $reg->name,
-                        'irrigation_area'     => $reg->irrigation_area,
-                        'contact'             => $reg->contact,
-                        'email'               => $reg->email,
-                        'date_of_birth'       => $reg->date_of_birth,
-                        'address'             => $reg->address,
-                        'farm_size'           => $reg->farm_size,
-                        'crop_type'           => $reg->crop_type,
-                        'notes'               => $reg->notes,
-                        'status'              => $reg->status,
-                        'civil_status'        => $reg->civil_status,
-                        'occupation'          => $reg->occupation,
-                        'education'           => $reg->education,
-                        'spouse_name'         => $reg->spouse_name,
-                        'num_children'        => $reg->num_children,
-                        'birthplace'          => $reg->birthplace,
-                        'tenurial_status'     => $reg->tenurial_status,
-                        'position_in_ia'      => $reg->position_in_ia,
-                        'owner_name'          => $reg->owner_name,
-                        'owner_address'       => $reg->owner_address,
-                        'membership_fee_paid' => $reg->membership_fee_paid,
-                        'receipt_no'          => $reg->receipt_no,
-                        'date_of_payment'     => $reg->date_of_payment,
-                        'membership_status'   => $reg->membership_fee_paid > 0 ? 'Paid' : 'Pending',
-                        'total_paid'          => 0,
-                    ]);
-
-                    $this->applyMembershipFee(
-                        $reg->farmer_id,
-                        $reg->membership_fee_paid,
-                        $reg->receipt_no,
-                        $adminId
-                    );
-                }
+                $this->createFarmerFromRegistration($reg);
             }
 
             $reg->update([
                 'review_status' => $newStatus,
-                'review_note'   => $request->review_note ?: null,
+                'review_note'   => $request->input('review_note') ?: null,
                 'reviewed_by'   => $adminId,
                 'reviewed_at'   => now(),
             ]);
@@ -422,5 +248,43 @@ class FarmerController extends Controller
         }
 
         return redirect()->route('admin.farmers.index', ['tab' => 'history', 'msg' => 'history_updated']);
+    }
+
+    // Shared by approve() and editHistory(); skips creation if the farmer row already exists.
+    private function createFarmerFromRegistration(PendingRegistration $reg): void
+    {
+        if (Farmer::where('farmer_id', $reg->farmer_id)->exists()) {
+            return;
+        }
+
+        Farmer::create(FarmerHelper::farmerFromRegistration($reg));
+        FarmerHelper::applyMembershipFee($reg->farmer_id, $reg->membership_fee_paid, $reg->receipt_no);
+    }
+
+    // Controlled by the "Email Notifications" toggle on the admin Settings page.
+    private function emailFarmer(PendingRegistration $reg, $mailable): void
+    {
+        if (!$reg->email || SystemSetting::get('email_notifications', '1') !== '1') {
+            return;
+        }
+
+        try {
+            Mail::to($reg->email)->send($mailable);
+        } catch (\Throwable $e) {
+            Log::warning('Registration email failed: ' . $e->getMessage());
+        }
+    }
+
+    // Tells the collector who submitted the registration; read by Collector\NotificationController.
+    private function notifyCollector(PendingRegistration $reg, string $type, string $title, string $message): void
+    {
+        if (!$reg->submitted_by) {
+            return;
+        }
+
+        Notification::firstOrCreate(
+            ['ref_id' => $reg->id, 'type' => $type, 'for_role' => 'collector', 'for_user_id' => $reg->submitted_by],
+            ['title' => $title, 'message' => $message, 'link' => 'collector/farmers?tab=submissions', 'is_read' => 0, 'created_at' => now()]
+        );
     }
 }

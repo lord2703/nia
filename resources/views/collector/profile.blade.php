@@ -2,10 +2,6 @@
 @section('title', 'My Profile')
 @section('page_title', 'My Profile')
 
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/collector/profile.css') }}">
-@endsection
-
 @section('content')
 
 @if(request('msg'))
@@ -90,10 +86,6 @@
                     <div class="avatar-badge"><i class="fas fa-check"></i></div>
                 </div>
                 <div class="profile-name">{{ $user->full_name }}</div>
-                {{-- FIX: "@{{ $user->username }}" was Blade's literal-output escape
-                     syntax, so it printed the raw text "{{ $user->username }}"
-                     instead of the actual value. Concatenating the @ in PHP
-                     instead avoids Blade parsing it as an escape directive. --}}
                 <div class="profile-username">{{ '@'.$user->username }}</div>
                 <div class="profile-role-badge"><i class="fas fa-user-tie"></i> Collector</div>
             </div>
@@ -135,7 +127,7 @@
                     <div>
                         <div class="info-label">Last Login</div>
                         <div class="info-value">
-                            {{ $user->last_login ? date('M d, Y h:i A', strtotime($user->last_login)) : 'Never' }}
+                            {{ $user->last_login ? \Carbon\Carbon::parse($user->last_login)->timezone('Asia/Manila')->format('M d, Y h:i A') : 'Never' }}
                         </div>
                     </div>
                 </div>
@@ -254,7 +246,7 @@
                     </div>
                     <div class="activity-detail">
                         <div class="activity-action">{{ $isLogout ? 'Signed out' : ($isSuccess ? 'Signed in' : 'Failed login attempt') }}</div>
-                        <div class="activity-time">{{ date('M d, Y h:i A', strtotime($log->login_time)) }}</div>
+                        <div class="activity-time">{{ \Carbon\Carbon::parse($log->login_time)->timezone('Asia/Manila')->format('M d, Y h:i A') }}</div>
                     </div>
                     <span class="activity-badge {{ $badge }}">{{ $label }}</span>
                 </div>

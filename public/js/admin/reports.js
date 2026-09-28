@@ -1,6 +1,9 @@
-// ============================================================
-// FILE: public/js/admin/reports.js  — FULL REPLACEMENT
-// ============================================================
+// Admin Reports page (resources/views/admin/reports.blade.php). Generating posts to ReportController::generate().
+
+// Local YYYY-MM-DD (toISOString() would give the UTC date).
+function reportsDate(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 
 var activeBadge = 'all';
 
@@ -9,50 +12,42 @@ function openGenerateModal(reportId, reportTitle) {
     var box     = document.getElementById('rptBox');
     if (!overlay || !box) return;
 
-    // Populate fields
     document.getElementById('genReportId').value    = reportId;
     document.getElementById('rptTitle').textContent = reportTitle;
 
     var today    = new Date();
-    var firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-    document.getElementById('genFrom').value = firstDay.toISOString().split('T')[0];
-    document.getElementById('genTo').value   = today.toISOString().split('T')[0];
+    document.getElementById('genFrom').value = reportsDate(new Date(today.getFullYear(), today.getMonth(), 1));
+    document.getElementById('genTo').value   = reportsDate(today);
 
     var genArea = document.getElementById('genArea');
     if (genArea) genArea.value = '';
     var genSeason = document.getElementById('genSeason');
     if (genSeason) genSeason.value = '';
 
-    // Show/hide season field
     var matchCard = document.querySelector('.report-card[data-report-id="' + reportId + '"]');
     var seasonWrap = document.getElementById('genSeasonWrap');
     if (seasonWrap) seasonWrap.style.display = (matchCard && matchCard.dataset.hasSeason === '1') ? 'block' : 'none';
 
-    // Reset submit button
     var btn = document.getElementById('genBtn');
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-play"></i> Generate'; }
 
-    // Clean up any stale copies left in <body> from earlier visits to this
-    // page (navigate.js swaps .main-content but never removes elements a
-    // prior visit had already relocated straight under <body>).
+    // Copies moved under <body> on an earlier visit are left behind by navigate.js swaps.
     document.querySelectorAll('#rptOverlay, #rptBox').forEach(function(el) {
         if (el !== overlay && el !== box) el.remove();
     });
 
-    // Move both to <body> — escapes overflow:hidden / pointer-events from navigate.js
+    // Moved under <body> so .main-content's overflow and pointer-events don't clip the modal.
     if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
     if (box.parentElement     !== document.body) document.body.appendChild(box);
 
-    // Force-clear any pointer-events:none left by navigate.js on .main-content
     var mc = document.querySelector('.main-content');
     if (mc) mc.style.pointerEvents = '';
 
-    // Show both elements — display:block for overlay, display:flex for box
     overlay.style.display = 'block';
     box.style.display     = 'flex';
 }
 
-function closeModal() {
+function reportsCloseModal() {
     var overlay = document.getElementById('rptOverlay');
     var box     = document.getElementById('rptBox');
     if (overlay) overlay.style.display = 'none';
@@ -60,7 +55,7 @@ function closeModal() {
 }
 
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') reportsCloseModal();
 });
 
 function handleGenerate(e) {
@@ -71,15 +66,16 @@ function handleGenerate(e) {
         setTimeout(function() {
             btn.disabled  = false;
             btn.innerHTML = '<i class="fas fa-play"></i> Generate';
-            closeModal();
-            showToast('Report generated successfully!');
+            reportsCloseModal();
+            reportsShowToast('Report generated successfully!');
         }, 1800);
     }
 }
 
 function quickDownload(reportId) {
-    var today    = new Date().toISOString().split('T')[0];
-    var firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+    var now      = new Date();
+    var today    = reportsDate(now);
+    var firstDay = reportsDate(new Date(now.getFullYear(), now.getMonth(), 1));
     var genForm  = document.querySelector('#generateForm');
     var form     = document.createElement('form');
     form.method  = 'POST';
@@ -123,7 +119,7 @@ function applyAllFilters() {
     if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
 }
 
-function showToast(msg) {
+function reportsShowToast(msg) {
     var el  = document.getElementById('rptToast');
     var txt = document.getElementById('rptToastMsg');
     if (!el) return;

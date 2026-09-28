@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ReceiptHelper;
 use App\Models\Farmer;
 use App\Models\Contribution;
 use App\Models\IrrigationArea;
@@ -24,12 +25,8 @@ class PublicController extends Controller
             ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
             ->get(['area_code', 'area_name', 'location']);
 
-        // FIX: the registration modal's "Official Receipt No." field reads
-        // $next_receipt, but this controller never computed it — it always
-        // fell back to the hardcoded "C001" placeholder in the view,
-        // completely disconnected from the real ReceiptHelper sequence
-        // that admin, collector, and contributions all actually use.
-        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
+        // Pre-fills the "Official Receipt No." field in the registration modal.
+        $next_receipt = ReceiptHelper::peekNext();
 
         return view('public.index', compact(
             'total_farmers', 'total_paid', 'total_areas',
@@ -37,15 +34,20 @@ class PublicController extends Controller
         ));
     }
 
+    // Live search behind the homepage search box (public.js fetchSearch()).
     public function search(Request $request)
     {
         $q = trim($request->input('q', ''));
-        if (strlen($q) < 2) return response()->json([]);
+        if (strlen($q) < 2) {
+            return response()->json([]);
+        }
+
+        $like = '%' . addcslashes($q, '%_\\') . '%';
 
         $results = Farmer::where('status', 'Active')
-            ->where(function ($query) use ($q) {
-                $query->where('farmer_id', 'like', "%$q%")
-                      ->orWhere('name',      'like', "%$q%");
+            ->where(function ($query) use ($like) {
+                $query->where('farmer_id', 'like', $like)
+                      ->orWhere('name', 'like', $like);
             })
             ->select('farmer_id', 'name', 'irrigation_area', 'status')
             ->limit(10)
@@ -54,16 +56,21 @@ class PublicController extends Controller
         return response()->json($results);
     }
 
+    // Detail panel shown after picking a search result (public.js loadFarmerDetail()).
     public function farmerDetail(Request $request)
     {
         $fid = trim($request->input('id', ''));
-        if (!$fid) return response()->json(['error' => 'No ID provided.']);
+        if (!$fid) {
+            return response()->json(['error' => 'No ID provided.']);
+        }
 
         $farmer = Farmer::where('farmer_id', $fid)
             ->where('status', 'Active')
             ->first();
 
-        if (!$farmer) return response()->json(['error' => 'Farmer not found.']);
+        if (!$farmer) {
+            return response()->json(['error' => 'Farmer not found.']);
+        }
 
         $contributions = Contribution::where('farmer_id', $fid)
             ->orderBy('contribution_date', 'desc')
@@ -84,7 +91,7 @@ class PublicController extends Controller
         }
 
         return response()->json([
-            'farmer'        => $farmer,
+            'farmer'        => $farmer->only(['farmer_id', 'name', 'irrigation_area', 'status']),
             'contributions' => $contributions,
             'stats'         => compact('paid_amt', 'pending_amt', 'overdue_amt'),
             'seasons'       => $seasons,

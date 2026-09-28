@@ -3,8 +3,6 @@
 @section('page_title','Farmers')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/collector/farmers.css') }}">
-
 @if(request('msg'))
 <div id="pageToast" class="toast-success">
     <i class="fas fa-check-circle"></i>
@@ -14,15 +12,22 @@
 <script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
 @endif
 
+@if($errors->any())
+<div id="pageErrorToast" class="toast-success" style="background:#e74c3c;">
+    <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
+</div>
+<script>setTimeout(()=>document.getElementById('pageErrorToast')?.remove(),5000)</script>
+@endif
+
 <section class="farmers-section">
 
     {{-- Tab bar --}}
     <div class="tab-bar">
         <div class="tab-group">
-            <button class="tab-btn {{ request('tab','all')==='all'?'active':'' }}" onclick="switchTab('tab-all',this)">
+            <button class="tab-btn {{ request('tab','all')==='all'?'active':'' }}" onclick="collFarmersSwitchTab('tab-all',this)">
                 <i class="fas fa-users"></i> All Farmers
             </button>
-            <button class="tab-btn {{ request('tab')==='submissions'?'active':'' }}" onclick="switchTab('tab-submissions',this)">
+            <button class="tab-btn {{ request('tab')==='submissions'?'active':'' }}" onclick="collFarmersSwitchTab('tab-submissions',this)">
                 <i class="fas fa-paper-plane"></i> My Submissions
                 @if(isset($my_pending_count) && $my_pending_count > 0)
                     <span class="tab-badge">{{ $my_pending_count }}</span>
@@ -41,7 +46,7 @@
             <div class="table-toolbar">
                 <div class="search-box">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" placeholder="Search by name, ID, area..." onkeyup="applyFilters()">
+                    <input type="text" id="searchInput" placeholder="Search by name, ID, area..." onkeyup="collFarmersApplyFilters()">
                 </div>
                 <div id="statusFilter" style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button class="filter-chip {{ !request('status')?'active':'' }}" onclick="collFarmerSetFilter('status','',this)">All</button>
@@ -54,7 +59,7 @@
                     <thead><tr><th>Farmer ID</th><th>Name</th><th>Area</th><th>Contact</th><th>Farm Size</th><th>Status</th><th>Total Paid</th><th>Actions</th></tr></thead>
                     <tbody>
                     @forelse($farmers as $f)
-                        <tr>
+                        <tr data-farmer="{{ $f->farmer_id }}">
                             <td><strong>{{ $f->farmer_id }}</strong></td>
                             <td>{{ $f->name }}</td>
                             <td>{{ $f->irrigation_area }}</td>
@@ -79,8 +84,21 @@
                     </tbody>
                 </table>
             </div>
-            @if(isset($farmers) && method_exists($farmers,'links'))
-            <div style="padding:12px 16px;">{{ $farmers->links() }}</div>
+            @if($farmers->total() > 0)
+            <div class="pagination" style="padding:12px 16px;">
+                <div class="pagination-info">
+                    Showing {{ $farmers->firstItem() }}–{{ $farmers->lastItem() }} of {{ number_format($farmers->total()) }} farmer(s)
+                </div>
+                <div class="pagination-controls">
+                    <button onclick="collectorGoPage(1)" class="page-btn {{ $farmers->onFirstPage() ? 'disabled' : '' }}"><i class="fas fa-angle-double-left"></i></button>
+                    <button onclick="collectorGoPage({{ $farmers->currentPage() - 1 }})" class="page-btn {{ $farmers->onFirstPage() ? 'disabled' : '' }}"><i class="fas fa-angle-left"></i></button>
+                    @for($p = max(1, $farmers->currentPage() - 2); $p <= min($farmers->lastPage(), $farmers->currentPage() + 2); $p++)
+                        <button onclick="collectorGoPage({{ $p }})" class="page-btn {{ $p === $farmers->currentPage() ? 'active' : '' }}">{{ $p }}</button>
+                    @endfor
+                    <button onclick="collectorGoPage({{ $farmers->currentPage() + 1 }})" class="page-btn {{ $farmers->hasMorePages() ? '' : 'disabled' }}"><i class="fas fa-angle-right"></i></button>
+                    <button onclick="collectorGoPage({{ $farmers->lastPage() }})" class="page-btn {{ $farmers->hasMorePages() ? '' : 'disabled' }}"><i class="fas fa-angle-double-right"></i></button>
+                </div>
+            </div>
             @endif
         </div>
 
@@ -90,9 +108,6 @@
                 <table class="data-table">
                     <thead><tr><th>Farmer ID</th><th>Name</th><th>Area</th><th>Submitted</th><th>Status</th><th>Review Note</th></tr></thead>
                     <tbody>
-                    {{-- Tells the IDE's static analyzer what $reg actually is, so it
-                         stops flagging every ->property access as "non-object of
-                         type void". Purely a type hint — changes no behavior. --}}
                     @php /** @var \App\Models\PendingRegistration $reg */ @endphp
                     @forelse($my_submissions ?? [] as $reg)
                         @php $colors=['approved'=>'#27ae60','rejected'=>'#e74c3c','pending'=>'#e67e22'];$bgs=['approved'=>'rgba(46,204,113,.12)','rejected'=>'rgba(231,76,60,.12)','pending'=>'rgba(243,156,18,.12)']; @endphp
@@ -116,15 +131,15 @@
 </section>
 
 {{-- ── VIEW FARMER MODAL ── --}}
-<div class="modal-overlay" id="viewFarmerModal" onclick="if(event.target===this)closeModal('viewFarmerModal')">
+<div class="modal-overlay" id="viewFarmerModal" onclick="if(event.target===this)collFarmersCloseModal('viewFarmerModal')">
 <div class="modal-box" style="max-width:500px;">
     <div class="modal-head">
         <h3><i class="fas fa-eye"></i> Farmer Details</h3>
-        <button class="btn-modal-close" onclick="closeModal('viewFarmerModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collFarmersCloseModal('viewFarmerModal')"><i class="fas fa-times"></i></button>
     </div>
     <div id="viewFarmerBody" style="padding:18px 22px;"></div>
     <div style="padding:12px 22px;border-top:1px solid #e2f0e8;display:flex;justify-content:flex-end;">
-        <button onclick="closeModal('viewFarmerModal')" style="padding:8px 18px;background:rgba(0,0,0,.06);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
+        <button onclick="collFarmersCloseModal('viewFarmerModal')" style="padding:8px 18px;background:rgba(0,0,0,.06);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
             <i class="fas fa-times"></i> Close
         </button>
     </div>
@@ -134,12 +149,12 @@
 {{-- ══════════════════════════════════════════════════════════
      BFIA REGISTRATION MODAL — matches farmer self-registration
 ══════════════════════════════════════════════════════════ --}}
-<div class="modal-overlay" id="registerModal" onclick="if(event.target===this)closeModal('registerModal')">
+<div class="modal-overlay" id="registerModal" onclick="if(event.target===this)collFarmersCloseModal('registerModal')">
 <div class="modal-box" style="max-width:800px;width:95%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;">
 
     <div class="modal-head">
         <h3><i class="fas fa-user-plus"></i> Register New Farmer</h3>
-        <button class="btn-modal-close" onclick="closeModal('registerModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collFarmersCloseModal('registerModal')"><i class="fas fa-times"></i></button>
     </div>
 
     {{-- Stepper --}}
@@ -157,7 +172,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('collector.farmers.store') }}" id="collRegForm"
+    <form method="POST" action="{{ route('collector.farmers.store') }}" id="collRegForm" data-has-errors="{{ $errors->any() ? '1' : '0' }}"
         style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
         @csrf
 
@@ -208,11 +223,10 @@
                 <div style="display:flex;flex-direction:column;gap:4px;">
                     <label for="coll_reg_area" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
                     <select id="coll_reg_area" name="irrigation_area" required
-                        onchange="document.getElementById('coll_reg_pledge_area').textContent=this.value||'_______________';document.getElementById('coll_reg_approval_area').textContent=this.value||'_______________';"
                         style="padding:7px 9px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;background:#f8fffe;outline:none;width:100%;">
                         <option value="">Select</option>
                         @foreach($areas as $a)
-                            <option value="{{ $a->area_code }}">{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>
+                            <option value="{{ $a->area_code }}" {{ old('irrigation_area') === $a->area_code ? 'selected' : '' }}>{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -312,7 +326,7 @@
         {{-- Footer buttons --}}
         <div style="flex-shrink:0;display:flex;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid #e2f0e8;background:#f8fffe;">
             <div id="collStep1Btns" style="display:flex;gap:8px;">
-                <button type="button" onclick="closeModal('registerModal')"
+                <button type="button" onclick="collFarmersCloseModal('registerModal')"
                     style="padding:8px 18px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                     <i class="fas fa-times"></i> Cancel
                 </button>
@@ -326,7 +340,7 @@
                     style="padding:8px 16px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                     <i class="fas fa-arrow-left"></i> Back
                 </button>
-                <button type="button" onclick="closeModal('registerModal')"
+                <button type="button" onclick="collFarmersCloseModal('registerModal')"
                     style="padding:8px 16px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                     <i class="fas fa-times"></i> Cancel
                 </button>
@@ -348,7 +362,3 @@
 </form>
 
 @endsection
-
-{{-- All this page's JS (tabs, view/toggle status, filters, Register
-     Farmer modal) lives in the globally-loaded farmers.js — no
-     per-page script tag needed here. --}}

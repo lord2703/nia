@@ -14,13 +14,11 @@
 <script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
 @endif
 
-@if(request('err'))
-<div id="pageToast" class="toast-error">
-    <i class="fas fa-exclamation-circle"></i>
-    @php $errs=['duplicate'=>'Username or email already exists.','invalid'=>'Invalid role or status.']; @endphp
-    {{ $errs[request('err')] ?? 'Something went wrong.' }}
+@if($errors->any())
+<div id="pageErrorToast" class="toast-error">
+    <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
+<script>setTimeout(()=>document.getElementById('pageErrorToast')?.remove(),5000)</script>
 @endif
 
 <section class="users-section">
@@ -104,7 +102,7 @@
                                 </button>
                                 @if(!$is_self)
                                 <form method="POST" action="{{ route('admin.users.destroy') }}" style="display:inline"
-                                      onsubmit="return confirm('Delete user \'{{ $u->username }}\'?')">
+                                      data-username="{{ $u->username }}" onsubmit="return confirm('Delete user ' + this.dataset.username + '?')">
                                     @csrf
                                     <input type="hidden" name="id" value="{{ $u->id }}">
                                     <button type="submit" class="btn-action btn-delete" title="Delete">

@@ -1,0 +1,117 @@
+<?php
+namespace App\Helpers;
+
+use App\Models\Farmer;
+use App\Models\PendingRegistration;
+use Illuminate\Http\Request;
+
+class FarmerHelper
+{
+    // Columns shared by the farmers and pending_registrations tables that the
+    // registration forms (admin, collector and public) fill in.
+    const PROFILE_FIELDS = [
+        'name', 'irrigation_area', 'contact', 'email', 'date_of_birth', 'address',
+        'farm_size', 'crop_type', 'notes', 'civil_status', 'occupation', 'education',
+        'spouse_name', 'num_children', 'birthplace', 'tenurial_status', 'position_in_ia',
+        'owner_name', 'owner_address', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
+    ];
+
+    // Next F### id. Pending registrations are included because they already
+    // reserve their id before an admin approves them into the farmers table.
+    public static function nextFarmerId(): string
+    {
+        $max = 0;
+        foreach ([Farmer::pluck('farmer_id'), PendingRegistration::pluck('farmer_id')] as $ids) {
+            foreach ($ids as $id) {
+                if (preg_match('/^F(\d+)$/', (string) $id, $m)) {
+                    $max = max($max, (int) $m[1]);
+                }
+            }
+        }
+
+        return 'F' . str_pad($max + 1, 3, '0', STR_PAD_LEFT);
+    }
+
+    // Validation rules for the registration forms in admin/farmers, collector/farmers and public/index.
+    public static function registrationRules(): array
+    {
+        return [
+            'name'                => ['required', 'string', 'max:100'],
+            'irrigation_area'     => ['required', 'string', 'exists:irrigation_areas,area_code'],
+            'contact'             => ['required', 'string', 'max:20'],
+            'email'               => ['nullable', 'email', 'max:100'],
+            'date_of_birth'       => ['nullable', 'date', 'before:today'],
+            'address'             => ['nullable', 'string'],
+            'farm_size'           => ['nullable', 'numeric', 'min:0'],
+            'crop_type'           => ['nullable', 'in:Rice,Corn,Vegetables,Mixed'],
+            'civil_status'        => ['nullable', 'string', 'max:20'],
+            'occupation'          => ['nullable', 'string', 'max:100'],
+            'education'           => ['nullable', 'string', 'max:100'],
+            'spouse_name'         => ['nullable', 'string', 'max:100'],
+            'num_children'        => ['nullable', 'integer', 'min:0', 'max:999'],
+            'birthplace'          => ['nullable', 'string', 'max:150'],
+            'tenurial_status'     => ['nullable', 'array'],
+            'tenurial_status.*'   => ['string', 'max:50'],
+            'tenurial_others'     => ['nullable', 'string', 'max:50'],
+            'position_in_ia'      => ['nullable', 'string', 'max:100'],
+            'owner_name'          => ['nullable', 'string', 'max:100'],
+            'owner_address'       => ['nullable', 'string', 'max:200'],
+            'membership_fee_paid' => ['nullable', 'numeric', 'min:0'],
+            'receipt_no'          => ['nullable', 'string', 'max:50'],
+            'date_of_payment'     => ['nullable', 'date'],
+        ];
+    }
+
+    // Maps a submitted registration form onto farmer/pending_registration columns.
+    // The tenurial checkboxes plus the "Others" text box are stored as one comma list.
+    public static function profileFromRequest(Request $request): array
+    {
+        $data = [];
+        foreach (self::PROFILE_FIELDS as $field) {
+            $value = $request->input($field);
+            $data[$field] = ($value === '' || $value === null) ? null : $value;
+        }
+
+        $tenurial = array_filter((array) $request->input('tenurial_status', []));
+        if ($request->filled('tenurial_others')) {
+            $tenurial[] = $request->input('tenurial_others');
+        }
+        $data['tenurial_status'] = $tenurial ? implode(', ', $tenurial) : null;
+        $data['num_children']    = $request->filled('num_children') ? (int) $request->input('num_children') : null;
+
+        return $data;
+    }
+
+    // Farmer row created when an admin approves a pending registration
+    // (Admin\FarmerController approve() and editHistory()).
+    public static function farmerFromRegistration(PendingRegistration $reg): array
+    {
+        $data = ['farmer_id' => $reg->farmer_id];
+        foreach (self::PROFILE_FIELDS as $field) {
+            $data[$field] = $reg->{$field} === '' ? null : $reg->{$field};
+        }
+
+        return $data + [
+            'status'            => $reg->status ?: 'Active',
+            'membership_status' => self::membershipStatus($reg->membership_fee_paid),
+            'total_paid'        => 0,
+        ];
+    }
+
+    // Paid once any fee is recorded; CheckMembershipOverdue moves Pending to Overdue later.
+    public static function membershipStatus($feePaid): string
+    {
+        return (float) $feePaid > 0 ? 'Paid' : 'Pending';
+    }
+
+    // Adds the one-time membership fee to the farmer's total_paid and retires its
+    // receipt number, so ReceiptHelper never hands that C### out again.
+    public static function applyMembershipFee(string $farmerId, $amount, ?string $receiptNo): void
+    {
+        ReceiptHelper::retire($receiptNo);
+
+        if ((float) $amount > 0) {
+            Farmer::where('farmer_id', $farmerId)->increment('total_paid', (float) $amount);
+        }
+    }
+}

@@ -1,61 +1,49 @@
+// Admin Audit Trail page (resources/views/admin/audit.blade.php).
 var activeModule = 'all';
 
-// ── Page config bridge ──────────────────────────────────────────
-// audit_blade.php's delete/export URLs and CSRF token used to be set via
-// an inline <script> in @section('scripts'), which lives outside the
-// region navigate.js actually swaps on AJAX navigation — so those globals
-// were only ever set on a hard page load/refresh, and silently stayed
-// undefined (breaking Delete Selected/Delete All) if you reached this
-// page via a sidebar click instead. Reading them from a data-* element
-// inside @section('content') fixes that, since that element is re-rendered
-// on every AJAX swap and we re-read it via the page:loaded event.
+// Delete/export URLs and the CSRF token come from #auditPageData inside the page content,
+// so they are re-read after every navigate.js swap.
 function initAuditPageData() {
     var d = document.getElementById('auditPageData');
-    if (!d) return; // not on the Audit Trail page (right after navigating elsewhere)
+    if (!d) return;
     window.AUDIT_DELETE_URL = d.dataset.deleteUrl;
     window.AUDIT_EXPORT_URL = d.dataset.exportUrl;
-    window.CSRF_TOKEN       = d.dataset.csrf;
+    window.CSRF_TOKEN = d.dataset.csrf;
 }
 initAuditPageData();
 document.addEventListener('page:loaded', initAuditPageData);
 
-function toggleEl(id) {
+function auditToggleEl(id) {
     var el = document.getElementById(id);
     if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
 
 function setModule(mod, btn) {
     activeModule = mod;
-    document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+    document.querySelectorAll('#moduleFilterWrap .filter-chip').forEach(function (c) { c.classList.remove('active'); });
     btn.classList.add('active');
-    applyFilters();
+    auditApplyFilters();
 }
 
-function clearDateFilter() {
+function auditClearDateFilter() {
     document.getElementById('dateFrom').value = '';
-    document.getElementById('dateTo').value   = '';
-    applyFilters();
+    document.getElementById('dateTo').value = '';
+    auditApplyFilters();
 }
 
-function applyFilters() {
-    var search   = (document.getElementById('searchInput')?.value || '').toUpperCase();
+// Client-side narrowing of the rows on the current page (search, date range, module).
+function auditApplyFilters() {
+    var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
     var dateFrom = document.getElementById('dateFrom')?.value || '';
-    var dateTo   = document.getElementById('dateTo')?.value   || '';
-    var rows     = document.querySelectorAll('#auditTable tbody tr');
-    var visible  = 0;
+    var dateTo = document.getElementById('dateTo')?.value || '';
+    var visible = 0;
 
-    rows.forEach(function(row) {
-        var rowModule    = row.dataset.module    ?? '';
-        var rowTimestamp = row.dataset.timestamp ?? '';
-        var rowDate      = rowTimestamp.split(' ')[0];
-
-        var searchMatch = !search || row.textContent.toUpperCase().includes(search);
-        var moduleMatch = activeModule === 'all' || rowModule === activeModule;
-        var dateMatch   = true;
-        if (dateFrom) dateMatch = dateMatch && (rowDate >= dateFrom);
-        if (dateTo)   dateMatch = dateMatch && (rowDate <= dateTo);
-
-        var show = searchMatch && moduleMatch && dateMatch;
+    document.querySelectorAll('#auditTable tbody tr[data-id]').forEach(function (row) {
+        var rowDate = (row.dataset.timestamp || '').split(' ')[0];
+        var show = (!search || row.textContent.toUpperCase().includes(search))
+            && (activeModule === 'all' || row.dataset.module === activeModule)
+            && (!dateFrom || rowDate >= dateFrom)
+            && (!dateTo || rowDate <= dateTo);
         row.style.display = show ? '' : 'none';
         if (show) visible++;
     });
@@ -65,7 +53,7 @@ function applyFilters() {
 }
 
 function toggleCheckAll(master) {
-    document.querySelectorAll('.row-check').forEach(function(cb) {
+    document.querySelectorAll('.row-check').forEach(function (cb) {
         var row = cb.closest('tr');
         if (row && row.style.display !== 'none') cb.checked = master.checked;
     });
@@ -73,72 +61,55 @@ function toggleCheckAll(master) {
 }
 
 function updateDeleteSelected() {
-    var checked = Array.from(document.querySelectorAll('.row-check:checked'));
-    var btn     = document.getElementById('btnDeleteSelected');
-    var cnt     = document.getElementById('selectedCount');
+    var checked = document.querySelectorAll('.row-check:checked');
+    var btn = document.getElementById('btnDeleteSelected');
+    var cnt = document.getElementById('selectedCount');
     if (btn) btn.style.display = checked.length > 0 ? 'inline-flex' : 'none';
-    if (cnt) cnt.textContent   = checked.length;
+    if (cnt) cnt.textContent = checked.length;
 }
 
 function deleteSelected() {
-    var ids = Array.from(document.querySelectorAll('.row-check:checked')).map(function(cb) { return cb.value; });
+    var ids = Array.from(document.querySelectorAll('.row-check:checked')).map(function (cb) { return cb.value; });
     if (!ids.length) return;
     window._deleteMode = 'selected';
-    window._deleteIds  = ids;
+    window._deleteIds = ids;
     document.getElementById('deleteModalMsg').textContent = 'Delete ' + ids.length + ' selected log(s)?';
     document.getElementById('deleteModal').classList.add('active');
 }
 
 function deleteAll() {
     window._deleteMode = 'all';
-    window._deleteIds  = null;
+    window._deleteIds = null;
     document.getElementById('deleteModalMsg').textContent = 'Delete ALL audit logs? This cannot be undone.';
     document.getElementById('deleteModal').classList.add('active');
 }
 
 function closeDeleteModal() {
-    document.getElementById('deleteModal').classList.remove('active');
-}
-
-function confirmDelete() {
-    if (typeof window.confirmDeleteLaravel === 'function') {
-        window.confirmDeleteLaravel();
-    }
-}
-
-function exportAudit() {
-    if (window.AUDIT_EXPORT_URL) {
-        window.open(window.AUDIT_EXPORT_URL, '_blank');
-    }
+    document.getElementById('deleteModal')?.classList.remove('active');
 }
 
 function showAuditToast(msg, type) {
-    type = type || 'success';
-    var existing = document.querySelector('.audit-toast');
-    if (existing) existing.remove();
+    document.querySelector('.audit-toast')?.remove();
     var t = document.createElement('div');
     t.className = 'audit-toast';
     t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;'
         + 'border-radius:8px;font-weight:600;display:flex;align-items:center;gap:8px;color:#fff;'
-        + 'background:' + (type === 'success' ? '#27ae60' : '#e74c3c');
-    t.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + msg;
+        + 'background:' + (type === 'error' ? '#e74c3c' : '#27ae60');
+    var icon = document.createElement('i');
+    icon.className = 'fas fa-' + (type === 'error' ? 'exclamation-circle' : 'check-circle');
+    t.appendChild(icon);
+    t.appendChild(document.createTextNode(' ' + msg));
     document.body.appendChild(t);
-    setTimeout(function() { t.remove(); }, 3500);
+    setTimeout(function () { t.remove(); }, 3500);
 }
 
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
     var modal = document.getElementById('deleteModal');
     if (modal && e.target === modal) closeDeleteModal();
 });
 
-// ── Pagination + type filtering: scoped partial update ──────────────
-// Switching pages or stat-pill filters stays inside the Audit Trail
-// module — it shouldn't do a full window.navigate() swap of the entire
-// .main-content (search box, filter panel, buttons and all), since that
-// visually resets/fades the whole page for what is really just a change
-// to the table's contents. Instead we fetch the same URL and splice in
-// only the two regions that actually change: #auditStatPills (counts +
-// active state) and #auditTableWrap (table + pagination).
+// ── Pagination and type pills ─────────────────────────────────
+// Fetches the page from AuditController::index() and replaces only #auditStatPills and #auditTableWrap.
 function auditPartialUpdate(url) {
     fetch(url.toString(), {
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -152,26 +123,25 @@ function auditPartialUpdate(url) {
             var doc = new DOMParser().parseFromString(html, 'text/html');
 
             ['auditStatPills', 'auditTableWrap'].forEach(function (id) {
-                var fresh   = doc.getElementById(id);
+                var fresh = doc.getElementById(id);
                 var current = document.getElementById(id);
                 if (fresh && current) current.replaceWith(fresh);
             });
 
             window.history.pushState({ url: url.toString() }, '', url.toString());
 
-            // Re-apply any live client-side search/date/module narrowing
-            // on top of the freshly-fetched rows.
+            // The client-side search/date/module filters are reset for the new rows.
             activeModule = 'all';
-            var searchEl = document.getElementById('searchInput');
-            if (searchEl) searchEl.value = '';
-            var dateFromEl = document.getElementById('dateFrom');
-            if (dateFromEl) dateFromEl.value = '';
-            var dateToEl = document.getElementById('dateTo');
-            if (dateToEl) dateToEl.value = '';
+            ['searchInput', 'dateFrom', 'dateTo'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.querySelectorAll('#moduleFilterWrap .filter-chip').forEach(function (c, i) {
+                c.classList.toggle('active', i === 0);
+            });
+            updateDeleteSelected();
         })
         .catch(function () {
-            // Only fall back to a real navigation on an actual network/server
-            // error — never as the normal path.
             window.location.href = url.toString();
         });
 }
@@ -186,11 +156,12 @@ function auditGoPage(page) {
 function auditFilterByType(type) {
     var url = new URL(window.location.href);
     url.searchParams.set('type', type);
-    url.searchParams.set('page', 1); // filtering changes the result set, so start back at page 1
+    url.searchParams.set('page', 1);
     auditPartialUpdate(url);
 }
 
-window.confirmDeleteLaravel = function () {
+// "Delete" button in the confirmation modal; posts to AuditController::destroy().
+function auditConfirmDelete() {
     var btn = document.getElementById('btnConfirmDelete');
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting…';
@@ -198,20 +169,24 @@ window.confirmDeleteLaravel = function () {
     var body = new URLSearchParams({
         _token: window.CSRF_TOKEN,
         ids: window._deleteMode === 'all' ? 'all' : (window._deleteIds || []).join(','),
-        source: 'all'
+        source: 'all',
     });
+
+    var done = function () {
+        closeDeleteModal();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+    };
 
     fetch(window.AUDIT_DELETE_URL, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString()
+        body: body.toString(),
     })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-            closeDeleteModal();
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+            done();
             if (data.success) {
                 showAuditToast(data.message, 'success');
                 setTimeout(function () { auditGoPage(1); }, 1000);
@@ -220,9 +195,7 @@ window.confirmDeleteLaravel = function () {
             }
         })
         .catch(function () {
-            closeDeleteModal();
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+            done();
             showAuditToast('Network error.', 'error');
         });
-};
+}

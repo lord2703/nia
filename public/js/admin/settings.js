@@ -1,6 +1,5 @@
-// public/js/admin/settings.js
-// Loaded globally — functions guard against running on the wrong pages
-// where the relevant DOM elements don't exist.
+// Admin Settings page (resources/views/admin/settings.blade.php). Loaded on every admin page,
+// so each function returns early when the Settings elements aren't present.
 
 document.addEventListener('DOMContentLoaded', function () {
     initNumberInputGuards();
@@ -8,17 +7,14 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(loadIrrigationAreas, 80);
 });
 
-// Re-load when AJAX navigation lands on the settings page
+// Re-run after navigate.js swaps a page in.
 document.addEventListener('page:loaded', function () {
-    initNumberInputGuards(); // re-attach to the freshly-rendered inputs
-    initDarkModeToggle(); // re-sync the checkbox + re-wire its listener on the freshly-rendered element
+    initNumberInputGuards();
+    initDarkModeToggle();
     setTimeout(loadIrrigationAreas, 80);
 });
 
-// ── Config (URLs + CSRF passed via data attributes) ────────────
-// GUARD: #settingsConfig only exists on the Settings page. Without this
-// check, calling these functions on other pages throws errors instead
-// of quietly doing nothing.
+// ── Endpoints and CSRF token from #settingsConfig (Settings page only) ──
 function getSettingsConfig() {
     var el = document.getElementById('settingsConfig');
     if (!el) return null;
@@ -37,18 +33,20 @@ function getSettingsConfig() {
 // ── Prevent negative number inputs ───────────────────────────
 function initNumberInputGuards() {
     document.querySelectorAll('input[type="number"]').forEach(function (inp) {
+        if (inp.dataset.nonNegative) return;
+        inp.dataset.nonNegative = '1';
         inp.addEventListener('input', function () {
             if (parseFloat(this.value) < 0) this.value = 0;
         });
     });
 }
 
-// ── Dark mode toggle (Appearance card) ───────────────────────
+// ── Dark mode toggle (Appearance card); layouts/admin.blade.php applies it on load ──
 function initDarkModeToggle() {
     var dm = localStorage.getItem('darkMode') === 'enabled';
     document.documentElement.classList.toggle('dark-mode', dm);
     var t = document.getElementById('darkModeToggle');
-    if (!t) return; // not on settings page
+    if (!t) return;
     t.checked = dm;
     t.addEventListener('change', function () {
         if (this.checked) {
@@ -74,13 +72,12 @@ function showSettingsToast(msg, type) {
     window._stTimer = setTimeout(function () { toast.className = ''; }, 3500);
 }
 
-// ── AJAX save — no page reload ────────────────────────────────
+// ── Save button → SettingController::save() ───────────────────
 function saveSettings() {
     var cfg = getSettingsConfig();
     if (!cfg) return;
 
-    // Catch blank/out-of-range values instantly (required/min/max/step on
-    // these inputs) instead of waiting on a round-trip to find out.
+    // Browser-side check of the required/min/max attributes before posting.
     var fieldsToCheck = ['s_org_name', 's_default_rate', 's_grace_period', 's_late_penalty', 's_fiscal_year'];
     for (var i = 0; i < fieldsToCheck.length; i++) {
         var el = document.getElementById(fieldsToCheck[i]);
@@ -124,9 +121,7 @@ function saveSettings() {
                 showSettingsToast(data.message || 'Settings saved.', 'success');
                 return;
             }
-            // Surface the first field-specific validation message Laravel
-            // returns (422 responses carry an `errors` object) rather than
-            // just the generic "The given data was invalid."
+            // 422 validation responses carry an "errors" object; show its first message.
             var firstError = data.errors ? Object.values(data.errors)[0][0] : null;
             showSettingsToast(firstError || data.message || 'Could not save settings.', 'error');
         })
@@ -140,7 +135,7 @@ function saveSettings() {
 // ── Irrigation Areas ──────────────────────────────────────────
 function loadIrrigationAreas() {
     var cfg = getSettingsConfig();
-    if (!cfg) return; // not on settings page
+    if (!cfg) return;
 
     var list = document.getElementById('areasList');
     if (!list) return;

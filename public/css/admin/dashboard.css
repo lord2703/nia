@@ -55,8 +55,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, rgba(10, 77, 140, 0.5) 0%, rgba(26, 92, 158, 0.4) 50%, rgba(46, 204, 113, 0.3) 100%),
-                url('/images/bg.jpg');
+    background: linear-gradient(135deg, rgba(10, 77, 140, 0.5) 0%, rgba(26, 92, 158, 0.4) 50%, rgba(46, 204, 113, 0.3) 100%), url('/images/bg.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -194,7 +193,6 @@ body {
     color: var(--text-dark);
     font-weight: 600;
 }
-
 
 .user-menu {
     position: relative;
@@ -695,8 +693,7 @@ html.dark-mode {
 }
 
 html.dark-mode .dashboard-background {
-    background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(30, 39, 46, 0.8) 50%, rgba(46, 204, 113, 0.2) 100%),
-                url('/images/bg.jpg');
+    background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(30, 39, 46, 0.8) 50%, rgba(46, 204, 113, 0.2) 100%), url('/images/bg.jpg');
 }
 
 html.dark-mode .sidebar {
@@ -826,10 +823,7 @@ html.dark-mode .filter-chip-sm.active {
     border-color: transparent;
 }
 
-/* ── Shared cross-page patterns (filter chips, pagination, empty states) ──
-   These class names are reused as-is across Farmers, Contributions, Audit,
-   Reports, and Users, so defining them once here covers every page instead
-   of repeating the same rule in five separate CSS files. */
+/* ── Shared components (filter chips, pagination, empty states) used by Farmers, Contributions, Audit, Reports and Users ── */
 html.dark-mode .section-title,
 html.dark-mode .card-title {
     color: #ecf0f1;
@@ -897,8 +891,6 @@ html.dark-mode .form-input {
     color: #ecf0f1;
     border-color: rgba(46, 204, 113, 0.25);
 }
-
-
 
 .sidebar-role-badge {
     display: inline-flex;
@@ -1024,7 +1016,9 @@ html.dark-mode .form-input {
     transition: all 0.3s ease;
 }
 
-.notif-bell-wrap:hover { color: var(--accent-green); }
+.notif-bell-wrap:hover {
+    color: var(--accent-green);
+}
 
 .notif-badge {
     position: absolute;
@@ -1058,15 +1052,17 @@ html.dark-mode .form-input {
     overflow: hidden;
 }
 
-.notif-bell-wrap.open .notif-dropdown { display: block; }
+.notif-bell-wrap.open .notif-dropdown {
+    display: block;
+}
 
 .notif-drop-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 14px 18px;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
-    background: linear-gradient(135deg, rgba(10,77,140,0.04), rgba(46,204,113,0.04));
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    background: linear-gradient(135deg, rgba(10, 77, 140, 0.04), rgba(46, 204, 113, 0.04));
 }
 
 .notif-drop-head h4 {
@@ -1104,7 +1100,7 @@ html.dark-mode .form-input {
     align-items: flex-start;
     gap: 10px;
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -1114,11 +1110,11 @@ html.dark-mode .form-input {
 }
 
 .notif-item-a:hover {
-    background: rgba(46,204,113,0.05);
+    background: rgba(46, 204, 113, 0.05);
 }
 
 .notif-item-a.unread {
-    background: rgba(52,152,219,0.08);
+    background: rgba(52, 152, 219, 0.08);
 }
 
 .notif-item-a.unread::before {
@@ -1154,7 +1150,7 @@ html.dark-mode .form-input {
     background: #2563eb;
     flex-shrink: 0;
     margin-top: 7px;
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.18);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 #notifDeleteBar {
@@ -1198,28 +1194,28 @@ html.dark-mode .form-input {
     justify-content: center;
     font-size: 14px;
     flex-shrink: 0;
-    background: rgba(46,204,113,0.12);
+    background: rgba(46, 204, 113, 0.12);
     color: #27ae60;
 }
 
 .notif-icon-a.new_registration {
-    background: rgba(52,152,219,0.12);
+    background: rgba(52, 152, 219, 0.12);
     color: #2980b9;
 }
 
 .notif-icon-a.approved {
-    background: rgba(46,204,113,0.12);
+    background: rgba(46, 204, 113, 0.12);
     color: #27ae60;
 }
 
 .notif-icon-a.rejected {
-    background: rgba(231,76,60,0.12); 
+    background: rgba(231, 76, 60, 0.12);
     color: #e74c3c;
 }
 
 .notif-icon-a.overdue_contribution,
 .notif-icon-a.pending_overdue_contribution {
-    background: rgba(243,156,18,0.12);
+    background: rgba(243, 156, 18, 0.12);
     color: #e67e22;
 }
 
@@ -1241,9 +1237,9 @@ html.dark-mode .form-input {
 
 .notif-drop-foot {
     padding: 10px 16px;
-    border-top: 1px solid rgba(0,0,0,0.06);
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
     text-align: center;
-    background: rgba(248,250,252,0.8);
+    background: rgba(248, 250, 252, 0.8);
 }
 
 .notif-drop-foot a {
@@ -1265,7 +1261,7 @@ html.dark-mode .form-input {
 
 .notif-empty i {
     font-size: 32px;
-    color: rgba(46,204,113,0.30);
+    color: rgba(46, 204, 113, 0.30);
     display: block;
     margin-bottom: 8px;
 }
@@ -1275,8 +1271,7 @@ html.dark-mode .form-input {
     margin: 0;
 }
 
-
-/* ── Compact sizing overrides (previously duplicated in shared.css) ── */
+/* ── Compact sizing overrides ── */
 .sidebar {
     display: flex;
     flex-direction: column;
@@ -1367,7 +1362,7 @@ html.dark-mode .form-input {
     color: #e74c3c;
 }
 
-/* ── Dashboard: quick links + chart/delinquency widgets (moved from dashboard.blade.php inline <style>) ── */
+/* ── Dashboard page: quick links, chart and delinquency widgets (admin/dashboard.blade.php, dashboard.js) ── */
 .quick-links-bar {
     display: flex;
     flex-wrap: wrap;

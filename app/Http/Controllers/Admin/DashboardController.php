@@ -27,17 +27,12 @@ class DashboardController extends Controller
 
         $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
 
-        // FIX: previously this only returned months that already had
-        // contribution records (via a plain groupBy), so with sparse
-        // data the "Last 6 Months" trend chart could show a single
-        // isolated point instead of an actual 6-point trend line.
-        // Now it always generates exactly 6 consecutive months and
-        // fills in ₱0 for any month with no recorded contributions.
+        // Last 6 months for the trend chart in dashboard.js; months with no payments show ₱0.
         $months = collect();
         for ($i = 5; $i >= 0; $i--) {
             $months->push([
-                'month_key'   => now()->subMonths($i)->format('Y-m'),
-                'month_label' => now()->subMonths($i)->format('M'),
+                'month_key'   => now()->startOfMonth()->subMonthsNoOverflow($i)->format('Y-m'),
+                'month_label' => now()->startOfMonth()->subMonthsNoOverflow($i)->format('M'),
             ]);
         }
 
@@ -47,7 +42,7 @@ class DashboardController extends Controller
                 DB::raw("COALESCE(SUM(amount), 0) as total")
             )
             ->where('status', 'Paid')
-            ->where('contribution_date', '>=', now()->subMonths(5)->startOfMonth())
+            ->where('contribution_date', '>=', now()->startOfMonth()->subMonthsNoOverflow(5))
             ->groupBy('month_key')
             ->get()
             ->keyBy('month_key');

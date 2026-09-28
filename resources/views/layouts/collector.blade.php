@@ -4,18 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <input type="hidden" id="sessionRole" value="collector">
     <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
 
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
 
-    {{--
-        FIX: Load ALL page CSS files upfront in the layout.
-        This way AJAX navigation never needs to inject/remove <link> tags —
-        all styles are always present regardless of which page is active.
-        The small overhead (~6 CSS files) is negligible.
-    --}}
-    <link rel="stylesheet" href="{{ asset('css/collector/dashboard.css') }}">
+    {{-- Every collector page stylesheet is loaded here so navigate.js can swap .page-body without touching <head>. --}}
+    <link rel="stylesheet" href="{{ asset('css/collector/base.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/contributions.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/farmers.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/overdue.css') }}">
@@ -23,15 +17,8 @@
     <link rel="stylesheet" href="{{ asset('css/collector/receipts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/record.css') }}">
     <link rel="stylesheet" href="{{ asset('css/collector/layout.css') }}">
-
-    {{--
-        @yield('styles') is kept ONLY for truly page-specific inline <style> blocks
-        (the small <style> snippets inside some blade files like pagination styles).
-        It no longer loads <link> tags — those are all above.
-    --}}
-    @yield('styles')
 </head>
-<body>
+<body data-role="collector" data-nav-target=".page-body">
 <div class="collector-bg"></div>
 <div class="collector-overlay"></div>
 
@@ -49,19 +36,14 @@
     </div>
 </main>
 
-{{--
-    FIX: All page JS loaded once in layout — functions are always available.
-    No need to re-inject scripts on AJAX navigation.
---}}
+{{-- Every collector page script is loaded here; each one re-initialises on the "page:loaded" event from navigate.js. --}}
 <script src="{{ asset('js/collector/contribution.js') }}"></script>
 <script src="{{ asset('js/collector/farmers.js') }}"></script>
 <script src="{{ asset('js/collector/overdue.js') }}"></script>
 <script src="{{ asset('js/collector/receipts.js') }}"></script>
 <script src="{{ asset('js/collector/record.js') }}"></script>
-<script src="{{ asset('js/collector/notification.js') }}"></script>
-<script src="{{ asset('js/collector/navigate.js') }}"></script>
+<script src="{{ asset('js/shared/notification.js') }}"></script>
+<script src="{{ asset('js/shared/navigate.js') }}"></script>
 <script src="{{ asset('js/collector/layout.js') }}"></script>
-
-@yield('scripts')
 </body>
 </html>

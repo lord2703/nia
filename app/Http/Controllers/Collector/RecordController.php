@@ -2,80 +2,67 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\AuditHelper;
+use App\Helpers\InvoiceHelper;
+use App\Helpers\ReceiptHelper;
 use App\Models\Contribution;
 use App\Models\Farmer;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 
 class RecordController extends Controller
 {
     public function index()
     {
-        $farmers       = Farmer::where('status', 'Active')->orderBy('name')->get();
+        $farmers       = Farmer::where('status', 'Active')->orderBy('name')->get(['farmer_id', 'name']);
         $pending_count = Contribution::where('status', 'Pending')->count();
         $overdue_count = Contribution::where('status', 'Overdue')->count();
 
         $today_count  = Contribution::whereDate('created_at', today())->count();
         $today_amount = Contribution::whereDate('created_at', today())->where('status', 'Paid')->sum('amount');
 
-        // FIX: this used to only look at the last Contribution row
-        // (Contribution::orderBy('id','desc')->value('receipt_no')), which
-        // had no idea a farmer registration (admin, collector, or public
-        // self-registration) might already have claimed that same C00X
-        // number, and would reissue an already-used number once the last
-        // contribution got deleted. Now pulls from the same persistent,
-        // non-reusable sequence used everywhere else in the app.
-        $next_receipt = \App\Helpers\ReceiptHelper::peekNext();
-        $next_invoice = \App\Helpers\InvoiceHelper::peekNext();
+        // Same persistent sequences used by admin Contributions and farmer registration.
+        $next_receipt = ReceiptHelper::peekNext();
+        $next_invoice = InvoiceHelper::peekNext();
 
-        $seasons = ['Wet Season', 'Dry Season'];
+        // Uploaded on the admin Settings page; shown when GCash is picked as the payment method.
+        $gcash_qr_image = SystemSetting::get('gcash_qr_image');
+
         return view('collector.record', compact(
-            'farmers',
-            'pending_count',
-            'overdue_count',
-            'today_count',
-            'today_amount',
-            'next_receipt',
-            'next_invoice',
-            'seasons'
+            'farmers', 'pending_count', 'overdue_count', 'today_count', 'today_amount',
+            'next_receipt', 'next_invoice', 'gcash_qr_image'
         ));
     }
 
+    // farmers.total_paid and the Payment Received email are handled by App\Observers\ContributionObserver.
     public function store(Request $request)
     {
-        $request->validate([
-            'receipt_no'        => 'required|unique:contributions,receipt_no',
-            'farmer_id'         => 'required',
-            'contribution_date' => 'required|date',
-            'amount'            => 'required|numeric|min:1',
-            'status'            => 'required|in:Paid,Pending,Overdue',
-        ]);
+        $data = $request->validate([
+            'receipt_no'        => ['required', 'string', 'max:20', 'unique:contributions,receipt_no'],
+            'invoice_no'        => ['nullable', 'string', 'max:20', 'unique:contributions,invoice_no'],
+            'farmer_id'         => ['required', 'exists:farmers,farmer_id'],
+            'contribution_date' => ['required', 'date'],
+            'amount'            => ['required', 'numeric', 'min:1'],
+            'status'            => ['required', 'in:Paid,Pending,Overdue'],
+            'payment_method'    => ['nullable', 'in:Cash,GCash'],
+            'cropping_season'   => ['nullable', 'string', 'max:50'],
+            'remarks'           => ['nullable', 'string'],
+        ], ['farmer_id.required' => 'Please select a farmer from the list.']);
 
-        Contribution::create([
-            'receipt_no'        => $request->receipt_no,
-            'invoice_no'        => $request->invoice_no,
-            'farmer_id'         => $request->farmer_id,
-            'contribution_date' => $request->contribution_date,
-            'amount'            => $request->amount,
-            'status'            => $request->status,
-            'payment_method'    => $request->payment_method ?: null,
-            'cropping_season'   => $request->cropping_season ?: null,
-            'remarks'           => $request->remarks ?: null,
-        ]);
+        $contribution = Contribution::create($data + ['recorded_by' => Session::get('admin_id')]);
 
-        // FIX: retire the number the moment it's actually used, so the
-        // floor advances and this same C00X can never be handed out again
-        // — matching how farmer registration already retires its receipt.
-        \App\Helpers\ReceiptHelper::retire($request->receipt_no);
-        \App\Helpers\InvoiceHelper::retire($request->invoice_no);
+        ReceiptHelper::retire($contribution->receipt_no);
+        InvoiceHelper::retire($contribution->invoice_no);
 
-        if ($request->status === 'Paid') {
-            Farmer::where('farmer_id', $request->farmer_id)
-                  ->increment('total_paid', $request->amount);
-        }
+        AuditHelper::log('Add Contribution', 'Contributions',
+            "Recorded payment receipt {$contribution->receipt_no} for farmer {$contribution->farmer_id}, "
+                . "amount ₱{$contribution->amount}, status {$contribution->status}",
+            Session::get('admin_id'));
 
         return redirect()->route('collector.record.index', [
             'msg'           => 'success',
-            'saved_receipt' => $request->receipt_no,
+            'saved_receipt' => $contribution->receipt_no,
         ]);
     }
 }

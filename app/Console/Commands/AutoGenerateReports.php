@@ -7,13 +7,9 @@ use App\Models\SystemSetting;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
+// Scheduled daily in routes/console.php; only acts on the 1st of the month.
 class AutoGenerateReports extends Command
 {
-    /**
-     * --force lets you test this from the CLI without waiting for the 1st
-     * of the month, and without it silently no-op'ing because it already
-     * ran this month.
-     */
     protected $signature = 'reports:auto-generate {--force : Run even if it is not the 1st of the month or already ran this month}';
 
     protected $description = "Generate the Monthly Collection Report for the previous month, if 'Auto-generate Monthly Reports' is enabled in Settings";
@@ -40,8 +36,7 @@ class AutoGenerateReports extends Command
             }
         }
 
-        // The report covers the just-finished calendar month, not the
-        // current (barely-started) one.
+        // Covers the previous calendar month.
         $periodFrom = $today->copy()->subMonthNoOverflow()->startOfMonth()->toDateString();
         $periodTo   = $today->copy()->subMonthNoOverflow()->endOfMonth()->toDateString();
 
@@ -55,15 +50,11 @@ class AutoGenerateReports extends Command
             ->whereBetween('contribution_date', [$periodFrom, $periodTo])
             ->sum('amount');
 
-        // Same bookkeeping the manual "Generate" button already does — this
-        // is what makes the Reports page's "Last: ..." timestamp update and
-        // is what an admin actually sees change after this runs.
+        // Same keys ReportController::generate() writes; the Reports page shows it as "Last: ...".
         SystemSetting::set('report_last_gen_monthly_collection', now()->format('Y-m-d H:i:s'));
         SystemSetting::set($alreadyRanKey, $thisMonthKey);
 
-        // performedBy is null (no admin was logged in — this ran on a
-        // schedule) — AuditController already renders a null performer as
-        // "System" in the Audit Trail table.
+        // performed_by is null, which the Audit Trail shows as "System".
         AuditHelper::log(
             'Generate Report',
             'Reports',

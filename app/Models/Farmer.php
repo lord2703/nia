@@ -15,9 +15,4 @@ class Farmer extends Model
     {
         return $this->hasMany(Contribution::class, 'farmer_id', 'farmer_id');
     }
-
-    public function portalUser()
-    {
-        return $this->hasOne(AdminUser::class, 'farmer_id', 'farmer_id');
-    }
 }

@@ -20,7 +20,7 @@
         <i class="fas fa-users"></i> All Farmers
     </a>
     @if(isset($pending_reg_count) && $pending_reg_count > 0)
-    <a href="{{ route('admin.farmers.index') }}?tab=pending" class="quick-link-btn orange">
+    <a href="{{ route('admin.farmers.index', ['tab' => 'pending']) }}" class="quick-link-btn orange">
         <i class="fas fa-hourglass-half"></i> Pending Registrations
         <span class="nav-badge-red">{{ $pending_reg_count }}</span>
     </a>
@@ -29,12 +29,12 @@
         <i class="fas fa-coins"></i> All Contributions
     </a>
     @if($overdue_count > 0)
-    <a href="{{ route('admin.contributions.index') }}?filter=Overdue" class="quick-link-btn red">
+    <a href="{{ route('admin.contributions.index', ['status' => 'Overdue']) }}" class="quick-link-btn red">
         <i class="fas fa-exclamation-circle"></i> Overdue ({{ $overdue_count }})
     </a>
     @endif
     @if($pending_count > 0)
-    <a href="{{ route('admin.contributions.index') }}?filter=Pending" class="quick-link-btn orange">
+    <a href="{{ route('admin.contributions.index', ['status' => 'Pending']) }}" class="quick-link-btn orange">
         <i class="fas fa-clock"></i> Pending ({{ $pending_count }})
     </a>
     @endif
@@ -76,7 +76,7 @@
         </div>
         <div class="stat-icon blue"><i class="fas fa-chart-line"></i></div>
     </div>
-    <div class="stat-card" onclick="window.location='{{ route('admin.contributions.index') }}?filter=Overdue'">
+    <div class="stat-card" onclick="window.location='{{ route('admin.contributions.index', ['status' => 'Overdue']) }}'">
         <div class="stat-content">
             <div class="stat-label">Delinquent Accounts</div>
             <div class="stat-value">{{ count($delinquents) }}</div>
@@ -109,7 +109,7 @@
 <div class="delinquent-card">
     <div class="delinquent-card-header">
         <div class="delinquent-card-title">Delinquent Contributions</div>
-        <a href="{{ route('admin.contributions.index') }}?filter=Overdue">
+        <a href="{{ route('admin.contributions.index', ['status' => 'Overdue']) }}">
             <i class="fas fa-external-link-alt"></i> View All
         </a>
     </div>
@@ -140,10 +140,10 @@
                     <td class="amount">&#8369;{{ number_format($row->amount, 2) }}</td>
                     <td>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                            <a href="{{ route('admin.farmers.index') }}?search={{ $row->farmer_id }}" class="action-link view-farmer">
+                            <a href="{{ route('admin.farmers.index', ['search' => $row->farmer_id]) }}" class="action-link view-farmer">
                                 <i class="fas fa-user"></i> Farmer
                             </a>
-                            <a href="{{ route('admin.contributions.index') }}?search={{ $row->farmer_id }}" class="action-link view-contrib">
+                            <a href="{{ route('admin.contributions.index', ['search' => $row->farmer_id]) }}" class="action-link view-contrib">
                                 <i class="fas fa-coins"></i> Contributions
                             </a>
                         </div>

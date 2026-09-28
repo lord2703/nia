@@ -13,58 +13,48 @@ use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $users      = AdminUser::orderBy('created_at', 'desc')->get();
-        $all_areas  = IrrigationArea::where('status', 'active')->get();
-        $area_codes = $all_areas->pluck('area_code')->toArray();
+        $users     = AdminUser::orderBy('created_at', 'desc')->get();
+        $all_areas = IrrigationArea::where('status', 'active')->orderBy('area_code')->get();
 
         $areas_map = CollectorArea::all()
             ->groupBy('collector_id')
             ->mapWithKeys(fn($rows, $collectorId) => [
-                (int) $collectorId => $rows->pluck('area_code')->toArray()
+                (int) $collectorId => $rows->pluck('area_code')->toArray(),
             ]);
 
-        $active_tab = 'users';
-
-        return view('admin.users', compact(
-            'users', 'all_areas', 'area_codes', 'areas_map', 'active_tab'
-        ));
+        return view('admin.users', compact('users', 'all_areas', 'areas_map'));
     }
 
     public function store(Request $request)
     {
-        $adminId    = Session::get('admin_id');
-        $validRoles = ['admin', 'collector'];
-        $validStats = ['active', 'inactive', 'suspended'];
-
-        if (!in_array($request->role, $validRoles) || !in_array($request->status, $validStats)) {
-            return redirect()->route('admin.users.index', ['err' => 'invalid']);
-        }
-
-        $dup = AdminUser::where('username', $request->username)
-            ->orWhere('email', $request->email)->exists();
-        if ($dup) return redirect()->route('admin.users.index', ['err' => 'duplicate']);
-
-        $user = AdminUser::create([
-            'username'  => $request->username,
-            'password'  => Hash::make($request->password),
-            'full_name' => $request->full_name,
-            'email'     => $request->email,
-            'role'      => $request->role,
-            'status'    => $request->status,
+        $adminId = Session::get('admin_id');
+        $data = $request->validate([
+            'username'  => ['required', 'string', 'min:4', 'max:50', 'unique:admin_users,username'],
+            'full_name' => ['required', 'string', 'max:100'],
+            'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email'],
+            'password'  => ['required', 'string', 'min:8'],
+            'role'      => ['required', 'in:admin,collector'],
+            'status'    => ['required', 'in:active,inactive,suspended'],
+            'areas'     => ['nullable', 'array'],
+            'areas.*'   => ['exists:irrigation_areas,area_code'],
         ]);
 
-        if ($request->role === 'collector' && $request->areas) {
-            foreach ((array)$request->areas as $ac) {
-                CollectorArea::firstOrCreate(['collector_id' => $user->id, 'area_code' => $ac]);
-            }
-        }
+        $user = AdminUser::create([
+            'username'  => $data['username'],
+            'password'  => Hash::make($data['password']),
+            'full_name' => $data['full_name'],
+            'email'     => $data['email'],
+            'role'      => $data['role'],
+            'status'    => $data['status'],
+        ]);
 
-        $areas_str = $request->areas ? implode(', ', (array)$request->areas) : 'none';
+        $areas = $this->syncAreas($user->id, $data['role'], $data['areas'] ?? []);
+
         AuditHelper::log('Add User', 'Users',
-            "Created user: {$request->username} ({$request->role}, status: {$request->status}" .
-            ($request->role === 'collector' ? ", areas: $areas_str" : '') . ')',
+            "Created user: {$user->username} ({$user->role}, status: {$user->status}"
+                . ($user->role === 'collector' ? ', areas: ' . ($areas ? implode(', ', $areas) : 'none') : '') . ')',
             $adminId);
 
         return redirect()->route('admin.users.index', ['msg' => 'added']);
@@ -72,35 +62,51 @@ class UserController extends Controller
 
     public function update(Request $request)
     {
-        $adminId = Session::get('admin_id');
-        $uid     = (int)$request->id;
+        $adminId = (int) Session::get('admin_id');
+        $user    = AdminUser::find((int) $request->input('id'));
+        if (!$user) {
+            return redirect()->route('admin.users.index');
+        }
 
-        $user = AdminUser::find($uid);
-        if (!$user) return redirect()->route('admin.users.index');
+        $data = $request->validate([
+            'full_name' => ['required', 'string', 'max:100'],
+            'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email,' . $user->id],
+            'password'  => ['nullable', 'string', 'min:8'],
+            'role'      => ['required', 'in:admin,collector'],
+            'status'    => ['required', 'in:active,inactive,suspended'],
+            'areas'     => ['nullable', 'array'],
+            'areas.*'   => ['exists:irrigation_areas,area_code'],
+        ]);
 
-        $data = [
-            'full_name' => $request->full_name,
-            'email'     => $request->email,
-            'role'      => $request->role,
-            'status'    => $request->status,
+        // An admin editing their own account keeps their role and active status,
+        // otherwise AdminMiddleware would lock them out mid-session.
+        $isSelf = $user->id === $adminId;
+        if ($isSelf) {
+            $data['role']   = $user->role;
+            $data['status'] = 'active';
+        }
+
+        $update = [
+            'full_name' => $data['full_name'],
+            'email'     => $data['email'],
+            'role'      => $data['role'],
+            'status'    => $data['status'],
         ];
-        if ($request->password) {
-            $data['password'] = Hash::make($request->password);
+        if (!empty($data['password'])) {
+            $update['password'] = Hash::make($data['password']);
         }
-        $user->update($data);
+        $user->update($update);
 
-        CollectorArea::where('collector_id', $uid)->delete();
-        if ($request->role === 'collector' && $request->areas) {
-            foreach ((array)$request->areas as $ac) {
-                CollectorArea::firstOrCreate(['collector_id' => $uid, 'area_code' => $ac]);
-            }
+        if ($isSelf) {
+            Session::put('admin_name', $user->full_name);
         }
 
-        $areas_str = $request->areas ? implode(', ', (array)$request->areas) : 'none';
-        $pw_note   = $request->password ? ', password changed' : '';
+        $areas = $this->syncAreas($user->id, $user->role, $data['areas'] ?? []);
+
         AuditHelper::log('Edit User', 'Users',
-            "Updated user ID $uid: {$request->full_name} ({$request->role}, status: {$request->status}" .
-            ($request->role === 'collector' ? ", areas: $areas_str" : '') . $pw_note . ')',
+            "Updated user ID {$user->id}: {$user->full_name} ({$user->role}, status: {$user->status}"
+                . ($user->role === 'collector' ? ', areas: ' . ($areas ? implode(', ', $areas) : 'none') : '')
+                . (!empty($data['password']) ? ', password changed' : '') . ')',
             $adminId);
 
         return redirect()->route('admin.users.index', ['msg' => 'updated']);
@@ -108,17 +114,35 @@ class UserController extends Controller
 
     public function destroy(Request $request)
     {
-        $adminId = Session::get('admin_id');
-        $delId   = (int)$request->id;
+        $adminId = (int) Session::get('admin_id');
+        $delId   = (int) $request->input('id');
 
         if ($delId !== $adminId) {
-            $u = AdminUser::find($delId);
-            AdminUser::destroy($delId);
-            AuditHelper::log('Delete User', 'Users',
-                "Deleted user ID $delId" . ($u ? ": {$u->username} ({$u->role})" : ''),
-                $adminId);
+            $user = AdminUser::find($delId);
+            if ($user) {
+                $user->delete();
+                AuditHelper::log('Delete User', 'Users',
+                    "Deleted user ID {$delId}: {$user->username} ({$user->role})",
+                    $adminId);
+            }
         }
 
         return redirect()->route('admin.users.index', ['msg' => 'deleted']);
+    }
+
+    // Collector area assignments shown in the Users table; admins have none.
+    private function syncAreas(int $userId, string $role, array $areas): array
+    {
+        CollectorArea::where('collector_id', $userId)->delete();
+
+        if ($role !== 'collector') {
+            return [];
+        }
+
+        foreach (array_unique($areas) as $areaCode) {
+            CollectorArea::create(['collector_id' => $userId, 'area_code' => $areaCode]);
+        }
+
+        return array_values(array_unique($areas));
     }
 }

@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
 
         DB::table('admin_users')->insert([
             [
-            //admin account para sa testing
+            // Default admin account
                 'username'   => 'admin',
                 'password'   => Hash::make('admin123'),
                 'full_name'  => 'System Administrator',
@@ -31,7 +31,7 @@ class UserSeeder extends Seeder
                 'last_login' => null,
             ],
 
-            //collectors account para sa testing
+            // Default collector accounts
             [
                 'username'   => 'collector1',
                 'password'   => Hash::make('collector123'),

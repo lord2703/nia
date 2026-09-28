@@ -1,15 +1,11 @@
-{{-- ============================================================
-     settings.blade.php
-============================================================ --}}
 @extends('layouts.admin')
 @section('title','Settings')
+@section('page_title','Settings')
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/admin/settings.css') }}">
 
-{{-- URLs from Laravel, passed via data attributes so they survive AJAX
-     navigation (this element lives inside .main-content, unlike a
-     @section('scripts') block, which does not get swapped in). --}}
+{{-- Endpoints read by getSettingsConfig() in settings.js. --}}
 <div id="settingsConfig" style="display:none;"
      data-save-url="{{ route('admin.settings.save') }}"
      data-areas-get-url="{{ route('admin.settings.areas.get') }}"
@@ -20,7 +16,7 @@
      data-gcash-qr-remove-url="{{ route('admin.settings.gcashQr.remove') }}"
      data-csrf="{{ csrf_token() }}"></div>
 
-{{-- Toast (replaces the page-reload msg) --}}
+{{-- Filled by showSettingsToast() in settings.js. --}}
 <div id="settingsToast">
     <i id="settingsToastIcon" class="fas fa-check-circle"></i>
     <span id="settingsToastMsg"></span>
@@ -29,7 +25,7 @@
 <section class="settings-section">
     <div class="section-header">
         <h2 class="section-title">Settings</h2>
-        {{-- button calls AJAX save — no form submit, no page reload --}}
+        {{-- saveSettings() posts every field below to SettingController::save(). --}}
         <button type="button" class="btn-save-settings" id="btnSaveSettings" onclick="saveSettings()">
             <i class="fas fa-save"></i> Save Changes
         </button>
@@ -42,7 +38,7 @@
                 <i class="fas fa-exclamation-circle"></i> {{ $delinquent_count }} farmer(s) below expected rate (&#8369;{{ number_format($default_rate,2) }}/ha)
             </div>
         </a>
-        <a href="{{ route('admin.contributions.index') }}?filter=Overdue" style="text-decoration:none;">
+        <a href="{{ route('admin.contributions.index', ['status' => 'Pending']) }}" style="text-decoration:none;">
             <div class="impact-pill {{ $overdue_grace_count>0?'orange':'green' }}">
                 <i class="fas fa-clock"></i> {{ $overdue_grace_count }} pending past {{ $grace_period }}-day grace period
             </div>
@@ -120,8 +116,8 @@
         </div>
         <div class="card-body">
             @foreach([
-                ['email_notifications', 'tog_email',      'Email Notifications',           'Receive email alerts for important system events'],
-                ['payment_reminders',  'tog_reminders',   'Payment Reminders',             'Send automated reminders when contributions approach the grace period'],
+                ['email_notifications', 'tog_email',      'Email Notifications',           'Email farmers their payment receipts and registration results'],
+                ['payment_reminders',  'tog_reminders',   'Payment Reminders',             'Email farmers a weekly reminder about their overdue contributions'],
                 ['delinquency_alerts', 'tog_delinquency', 'Delinquency Alerts',            'Get notified when accounts become overdue past the grace period'],
                 ['auto_reports',       'tog_auto_reports','Auto-generate Monthly Reports', 'Automatically queue a Monthly Collection Report on the 1st of each month'],
             ] as [$key, $inputId, $title, $desc])
@@ -159,7 +155,7 @@
         </div>
     </div>
 
-    {{-- Irrigation Areas (AJAX — no form needed) --}}
+    {{-- Irrigation Areas: listed and edited through the settings.areas.* routes by settings.js --}}
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">Irrigation Areas</h3>
@@ -193,8 +189,7 @@
         </div>
     </div>
 
-    {{-- GCash QR Code (AJAX upload — stored as base64 in the DB, not a
-         file, since this app runs on Vercel's ephemeral filesystem) --}}
+    {{-- GCash QR Code: uploaded by uploadGcashQr() in settings.js, shown in admin Contributions and collector Record Payment --}}
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">GCash Payment QR Code</h3>

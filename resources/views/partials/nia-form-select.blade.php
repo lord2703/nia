@@ -14,9 +14,8 @@
 @php
     $sId      = $id ?? $name;
     $sReq     = $required ?? false;
-    $sDefault = $default  ?? '';
+    $sDefault = old($name, $default ?? '');
     $sSpan    = $span     ?? null;
-    // $options MUST be passed — if missing, blade will error. Always pass it.
 @endphp
 <div style="display:flex;flex-direction:column;gap:4px;{{ $sSpan ? 'grid-column:span '.$sSpan.';' : '' }}">
     <label for="{{ $sId }}" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">

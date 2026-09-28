@@ -2,10 +2,6 @@
 @section('title', 'Overdue')
 @section('page_title', 'Overdue Accounts')
 
-{{-- No @section('styles') — overdue.css loaded in layout.
-     All previously-inline CSS moved to public/css/collector/overdue.css
-     All previously-inline JS moved to public/js/collector/overdue.js --}}
-
 @section('content')
 @if(request('msg'))
 <div id="pageToast" style="position:fixed;top:80px;right:24px;background:#27ae60;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600;display:flex;align-items:center;gap:8px;">
@@ -20,8 +16,6 @@
 @endif
 
 <section class="overdue-section">
-    {{-- Title removed — already shown in top-bar --}}
-
     <!-- Stats -->
     <div class="stats-grid">
         <div class="stat-card">
@@ -75,9 +69,9 @@
 
     <div id="areaFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_area==='' ? 'active':'' }}" onclick="overdueSetArea('',this)">All Areas</button>
+            <button class="filter-chip {{ $filter_area==='' ? 'active':'' }}" onclick="overdueSetArea('')">All Areas</button>
             @foreach($areas as $a)
-            <button class="filter-chip {{ $filter_area===$a ? 'active':'' }}" onclick="overdueSetArea('{{ $a }}',this)">{{ $a }}</button>
+            <button class="filter-chip {{ $filter_area===$a ? 'active':'' }}" onclick="overdueSetArea(this.dataset.area)" data-area="{{ $a }}">{{ $a }}</button>
             @endforeach
         </div>
     </div>
@@ -128,7 +122,7 @@
                                     <i class="fas fa-clock"></i>
                                 </button>
                                 <button class="btn-icon btn-icon-delete" title="Delete"
-                                    onclick='overdueConfirmDelete({{ $r->id }}, "{{ $r->receipt_no }}")'>
+                                    onclick='overdueConfirmDelete({{ $r->id }}, @json($r->receipt_no))'>
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -149,7 +143,7 @@
 </section>
 
 <!-- MARK PAID MODAL -->
-<div class="modal-overlay" id="markPaidModal">
+<div class="modal-overlay" id="markPaidModal" onclick="if(event.target===this)overdueCloseModal('markPaidModal')">
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-check-circle"></i> Mark as Paid</h3>
@@ -158,8 +152,6 @@
     <form method="POST" action="{{ route('collector.overdue.markPaid') }}">
         @csrf
         <input type="hidden" name="id" id="mp_id">
-        <input type="hidden" name="farmer_id" id="mp_farmer_id">
-        <input type="hidden" name="amount" id="mp_amount">
         <div class="modal-body" style="padding:18px 22px;">
             <p style="font-size:14px;color:#2c3e50;margin-bottom:14px;">
                 Mark receipt <strong id="mp_receipt" style="color:#27ae60;"></strong> as Paid?
@@ -169,9 +161,7 @@
                 <select name="payment_method" id="mp_method" class="form-select">
                     <option value="">— Select Method —</option>
                     <option value="Cash">Cash</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
                     <option value="GCash">GCash</option>
-                    
                 </select>
             </div>
         </div>

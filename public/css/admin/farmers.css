@@ -166,11 +166,6 @@
     z-index: 1;
 }
 
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
 .data-table thead {
     background: linear-gradient(135deg, #0a4d8c, #1e5fa8);
 }
@@ -616,7 +611,8 @@ td.amount {
         justify-content: center;
     }
 }
-/* Dark mode (Farmers-specific pieces not covered by shared rules in dashboard.css) */
+
+/* Dark mode: Farmers page */
 html.dark-mode .quick-tab-btn {
     background: rgba(44, 62, 80, 0.8);
     color: #bdc3c7;
@@ -633,16 +629,14 @@ html.dark-mode .form-section-title {
     border-bottom-color: rgba(46, 204, 113, 0.2);
 }
 
-/* Dark mode: outlined buttons missed in the earlier pass */
+/* Dark mode: outlined filter buttons */
 html.dark-mode .btn-filter {
     background: rgba(44, 62, 80, 0.8);
     color: #5dade2;
     border-color: #5dade2;
 }
 
-/* Card wrapper for the Farmers toolbar row and table area — was previously
-   inline-styled directly in the blade file, which meant no CSS rule
-   (dark-mode or otherwise) could ever reach it. Converted to a class. */
+/* Card wrapper for the Farmers tab bar and table (admin/farmers.blade.php) */
 .farmers-card {
     background: rgba(255, 255, 255, 0.97);
     border-radius: 14px;

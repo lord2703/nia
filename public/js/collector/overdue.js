@@ -1,6 +1,4 @@
-// ============================================================
-// FILE: public/js/collector/overdue.js
-// ============================================================
+// Collector Overdue page (collector/overdue.blade.php). Actions post to Collector\OverdueController.
 
 function overdueCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');
@@ -12,62 +10,64 @@ function overdueToggleEl(id) {
     el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
 }
 
+// Search and dates narrow the rows already on the page.
 function overdueApplyFilters() {
-    var search   = (document.getElementById('searchInput')?.value || '').toUpperCase();
+    var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
     var dateFrom = document.getElementById('dateFrom')?.value || '';
-    var dateTo   = document.getElementById('dateTo')?.value   || '';
-    document.querySelectorAll('#overdueTable tbody tr').forEach(function(row) {
+    var dateTo = document.getElementById('dateTo')?.value || '';
+    document.querySelectorAll('#overdueTable tbody tr[data-date]').forEach(function (row) {
         var date = row.dataset.date || '';
-        var match = (!search || row.textContent.toUpperCase().includes(search));
-        var dm = true;
-        if (dateFrom) dm = dm && (date >= dateFrom);
-        if (dateTo)   dm = dm && (date <= dateTo);
-        row.style.display = (match && dm) ? '' : 'none';
+        var show = (!search || row.textContent.toUpperCase().includes(search))
+            && (!dateFrom || date >= dateFrom)
+            && (!dateTo || date <= dateTo);
+        row.style.display = show ? '' : 'none';
     });
 }
 
 function overdueClearDateFilter() {
-    var f = document.getElementById('dateFrom');
-    var t = document.getElementById('dateTo');
-    if (f) f.value = '';
-    if (t) t.value = '';
+    ['dateFrom', 'dateTo'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+    });
     overdueApplyFilters();
 }
 
-document.addEventListener('click', function(e) {
-    var m = document.getElementById('markPaidModal');
-    if (m && e.target === m) m.classList.remove('active');
-});
-
-// ── Area filter (server-side — reloads with ?area= to re-fetch filtered data) ──
-function overdueSetArea(area, btn) {
+// Area chips reload the list with ?area= (filtered on the server).
+function overdueSetArea(area) {
     var url = new URL(window.location.href);
     if (area) url.searchParams.set('area', area);
     else url.searchParams.delete('area');
-    url.searchParams.delete('page');
-    window.location.href = url.toString();
+    if (typeof window.navigate === 'function') {
+        window.navigate(url.toString(), true);
+    } else {
+        window.location.href = url.toString();
+    }
 }
 
-// ── Mark as Paid modal ──────────────────────────────────────────
 function overdueOpenMarkPaid(r) {
-    document.getElementById('mp_id').value        = r.id;
-    document.getElementById('mp_farmer_id').value = r.farmer_id;
-    document.getElementById('mp_amount').value    = r.amount;
+    document.getElementById('mp_id').value = r.id;
     document.getElementById('mp_receipt').textContent = r.receipt_no;
-    document.getElementById('mp_method').value    = '';
+    document.getElementById('mp_method').value = r.payment_method || '';
     document.getElementById('markPaidModal')?.classList.add('active');
 }
 
-// ── Move to Pending ───────────────────────────────────────────────
 function overdueMarkPending(id) {
     if (!confirm('Move this record back to Pending?')) return;
     document.getElementById('pf_id').value = id;
     document.getElementById('pendingForm').submit();
 }
 
-// ── Delete ──────────────────────────────────────────────────────
 function overdueConfirmDelete(id, receipt) {
     if (!confirm('Delete receipt ' + receipt + '? This cannot be undone.')) return;
     document.getElementById('df_id').value = id;
     document.getElementById('deleteForm').submit();
 }
+
+document.addEventListener('click', function (e) {
+    var m = document.getElementById('markPaidModal');
+    if (m && e.target === m) m.classList.remove('active');
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') overdueCloseModal('markPaidModal');
+});

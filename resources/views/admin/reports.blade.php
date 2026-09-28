@@ -1,5 +1,6 @@
 @extends('layouts.admin')
 @section('title','Reports')
+@section('page_title','Reports')
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/admin/reports.css') }}">
@@ -38,7 +39,7 @@
                     @else {{ date('M d, Y H:i', strtotime($r['last_gen'])) }}
                     @endif
                 </span>
-                <button class="btn-generate" onclick="openGenerateModal('{{ $r['id'] }}','{{ addslashes($r['title']) }}')">
+                <button class="btn-generate" onclick="openGenerateModal('{{ $r['id'] }}', this.dataset.title)" data-title="{{ $r['title'] }}">
                     <i class="fas fa-play" style="color:white;"></i> Generate
                 </button>
             </div>
@@ -55,15 +56,14 @@
 </section>
 
 {{-- BACKDROP --}}
-<div id="rptOverlay" onclick="document.getElementById('rptOverlay').style.display='none';document.getElementById('rptBox').style.display='none';"></div>
+<div id="rptOverlay" onclick="reportsCloseModal()"></div>
 
 {{-- MODAL BOX --}}
 <div id="rptBox" role="dialog" aria-modal="true" aria-labelledby="rptTitle">
     <div class="rpt-header">
         <h3><i class="fas fa-file-alt"></i><span id="rptTitle">Generate Report</span></h3>
-        {{-- FIX: proper X close button with inline direct style manipulation --}}
         <button type="button" class="rpt-close" aria-label="Close"
-            onclick="document.getElementById('rptOverlay').style.display='none';document.getElementById('rptBox').style.display='none';">
+            onclick="reportsCloseModal()">
             <i class="fas fa-times"></i>
         </button>
     </div>
@@ -121,7 +121,7 @@
 
             <div class="rpt-footer">
                 <button type="button" class="rpt-cancel"
-                    onclick="document.getElementById('rptOverlay').style.display='none';document.getElementById('rptBox').style.display='none';">
+                    onclick="reportsCloseModal()">
                     <i class="fas fa-times"></i> Cancel
                 </button>
                 <button type="submit" id="genBtn" class="rpt-submit">

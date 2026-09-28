@@ -2,108 +2,116 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\AuditHelper;
 use App\Models\Contribution;
-use App\Models\Farmer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 
 class OverdueController extends Controller
 {
     public function index(Request $request)
     {
-        $filter_area = $request->input('area','');
-        $filter_from = $request->input('from','');
-        $filter_to   = $request->input('to','');
-        $search      = trim($request->input('search',''));
+        $filter_area = (string) $request->input('area', '');
+        $filter_from = (string) $request->input('from', '');
+        $filter_to   = (string) $request->input('to', '');
+        $search      = trim((string) $request->input('search', ''));
 
         $query = DB::table('contributions as c')
-            ->leftJoin('farmers as f','c.farmer_id','=','f.farmer_id')
-            ->select('c.*','f.name as farmer_name','f.contact as farmer_contact','f.irrigation_area')
-            ->where('c.status','Overdue');
+            ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
+            ->select('c.*', 'f.name as farmer_name', 'f.contact as farmer_contact', 'f.irrigation_area')
+            ->where('c.status', 'Overdue');
 
-        if ($filter_area) $query->where('f.irrigation_area',$filter_area);
-        if ($filter_from) $query->where('c.contribution_date','>=',$filter_from);
-        if ($filter_to)   $query->where('c.contribution_date','<=',$filter_to);
+        if ($filter_area) $query->where('f.irrigation_area', $filter_area);
+        if ($filter_from) $query->where('c.contribution_date', '>=', $filter_from);
+        if ($filter_to)   $query->where('c.contribution_date', '<=', $filter_to);
         if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('c.receipt_no','like',"%$search%")
-                  ->orWhere('f.name','like',"%$search%")
-                  ->orWhere('c.farmer_id','like',"%$search%");
+            $like = '%' . addcslashes($search, '%_\\') . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('c.receipt_no', 'like', $like)
+                  ->orWhere('f.name', 'like', $like)
+                  ->orWhere('c.farmer_id', 'like', $like);
             });
         }
 
-        $overdue_list = $query->orderBy('c.contribution_date','asc')->get();
+        $overdue_list = $query->orderBy('c.contribution_date', 'asc')->get();
 
-        $total_overdue_amount  = Contribution::where('status','Overdue')->sum('amount');
-        $total_overdue_records = Contribution::where('status','Overdue')->count();
-        $total_farmers_overdue = Contribution::where('status','Overdue')->distinct('farmer_id')->count('farmer_id');
-        $highest_overdue       = Contribution::where('status','Overdue')->max('amount') ?? 0;
-        $pending_count         = Contribution::where('status','Pending')->count();
-        $overdue_count         = Contribution::where('status','Overdue')->count();
+        $overdue = Contribution::where('status', 'Overdue');
+        $total_overdue_amount  = (clone $overdue)->sum('amount');
+        $total_overdue_records = (clone $overdue)->count();
+        $total_farmers_overdue = (clone $overdue)->distinct('farmer_id')->count('farmer_id');
+        $highest_overdue       = (clone $overdue)->max('amount') ?? 0;
+        $pending_count         = Contribution::where('status', 'Pending')->count();
+        $overdue_count         = $total_overdue_records;
 
         $areas = DB::table('contributions as c')
-            ->leftJoin('farmers as f','c.farmer_id','=','f.farmer_id')
-            ->where('c.status','Overdue')->whereNotNull('f.irrigation_area')
-            ->distinct()->pluck('f.irrigation_area');
+            ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
+            ->where('c.status', 'Overdue')
+            ->whereNotNull('f.irrigation_area')
+            ->distinct()
+            ->orderBy('f.irrigation_area')
+            ->pluck('f.irrigation_area');
 
         return view('collector.overdue', compact(
-            'overdue_list','total_overdue_amount','total_overdue_records',
-            'total_farmers_overdue','highest_overdue','pending_count','overdue_count',
-            'areas','filter_area','filter_from','filter_to','search'
+            'overdue_list', 'total_overdue_amount', 'total_overdue_records',
+            'total_farmers_overdue', 'highest_overdue', 'pending_count', 'overdue_count',
+            'areas', 'filter_area', 'filter_from', 'filter_to', 'search'
         ));
     }
 
+    // "Mark as Paid" modal. Updating the model fires App\Observers\ContributionObserver,
+    // which adds the amount to farmers.total_paid and emails the farmer.
     public function markPaid(Request $request)
     {
-        $id        = (int)$request->id;
-        $method    = trim($request->payment_method ?? '');
-        $farmerId  = trim($request->farmer_id ?? '');
-        $amount    = (float)$request->amount;
+        $request->validate(['payment_method' => ['nullable', 'in:Cash,GCash']]);
 
-        $contrib   = Contribution::find($id);
-        $paidReceipt = $contrib ? $contrib->receipt_no : '';
+        $contrib = Contribution::where('id', (int) $request->input('id'))
+            ->where('status', 'Overdue')
+            ->first();
 
-        // FIX: this used to run Contribution::where('id',$id)->update([...])
-        // right after fetching $contrib — a separate query-builder call
-        // that completely ignored the model instance already retrieved
-        // above. That matters because Eloquent's query-builder ->update()
-        // does NOT fire model events (saving/saved/updating/updated) the
-        // way calling ->update() on an actual model instance does — so the
-        // ContributionObserver (which sends the Payment Received email)
-        // was silently never triggered by this button. Now updates
-        // $contrib directly, which fires events correctly.
         if ($contrib) {
             $contrib->update([
                 'status'         => 'Paid',
-                'payment_method' => $method ?: null,
+                'payment_method' => $request->input('payment_method') ?: $contrib->payment_method,
+                'updated_by'     => Session::get('admin_id'),
             ]);
-        }
-
-        if ($farmerId && $amount > 0) {
-            Farmer::where('farmer_id',$farmerId)->increment('total_paid',$amount);
+            AuditHelper::log('Update Contribution', 'Contributions',
+                "Marked overdue receipt {$contrib->receipt_no} as Paid", Session::get('admin_id'));
         }
 
         return redirect()->route('collector.overdue.index', [
             'msg'          => 'paid',
-            'paid_receipt' => $paidReceipt,
+            'paid_receipt' => $contrib->receipt_no ?? '',
         ]);
     }
 
     public function markPending(Request $request)
     {
-        // FIX: same query-builder-vs-model-instance issue as markPaid()
-        // above — fetching first, then updating the instance, so this
-        // status change also correctly fires Eloquent model events.
-        $contrib = Contribution::find((int)$request->id);
+        $contrib = Contribution::where('id', (int) $request->input('id'))
+            ->where('status', 'Overdue')
+            ->first();
+
         if ($contrib) {
-            $contrib->update(['status' => 'Pending']);
+            $contrib->update(['status' => 'Pending', 'updated_by' => Session::get('admin_id')]);
+            AuditHelper::log('Update Contribution', 'Contributions',
+                "Moved overdue receipt {$contrib->receipt_no} back to Pending", Session::get('admin_id'));
         }
+
         return redirect()->route('collector.overdue.index', ['msg' => 'pending']);
     }
 
     public function destroy(Request $request)
     {
-        Contribution::where('id',(int)$request->id)->where('status','Overdue')->delete();
+        $contrib = Contribution::where('id', (int) $request->input('id'))
+            ->where('status', 'Overdue')
+            ->first();
+
+        if ($contrib) {
+            $contrib->delete();
+            AuditHelper::log('Delete Contribution', 'Contributions',
+                "Deleted overdue receipt {$contrib->receipt_no} for farmer {$contrib->farmer_id}", Session::get('admin_id'));
+        }
+
         return redirect()->route('collector.overdue.index', ['msg' => 'deleted']);
     }
 }

@@ -15,8 +15,8 @@ class ProfileController extends Controller
     public function index()
     {
         $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
-        $selfId = Session::get('admin_id');
-        $user   = AdminUser::findOrFail($selfId);
+        $user = AdminUser::findOrFail(Session::get('admin_id'));
+
         return view('admin.profile', compact('user', 'pending_reg_count'));
     }
 
@@ -25,15 +25,18 @@ class ProfileController extends Controller
         $selfId = Session::get('admin_id');
         $user   = AdminUser::findOrFail($selfId);
 
-        $user->update([
-            'full_name' => $request->full_name,
-            'email'     => $request->email,
+        $validated = $request->validate([
+            'full_name' => ['required', 'string', 'max:100'],
+            'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email,' . $selfId],
         ]);
 
-        Session::put('admin_name', $request->full_name);
+        $user->update($validated);
+
+        // Sidebar and topbar read the display name from the session.
+        Session::put('admin_name', $validated['full_name']);
 
         AuditHelper::log('Update Profile', 'Users',
-            "Admin ID $selfId updated their profile — name: {$request->full_name}, email: {$request->email}",
+            "Admin ID {$selfId} updated their profile — name: {$validated['full_name']}, email: {$validated['email']}",
             $selfId);
 
         return redirect()->route('admin.profile.index', ['msg' => 'updated']);
@@ -44,18 +47,20 @@ class ProfileController extends Controller
         $selfId = Session::get('admin_id');
         $user   = AdminUser::findOrFail($selfId);
 
-        if (!Hash::check($request->current_password, $user->password)) {
-            return redirect()->route('admin.profile.index', ['err' => 'wrong_pw']);
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'new_password'     => ['required', 'string', 'min:8'],
+            'confirm_password' => ['required', 'string', 'same:new_password'],
+        ], ['confirm_password.same' => 'New passwords do not match.']);
+
+        if (!Hash::check($request->input('current_password'), $user->password)) {
+            return redirect()->route('admin.profile.index')
+                ->withErrors(['current_password' => 'Current password is incorrect.']);
         }
 
-        if ($request->new_password !== $request->confirm_password) {
-            return redirect()->route('admin.profile.index', ['err' => 'mismatch']);
-        }
+        $user->update(['password' => Hash::make($request->input('new_password'))]);
 
-        $user->update(['password' => Hash::make($request->new_password)]);
-
-        AuditHelper::log('Change Password', 'Users',
-            "Admin ID $selfId changed their password", $selfId);
+        AuditHelper::log('Change Password', 'Users', "Admin ID {$selfId} changed their password", $selfId);
 
         return redirect()->route('admin.profile.index', ['msg' => 'pw_changed']);
     }

@@ -1,48 +1,32 @@
 /* ══════════════════════════════════════════════════════════════
-   public/css/collector/layout.css
+public/css/collector/layout.css
 
-   The shared layout shell — sidebar, topbar, notifications,
-   mobile toggle, root color variables, and base resets. Loaded
-   once by layouts/collector.blade.php, before any page-specific
-   stylesheet. This is NOT a per-page dependency — it's the frame
-   every page sits inside, same as the layout template itself.
-   ══════════════════════════════════════════════════════════════ */
-
+The collector layout shell: sidebar, topbar, notifications,
+mobile toggle, root color variables and base resets.
+Loaded last by layouts/collector.blade.php, so its responsive
+rules at the bottom of this file override the desktop layout.
+══════════════════════════════════════════════════════════════ */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-/* ══════════════════════════════════════════════════════════════
-   public/css/collector/dashboard.css
-
-   This file carries the global chrome + reusable components used
-   across ALL collector pages (sidebar, topbar, notifications,
-   modals, forms, stats cards, data tables, badges, buttons,
-   alerts, filters, pagination, receipt printing) since it's the
-   first CSS file loaded in the layout — every other page CSS
-   file loads after it and only contains what's genuinely unique
-   to that one page.
-   ══════════════════════════════════════════════════════════════ */
-
-
 :root {
-    --green-50:   #f0fdf4;
-    --green-100:  #dcfce7;
-    --green-200:  #bbf7d0;
-    --green-300:  #86efac;
-    --green-400:  #4ade80;
-    --green-500:  #22c55e;
-    --green-600:  #16a34a;
-    --green-700:  #15803d;
-    --green-800:  #166534;
-    --green-900:  #14532d;
-
-    --sidebar-w:  260px;
-    --topbar-h:   64px;
-    --radius-sm:  6px;
-    --radius-md:  10px;
-    --radius-lg:  14px;
-    --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-    --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
-    --shadow-lg:  0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06);
+    --green-50: #f0fdf4;
+    --green-100: #dcfce7;
+    --green-200: #bbf7d0;
+    --green-300: #86efac;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --green-700: #15803d;
+    --green-800: #166534;
+    --green-900: #14532d;
+    --sidebar-w: 260px;
+    --topbar-h: 64px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06);
     --transition: all 0.18s ease;
 }
 
@@ -74,13 +58,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(
-        160deg,
-        rgba(0, 100, 60, 0.45) 0%,
-        rgba(0, 140, 80, 0.35) 40%,
-        rgba(0, 100, 55, 0.30) 70%,
-        rgba(5, 60, 30, 0.40) 100%
-    );
+    background: linear-gradient( 160deg, rgba(0, 100, 60, 0.45) 0%, rgba(0, 140, 80, 0.35) 40%, rgba(0, 100, 55, 0.30) 70%, rgba(5, 60, 30, 0.40) 100% );
 }
 
 .main-content {
@@ -566,7 +544,7 @@ body {
     background: #2563eb;
     flex-shrink: 0;
     margin-top: 7px;
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.18);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 #notifDeleteBar {
@@ -689,7 +667,6 @@ body {
     text-decoration: underline;
 }
 
-
 .mobile-toggle {
     display: none;
     position: fixed;
@@ -725,4 +702,61 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--green-500);
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .mobile-toggle {
+        display: flex;
+    }
+
+    .top-bar {
+        padding: 0 16px 0 60px;
+    }
+
+    .page-body {
+        padding: 16px;
+    }
+
+    .notif-dropdown {
+        width: 290px;
+        right: -10px;
+    }
+}
+
+@media print {
+    .sidebar,
+    .top-bar,
+    .mobile-toggle,
+    .card-header .btn-primary,
+    .btn-link,
+    .btn-icon,
+    .action-group,
+    .pagination,
+    .modal-overlay,
+    .form-footer,
+    .tips-card,
+    .preview-card-header {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+    }
+
+    .collector-bg,
+    .collector-overlay {
+        display: none !important;
+    }
 }

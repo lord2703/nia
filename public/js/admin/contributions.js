@@ -1,68 +1,78 @@
+// Admin Contributions page (resources/views/admin/contributions.blade.php).
+// Filters reload the page with query strings read by Admin\ContributionController::index().
+
+function contributionsEsc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+function contributionsMoney(n) {
+    return '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function contributionsOpenModal(id) {
+    document.getElementById(id)?.classList.add('active');
+}
+
 function contributionsCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
-function openModal(id) {
-    document.getElementById(id)?.classList.add('active');
-}
-
+// ── View modal ────────────────────────────────────────────────
 function openView(c) {
     if (!document.getElementById('viewContributionModal')) return;
 
-    // Stored so printViewContribution() can build the same printable
-    // receipt without needing another server round-trip.
+    // Kept for printViewContribution().
     window._lastViewedContribution = c;
 
     var fld = function (label, val) {
         return '<div style="margin-bottom:10px;">'
             + '<span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;">' + label + '</span>'
-            + '<span style="font-size:13px;font-weight:600;color:#1e293b;">' + (val || '—') + '</span>'
+            + '<span style="font-size:13px;font-weight:600;color:#1e293b;">' + contributionsEsc(val || '—') + '</span>'
             + '</div>';
     };
-    var html = '<div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+    document.getElementById('viewBody').innerHTML = '<div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
         + fld('Receipt #', c.receipt_no)
         + fld('Invoice No.', c.invoice_no)
-        + fld('Farmer', (c.farmer_name || c.farmer_id))
+        + fld('Farmer', c.farmer_name || c.farmer_id)
         + fld('Date', c.contribution_date)
         + fld('Season', c.cropping_season)
-        + fld('Amount', '₱' + Number(c.amount).toLocaleString('en-PH', { minimumFractionDigits: 2 }))
+        + fld('Amount', contributionsMoney(c.amount))
         + fld('Status', c.status)
         + fld('Payment Method', c.payment_method)
         + fld('Remarks', c.remarks)
         + '</div>';
-    document.getElementById('viewBody').innerHTML = html;
-    document.getElementById('viewContributionModal')?.classList.add('active');
+    contributionsOpenModal('viewContributionModal');
 }
 
-// ── Printable receipt — shared by both View and Add-preview ─────────
-// Builds the same BFIA-branded layout used in the Live Receipt Preview,
-// opens it in a new tab, and triggers the browser's print dialog.
+// ── Printable receipt (View modal and Add-modal preview) ──────
 function buildPrintableReceiptHtml(data) {
-    var amountFmt = '₱' + Number(data.amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
     var row = function (label, val) {
         if (!val) return '';
         return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px dotted #e2f0e8;">'
             + '<span style="color:#7aaa82;">' + label + '</span>'
-            + '<span style="font-weight:700;color:#1a2e1a;text-align:right;max-width:60%;">' + val + '</span></div>';
+            + '<span style="font-weight:700;color:#1a2e1a;text-align:right;max-width:60%;">' + contributionsEsc(val) + '</span></div>';
     };
-    return '<!DOCTYPE html><html><head><title>Receipt ' + (data.receipt_no || '') + '</title>'
-        + '<style>'
-        + '@page{size:8.5in 4.25in;margin:0.25in;}'
-        + 'body{font-family:"Courier New",monospace;margin:0;color:#1a2e1a;font-size:11px;}'
-        + '.wrap{display:flex;gap:18px;}'
-        + '.col{flex:1;}'
-        + '.hd{text-align:center;border-bottom:2px dashed #d1e8d9;padding-bottom:8px;margin-bottom:8px;}'
-        + '.hd h1{font-size:15px;color:#16a34a;letter-spacing:1.5px;margin:2px 0;}'
-        + '.hd p{font-size:9px;color:#64748b;margin:0;}'
-        + '.hd .rcpt{font-size:12px;font-weight:800;color:#15803d;margin-top:5px;letter-spacing:1px;}'
-        + '.hd .inv{font-size:8.5px;color:#94a3b8;margin-top:1px;letter-spacing:.5px;}'
-        + '.total{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:2px dashed #d1e8d9;font-size:13px;font-weight:900;}'
-        + '.total .amt{color:#16a34a;}'
-        + '@media print{@page{size:8.5in 4.25in;margin:0.25in;}body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}'
-        + '</style></head><body><div class="wrap"><div class="col">'
+    var css = [
+        '@page { size: 8.5in 4.25in; margin: 0.25in; }',
+        'body { font-family: "Courier New", monospace; margin: 0; color: #1a2e1a; font-size: 11px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+        '.wrap { display: flex; gap: 18px; }',
+        '.col { flex: 1; }',
+        '.hd { text-align: center; border-bottom: 2px dashed #d1e8d9; padding-bottom: 8px; margin-bottom: 8px; }',
+        '.hd h1 { font-size: 15px; color: #16a34a; letter-spacing: 1.5px; margin: 2px 0; }',
+        '.hd p { font-size: 9px; color: #64748b; margin: 0; }',
+        '.hd .rcpt { font-size: 12px; font-weight: 800; color: #15803d; margin-top: 5px; letter-spacing: 1px; }',
+        '.hd .inv { font-size: 8.5px; color: #94a3b8; margin-top: 1px; letter-spacing: .5px; }',
+        '.total { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #d1e8d9; font-size: 13px; font-weight: 900; }',
+        '.total .amt { color: #16a34a; }',
+    ].join('\n');
+
+    return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ' + contributionsEsc(data.receipt_no) + '</title>'
+        + '<style>' + css + '</style></head><body><div class="wrap"><div class="col">'
         + '<div class="hd"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p>'
-        + '<div class="rcpt">' + (data.receipt_no || '') + '</div>'
-        + (data.invoice_no ? '<div class="inv">Invoice No. ' + data.invoice_no + '</div>' : '')
+        + '<div class="rcpt">' + contributionsEsc(data.receipt_no) + '</div>'
+        + (data.invoice_no ? '<div class="inv">Invoice No. ' + contributionsEsc(data.invoice_no) + '</div>' : '')
         + '</div>'
         + row('Farmer', data.farmer_name || data.farmer_id)
         + row('Date', data.contribution_date)
@@ -71,77 +81,76 @@ function buildPrintableReceiptHtml(data) {
         + row('Payment Method', data.payment_method)
         + row('Status', data.status)
         + row('Remarks', data.remarks)
-        + '<div class="total"><span>Amount</span><span class="amt">' + amountFmt + '</span></div>'
+        + '<div class="total"><span>Amount</span><span class="amt">' + contributionsMoney(data.amount) + '</span></div>'
         + '</div></div></body></html>';
 }
 
 function printReceiptHtml(data) {
     var win = window.open('', '_blank', 'width=780,height=420');
-    if (!win) { alert('Please allow pop-ups to print this receipt.'); return; }
+    if (!win) {
+        alert('Please allow pop-ups to print this receipt.');
+        return;
+    }
     win.document.write(buildPrintableReceiptHtml(data));
     win.document.close();
     win.focus();
     win.print();
 }
 
-// Print button inside the View Contribution modal
 function printViewContribution() {
-    if (!window._lastViewedContribution) return;
-    printReceiptHtml(window._lastViewedContribution);
+    if (window._lastViewedContribution) printReceiptHtml(window._lastViewedContribution);
 }
 
-// Print button inside the Add Contribution modal — reads current form
-// values directly, since nothing's been saved yet.
+// Prints what is currently typed in the Add Contribution form (nothing is saved yet).
 function printAddPreview() {
-    var farmerId     = document.getElementById('a_farmer_id')?.value || '';
-    var farmerSearch = document.getElementById('farmerSearch')?.value || '';
+    var val = function (id) { return document.getElementById(id)?.value || ''; };
     printReceiptHtml({
-        receipt_no:         document.getElementById('a_receipt_no')?.value || '',
-        invoice_no:         document.getElementById('a_invoice_no')?.value || '',
-        farmer_name:        farmerId ? farmerSearch : '',
-        contribution_date:  document.getElementById('a_date')?.value || '',
-        cropping_season:    document.getElementById('a_season')?.value || '',
-        payment_method:     document.getElementById('a_method')?.value || '',
-        status:             document.getElementById('a_status')?.value || 'Paid',
-        remarks:            document.getElementById('a_remarks')?.value || '',
-        amount:             parseFloat(document.getElementById('a_amount')?.value) || 0,
+        receipt_no: val('a_receipt_no'),
+        invoice_no: val('a_invoice_no'),
+        farmer_name: val('a_farmer_id') ? val('farmerSearch') : '',
+        contribution_date: val('a_date'),
+        cropping_season: val('a_season'),
+        payment_method: val('a_method'),
+        status: val('a_status') || 'Paid',
+        remarks: val('a_remarks'),
+        amount: parseFloat(val('a_amount')) || 0,
     });
 }
 
+// ── Edit / delete modals ──────────────────────────────────────
 function openEdit(c) {
     if (!document.getElementById('editContributionModal')) return;
 
-    document.getElementById('e_id').value = c.id;
-    document.getElementById('e_receipt').value = c.receipt_no;
-    document.getElementById('e_farmer').value = c.farmer_id;
-    document.getElementById('e_receipt_display').value = c.receipt_no;
-    document.getElementById('e_farmer_display').value = c.farmer_id;
-    document.getElementById('e_date').value = c.contribution_date;
-    document.getElementById('e_amount').value = c.amount;
-    document.getElementById('e_remarks').value = c.remarks || '';
-
-    var setOpt = function (id, val) {
+    var set = function (id, value) {
         var el = document.getElementById(id);
-        if (el) el.value = val || '';
+        if (el) el.value = value ?? '';
     };
-    setOpt('e_season', c.cropping_season);
-    setOpt('e_status', c.status);
-    setOpt('e_method', c.payment_method);
+    set('e_id', c.id);
+    set('e_receipt_display', c.receipt_no);
+    set('e_farmer_display', c.farmer_id);
+    set('e_date', c.contribution_date);
+    set('e_amount', c.amount);
+    set('e_remarks', c.remarks);
+    set('e_season', c.cropping_season);
+    set('e_status', c.status);
+    set('e_method', c.payment_method);
 
-    // Setting .value via JS doesn't fire 'change', so sync manually here —
-    // otherwise the QR would only show/hide correctly for the NEXT edit,
-    // not this one.
-    if (typeof toggleGcashQr === 'function') {
-        toggleGcashQr('e_method', 'e_gcash_qr_wrap');
-    }
-
-    document.getElementById('editContributionModal')?.classList.add('active');
+    // Setting .value doesn't fire "change", so the QR box is synced here.
+    toggleGcashQr('e_method', 'e_gcash_qr_wrap');
+    contributionsOpenModal('editContributionModal');
 }
 
-function confirmDelete(id, receipt) {
+function contributionsConfirmDelete(id, receipt) {
     document.getElementById('del_id').value = id;
     document.getElementById('del_receipt').textContent = receipt;
-    document.getElementById('deleteContributionModal')?.classList.add('active');
+    contributionsOpenModal('deleteContributionModal');
+}
+
+// ── Filters ───────────────────────────────────────────────────
+function contributionsReload(url) {
+    url.searchParams.delete('filter');
+    url.searchParams.set('page', 1);
+    window.location.href = url.toString();
 }
 
 function setStatus(status, btn) {
@@ -150,31 +159,31 @@ function setStatus(status, btn) {
     var url = new URL(window.location.href);
     if (status === 'all') url.searchParams.delete('status');
     else url.searchParams.set('status', status);
-    url.searchParams.set('page', 1);
-    window.location.href = url.toString();
+    contributionsReload(url);
 }
 
-function applyFilters() {
-    var search = document.getElementById('searchInput')?.value || '';
-    var from = document.getElementById('dateFrom')?.value || '';
-    var to = document.getElementById('dateTo')?.value || '';
+function contributionsApplyFilters() {
     var url = new URL(window.location.href);
-    if (search) url.searchParams.set('search', search); else url.searchParams.delete('search');
-    if (from) url.searchParams.set('from', from); else url.searchParams.delete('from');
-    if (to) url.searchParams.set('to', to); else url.searchParams.delete('to');
-    url.searchParams.set('page', 1);
-    window.location.href = url.toString();
+    var params = { search: 'searchInput', from: 'dateFrom', to: 'dateTo' };
+    Object.keys(params).forEach(function (key) {
+        var value = (document.getElementById(params[key])?.value || '').trim();
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+    });
+    contributionsReload(url);
 }
 
-function clearDateFilter() {
+function contributionsSearchKeydown(e) {
+    if (e.key === 'Enter') contributionsApplyFilters();
+}
+
+function contributionsClearDateFilter() {
     var url = new URL(window.location.href);
     url.searchParams.delete('from');
     url.searchParams.delete('to');
-    url.searchParams.set('page', 1);
-    window.location.href = url.toString();
+    contributionsReload(url);
 }
 
-// ── Pagination (fixed: previous version referenced a nonexistent #totalPages element) ──
 function adminContribGoPage(page) {
     if (page < 1) return;
     var url = new URL(window.location.href);
@@ -186,13 +195,14 @@ function adminContribGoPage(page) {
     }
 }
 
-// ── Add-Contribution farmer search dropdown ──────────────────
+// ── Farmer search dropdown in the Add Contribution modal ──────
+// The farmer list is printed into <script id="farmerData" type="application/json"> by the view.
 var _farmerData = [];
 var _farmerHighlight = -1;
 
 function initFarmerData() {
     var el = document.getElementById('farmerData');
-    if (!el) return; // not on a page with this dropdown
+    if (!el) return;
     try {
         _farmerData = JSON.parse(el.textContent);
     } catch (e) {
@@ -203,11 +213,19 @@ function initFarmerData() {
 document.addEventListener('DOMContentLoaded', initFarmerData);
 document.addEventListener('page:loaded', initFarmerData);
 
+// Focus shows the list without touching the current pick.
 function openFarmerDropdown() {
-    filterFarmerDropdown(document.getElementById('farmerSearch').value);
+    renderFarmerDropdown(document.getElementById('farmerSearch').value);
 }
 
+// Typing clears a previous pick until a farmer is chosen from the list again.
 function filterFarmerDropdown(q) {
+    document.getElementById('a_farmer_id').value = '';
+    renderFarmerDropdown(q);
+    updateAddPreview();
+}
+
+function renderFarmerDropdown(q) {
     var dd = document.getElementById('farmerDropdown');
     var term = q.trim().toLowerCase();
     var matches = term === ''
@@ -218,16 +236,15 @@ function filterFarmerDropdown(q) {
 
     _farmerHighlight = -1;
 
-    if (matches.length === 0) {
-        dd.innerHTML = '<div class="farmer-dropdown-empty">No farmers found.</div>';
-    } else {
-        dd.innerHTML = matches.map(function (f, idx) {
-            return '<div class="farmer-dropdown-item" data-id="' + f.id + '" data-name="' + f.name + '" data-idx="' + idx + '" onmousedown="selectFarmer(\'' + f.id.replace(/'/g, "\\'") + '\',\'' + f.name.replace(/'/g, "\\'") + '\')">'
-                + '<span class="fdi-name">' + f.name + '</span>'
-                + '<span class="fdi-id">' + f.id + '</span>'
+    dd.innerHTML = matches.length === 0
+        ? '<div class="farmer-dropdown-empty">No farmers found.</div>'
+        : matches.map(function (f) {
+            return '<div class="farmer-dropdown-item" data-id="' + contributionsEsc(f.id) + '" data-name="' + contributionsEsc(f.name) + '"'
+                + ' onmousedown="selectFarmer(this.dataset.id, this.dataset.name)">'
+                + '<span class="fdi-name">' + contributionsEsc(f.name) + '</span>'
+                + '<span class="fdi-id">' + contributionsEsc(f.id) + '</span>'
                 + '</div>';
         }).join('');
-    }
 
     dd.style.display = 'block';
 }
@@ -256,8 +273,7 @@ function farmerSearchKeydown(e) {
     } else if (e.key === 'Enter') {
         e.preventDefault();
         if (_farmerHighlight >= 0 && items[_farmerHighlight]) {
-            var el = items[_farmerHighlight];
-            selectFarmer(el.dataset.id, el.dataset.name);
+            selectFarmer(items[_farmerHighlight].dataset.id, items[_farmerHighlight].dataset.name);
         }
     } else if (e.key === 'Escape') {
         dd.style.display = 'none';
@@ -272,46 +288,33 @@ function highlightFarmerItem(items) {
 }
 
 document.addEventListener('click', function (e) {
-    var wrap = document.getElementById('farmerSearch')?.closest('div[style*="position:relative"]')?.parentElement;
-    if (wrap && !wrap.contains(e.target)) {
+    if (!e.target.closest('#farmerSearch') && !e.target.closest('#farmerDropdown')) {
         var dd = document.getElementById('farmerDropdown');
         if (dd) dd.style.display = 'none';
     }
 });
 
+// ── Add modal + live receipt preview ──────────────────────────
 function updateAddPreview() {
-    var receipt = document.getElementById('a_receipt_no')?.value || '—';
-    var date = document.getElementById('a_date')?.value || '—';
-    var season = document.getElementById('a_season')?.value || '—';
-    var method = document.getElementById('a_method')?.value || '—';
-    var remarks = document.getElementById('a_remarks')?.value || '';
-    var status = document.getElementById('a_status')?.value || 'Paid';
-    var amount = parseFloat(document.getElementById('a_amount')?.value) || 0;
-    var farmerId = document.getElementById('a_farmer_id')?.value || '';
-    var farmerSearch = document.getElementById('farmerSearch')?.value || '';
-    var farmerTxt = farmerId ? farmerSearch : '—';
+    if (!document.getElementById('arv_receipt')) return;
 
-    document.getElementById('arv_receipt').textContent = receipt;
-    document.getElementById('arv_farmer').textContent = farmerTxt;
-    document.getElementById('arv_date').textContent = date;
-    document.getElementById('arv_season').textContent = season || '—';
-    document.getElementById('arv_method').textContent = method || '—';
-    document.getElementById('arv_amount').textContent = '₱' + amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var val = function (id) { return document.getElementById(id)?.value || ''; };
+    var status = val('a_status') || 'Paid';
+    var remarks = val('a_remarks').trim();
+
+    document.getElementById('arv_receipt').textContent = val('a_receipt_no') || '—';
+    document.getElementById('arv_farmer').textContent = val('a_farmer_id') ? val('farmerSearch') : '—';
+    document.getElementById('arv_date').textContent = val('a_date') || '—';
+    document.getElementById('arv_season').textContent = val('a_season') || '—';
+    document.getElementById('arv_method').textContent = val('a_method') || '—';
+    document.getElementById('arv_amount').textContent = contributionsMoney(parseFloat(val('a_amount')) || 0);
 
     var statusEl = document.getElementById('arv_status');
     statusEl.textContent = status;
-    statusEl.className = '';
-    if (status === 'Paid') statusEl.className = 'rv-paid';
-    if (status === 'Pending') statusEl.className = 'rv-pending';
-    if (status === 'Overdue') statusEl.className = 'rv-overdue';
+    statusEl.className = 'rv-' + status.toLowerCase();
 
-    var remarksRow = document.getElementById('arv_remarks_row');
-    if (remarks.trim()) {
-        remarksRow.style.display = 'flex';
-        document.getElementById('arv_remarks').textContent = remarks;
-    } else {
-        remarksRow.style.display = 'none';
-    }
+    document.getElementById('arv_remarks_row').style.display = remarks ? 'flex' : 'none';
+    document.getElementById('arv_remarks').textContent = remarks;
 }
 
 function openAdd() {
@@ -319,26 +322,32 @@ function openAdd() {
     document.getElementById('farmerSearch').value = '';
     var dd = document.getElementById('farmerDropdown');
     if (dd) dd.style.display = 'none';
-    openModal('addContributionModal');
+    contributionsOpenModal('addContributionModal');
     updateAddPreview();
-    if (typeof toggleGcashQr === 'function') {
-        toggleGcashQr('a_method', 'a_gcash_qr_wrap');
-    }
+    toggleGcashQr('a_method', 'a_gcash_qr_wrap');
 }
 
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-        ['addContributionModal', 'editContributionModal', 'deleteContributionModal', 'viewContributionModal']
-            .forEach(function (id) {
-                document.getElementById(id)?.classList.remove('active');
-            });
+// The Add form needs a farmer picked from the list; the hidden a_farmer_id input can't use "required".
+function contributionsValidateAdd(form) {
+    if (!form.querySelector('#a_farmer_id').value) {
+        alert('Please select a farmer from the list.');
+        document.getElementById('farmerSearch')?.focus();
+        return false;
     }
-});
+    return true;
+}
 
-// ── Show/hide the GCash QR reference when payment method changes ──
+// Shows the GCash QR uploaded on the Settings page when GCash is the payment method.
 function toggleGcashQr(methodSelectId, wrapId) {
     var select = document.getElementById(methodSelectId);
     var wrap = document.getElementById(wrapId);
     if (!select || !wrap) return;
     wrap.style.display = select.value === 'GCash' ? 'block' : 'none';
 }
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        ['addContributionModal', 'editContributionModal', 'deleteContributionModal', 'viewContributionModal']
+            .forEach(contributionsCloseModal);
+    }
+});

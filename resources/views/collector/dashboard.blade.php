@@ -5,6 +5,7 @@
 @section('content')
 @if(request('msg'))
 <div id="pageToast" class="toast"><i class="fas fa-check-circle"></i> Status updated successfully.</div>
+<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3000)</script>
 @endif
 
 <!-- STATS -->
@@ -135,7 +136,7 @@
         <input type="hidden" name="id" id="us_id">
         <div class="modal-body">
             <p style="color:#5a8060;margin-bottom:14px;font-size:13px;">
-                <strong id="us_receipt" style="color:#1a2e1a;"></strong>
+                Receipt: <strong id="us_receipt" style="color:#1a2e1a;"></strong>
             </p>
             <div class="form-field">
                 <label class="form-label" for="us_status"><i class="fas fa-toggle-on"></i> New Status</label>
@@ -154,4 +155,3 @@
 </div>
 </div>
 @endsection
-{{-- No @section('scripts') — openReceipt/openUpdateStatus/printReceipt live in contribution.js --}}

@@ -2,8 +2,6 @@
 @section('title', 'Contributions')
 @section('page_title', 'Contributions')
 
-{{-- No @section('styles') — contributions.css loaded in layout --}}
-
 @section('content')
 @if(request('msg'))
 <div id="pageToast" style="position:fixed;top:80px;right:24px;background:#27ae60;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600;display:flex;align-items:center;gap:8px;">
@@ -13,7 +11,6 @@
 @endif
 
 <section class="contributions-section">
-    {{-- Title removed — already shown in top-bar. Buttons only. --}}
     <div class="section-header" style="justify-content:flex-end;">
         <div style="display:flex;gap:10px;">
             <a href="{{ route('collector.record.index') }}" class="btn-add-contribution">
@@ -81,7 +78,7 @@
 
     <div id="statusFilter" style="display:none;margin-bottom:14px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_status === 'all' ? 'active' : '' }}" onclick="collContribSetStatus('all',this)">All</button>
+            <button class="filter-chip {{ $filter_status === '' ? 'active' : '' }}" onclick="collContribSetStatus('all',this)">All</button>
             <button class="filter-chip {{ $filter_status === 'Paid' ? 'active' : '' }}" onclick="collContribSetStatus('Paid',this)">Paid</button>
             <button class="filter-chip {{ $filter_status === 'Pending' ? 'active' : '' }}" onclick="collContribSetStatus('Pending',this)">Pending</button>
             <button class="filter-chip {{ $filter_status === 'Overdue' ? 'active' : '' }}" onclick="collContribSetStatus('Overdue',this)">Overdue</button>
@@ -224,6 +221,4 @@
     </form>
 </div>
 </div>
-<div id="hiddenPrintArea" style="display:none;"></div>
 @endsection
-{{-- No @section('scripts') — collContribGoPage() lives in contribution.js --}}

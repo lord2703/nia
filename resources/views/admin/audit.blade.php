@@ -39,23 +39,23 @@
     <div class="table-controls">
         <div class="search-box">
             <i class="fas fa-search search-box-icon"></i>
-            <input type="text" id="searchInput" aria-label="Search audit logs" placeholder="Search audit logs…" onkeyup="applyFilters()">
+            <input type="text" id="searchInput" aria-label="Search audit logs" placeholder="Search audit logs…" onkeyup="auditApplyFilters()">
         </div>
-        <button class="btn-date-range" onclick="toggleEl('dateFilter')"><i class="fas fa-calendar-alt"></i> Date Range</button>
-        <button class="btn-filter-toggle" onclick="toggleEl('moduleFilterWrap')"><i class="fas fa-filter"></i> Module</button>
+        <button class="btn-date-range" onclick="auditToggleEl('dateFilter')"><i class="fas fa-calendar-alt"></i> Date Range</button>
+        <button class="btn-filter-toggle" onclick="auditToggleEl('moduleFilterWrap')"><i class="fas fa-filter"></i> Module</button>
     </div>
 
     <div class="date-filter" id="dateFilter" style="display: none;">
         <div class="date-filter-inner">
             <div class="date-group">
                 <label for="dateFrom">From</label>
-                <input type="date" id="dateFrom" onchange="applyFilters()">
+                <input type="date" id="dateFrom" onchange="auditApplyFilters()">
             </div>
             <div class="date-group">
                 <label for="dateTo">To</label>
-                <input type="date" id="dateTo" onchange="applyFilters()">
+                <input type="date" id="dateTo" onchange="auditApplyFilters()">
             </div>
-            <button class="btn-clear" onclick="clearDateFilter()"><i class="fas fa-times"></i> Clear</button>
+            <button class="btn-clear" onclick="auditClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
@@ -92,8 +92,10 @@
                 @forelse($logs as $log)
                 @php
                     $action = $log->action;
+                    $localTs = \Carbon\Carbon::parse($log->ts)->timezone('Asia/Manila');
                     $actionSlug = match(true) {
                         str_contains($action, 'Login') && str_contains($action, 'Failed') => 'failedlogin',
+                        $action === 'Logout'                                               => 'login',
                         str_contains($action, 'Login')                                     => 'login',
                         str_contains($action, 'Add') || str_contains($action, 'Approve')   => 'create',
                         str_contains($action, 'Edit') || str_contains($action, 'Update')   => 'update',
@@ -102,11 +104,11 @@
                         default                                                             => 'update',
                     };
                 @endphp
-                <tr data-id="{{ $log->log_id }}" data-timestamp="{{ $log->ts }}" data-module="{{ $log->module }}">
+                <tr data-id="{{ $log->log_id }}" data-timestamp="{{ $localTs->format('Y-m-d H:i:s') }}" data-module="{{ $log->module }}">
                     <td><input type="checkbox" class="row-check" value="{{ $log->log_id }}" onchange="updateDeleteSelected()"></td>
                     <td>
-                        <span class="ts-date">{{ date('M d, Y', strtotime($log->ts)) }}</span>
-                        <span class="ts-time"><i class="fas fa-clock"></i> {{ date('h:i A', strtotime($log->ts)) }}</span>
+                        <span class="ts-date">{{ $localTs->format('M d, Y') }}</span>
+                        <span class="ts-time"><i class="fas fa-clock"></i> {{ $localTs->format('h:i A') }}</span>
                     </td>
                     <td><span class="action-badge action-{{ $actionSlug }}">{{ $action }}</span></td>
                     <td><strong>{{ $log->module }}</strong></td>
@@ -172,7 +174,7 @@
         </div>
         <div style="padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(0, 0, 0, 0.07);">
             <button class="btn-cancel" onclick="closeDeleteModal()"><i class="fas fa-times"></i> Cancel</button>
-            <button class="btn-confirm-delete" id="btnConfirmDelete" onclick="confirmDelete()"><i class="fas fa-trash"></i> Delete</button>
+            <button class="btn-confirm-delete" id="btnConfirmDelete" onclick="auditConfirmDelete()"><i class="fas fa-trash"></i> Delete</button>
         </div>
     </div>
 </div>

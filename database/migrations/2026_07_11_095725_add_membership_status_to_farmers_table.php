@@ -9,12 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('farmers', function (Blueprint $table) {
-            // Separate from the existing 'status' column (Active/Inactive,
-            // which tracks whether the farmer is an active member at all).
-            // This one specifically tracks the membership FEE:
-            // - Paid:    a fee amount was recorded at registration
-            // - Pending: no fee recorded yet, still within the grace period
-            // - Overdue: no fee recorded, grace period has passed
+            // Membership fee state, separate from the Active/Inactive 'status' column.
+            // Paid = fee recorded; Pending = no fee yet; Overdue = set by membership:check-overdue.
             $table->enum('membership_status', ['Paid', 'Pending', 'Overdue'])
                 ->default('Pending')
                 ->after('membership_fee_paid');

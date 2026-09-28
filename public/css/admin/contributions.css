@@ -2,13 +2,6 @@
     width: 100%;
 }
 
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
 .stat-card {
     background: rgba(255, 255, 255, 0.98);
     border-radius: 15px;
@@ -23,10 +16,6 @@
 
 .stat-card:hover {
     transform: translateY(-5px);
-}
-
-.stat-content {
-    flex: 1;
 }
 
 .stat-label {
@@ -50,25 +39,6 @@
     align-items: center;
     gap: 5px;
     color: #4a5568;
-}
-
-.stat-change.positive {
-    color: #27ae60;
-}
-
-.stat-change.negative {
-    color: #e74c3c;
-}
-
-.stat-icon {
-    width: 55px;
-    height: 55px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: white;
 }
 
 .stat-icon.green {
@@ -242,15 +212,6 @@
     border: 1px solid rgba(46, 204, 113, 0.2);
     overflow: hidden;
     margin-bottom: 20px;
-}
-
-.table-container {
-    overflow-x: auto;
-}
-
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
 }
 
 .data-table thead {
@@ -681,8 +642,8 @@
     color: #94a3b8;
     text-align: center;
 }
-/* ── Dark mode (Contributions-specific pieces not covered by the shared
-   rules in dashboard.css) ── */
+
+/* ── Dark mode: Contributions page (html.dark-mode is toggled in settings.js) ── */
 html.dark-mode .controls-card {
     background: rgba(30, 39, 46, 0.95);
     border-color: rgba(46, 204, 113, 0.3);
@@ -715,15 +676,13 @@ html.dark-mode .rv-overdue {
     color: #e74c3c;
 }
 
-/* Dark mode: date-range wrapper card missed in the earlier pass */
+/* Dark mode: date range bar */
 html.dark-mode .date-range-row {
     background: rgba(30, 39, 46, 0.95);
     border-color: rgba(46, 204, 113, 0.2);
 }
 
-/* Farmer search dropdown panel — was previously inline-styled with a
-   hardcoded white background, which no CSS rule (dark-mode or otherwise)
-   could ever reach. Converted to a class. */
+/* Farmer search dropdown in the Add Contribution modal, filled by filterFarmerDropdown() in contributions.js */
 .farmer-dropdown-panel {
     background: #fff;
     border: 1.5px solid #d1e8d9;

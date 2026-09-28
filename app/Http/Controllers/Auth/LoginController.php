@@ -21,8 +21,8 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $username = trim($request->username ?? '');
-        $password = $request->password ?? '';
+        $username = trim((string) $request->input('username', ''));
+        $password = (string) $request->input('password', '');
         $ip       = $request->ip();
         $ua       = substr($request->userAgent() ?? '', 0, 255);
 
@@ -43,6 +43,8 @@ class LoginController extends Controller
                 return back()->withErrors(['login' => 'Your account is inactive. Please contact the administrator.'])->withInput();
             }
 
+            // New session id on login; AdminMiddleware/CollectorMiddleware read these keys.
+            $request->session()->regenerate();
             Session::put('admin_logged_in', true);
             Session::put('admin_id',        $user->id);
             Session::put('admin_username',  $user->username);
