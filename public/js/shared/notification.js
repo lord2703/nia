@@ -1,11 +1,20 @@
 // Topbar notification bell for both layouts (layouts/admin.blade.php and layouts/collector.blade.php).
-// The endpoints come from <body data-role>: Admin\NotificationController or Collector\NotificationController.
+// Endpoints come from <body data-notif-url> (Admin\NotificationController or Collector\NotificationController),
+// built with url() so they also work when the site is hosted in a subfolder.
 
 let notifPollTimer = null;
 const selectedNotifIds = new Set();
 
+// Poll interval for new notifications; the list also refreshes when the tab becomes visible again.
+const NOTIF_POLL_MS = 20000;
+
 function notifBase() {
-    return document.body.dataset.role === 'collector' ? '/collector/ajax/' : '/admin/ajax/';
+    return document.body.dataset.notifUrl.replace(/\/+$/, '') + '/';
+}
+
+// Stored notification links are relative ("admin/farmers?tab=pending").
+function notifLink(link) {
+    return document.body.dataset.baseUrl.replace(/\/+$/, '') + '/' + String(link || '').replace(/^\/+/, '');
 }
 
 function getBellEl()  { return document.getElementById('notifBellAdmin') || document.getElementById('notifBell'); }
@@ -50,8 +59,16 @@ function initAdminNotifications() {
 
     fetchAdminNotifications();
     if (notifPollTimer) clearInterval(notifPollTimer);
-    notifPollTimer = setInterval(fetchAdminNotifications, 20000);
+    notifPollTimer = setInterval(fetchAdminNotifications, NOTIF_POLL_MS);
 }
+
+// Browsers slow down timers in background tabs, so catch up as soon as the tab is shown again.
+document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && getBellEl()) fetchAdminNotifications();
+});
+window.addEventListener('online', function () {
+    if (getBellEl()) fetchAdminNotifications();
+});
 
 document.addEventListener('click', function (e) {
     const bell = getBellEl();
@@ -59,10 +76,17 @@ document.addEventListener('click', function (e) {
 });
 
 function fetchAdminNotifications() {
-    fetch(notifBase() + 'get-notifications?_=' + Date.now(), { credentials: 'same-origin' })
+    fetch(notifBase() + 'get-notifications?_=' + Date.now(), {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    })
         .then(function (r) {
-            // 401 = the session timed out (EnforcesSessionTimeout); reloading shows the login page.
-            if (r.status === 401) {
+            // 401 = the session timed out (EnforcesSessionTimeout); a redirect means the login page came back
+            // instead of JSON. Either way polling stops and the page reloads into the login screen.
+            if (r.status === 401 || r.redirected) {
+                if (notifPollTimer) clearInterval(notifPollTimer);
+                notifPollTimer = null;
                 window.location.reload();
                 return null;
             }
@@ -108,7 +132,7 @@ function renderAdminNotifications(notifications, unreadCount) {
     };
 
     setNotifList(notifications.map(function (n) {
-        const href = '/' + String(n.link || '').replace(/^\/+/, '');
+        const href = notifLink(n.link);
         const unread = Number(n.is_read) === 0;
         const open = 'handleAdminNotifClick(this.closest(\'.notif-item-a\'))';
 
@@ -161,7 +185,7 @@ function deleteAllNotifs() {
 
 // Marks everything read, then follows the notification's link.
 function handleAdminNotifClick(el) {
-    const href = el.dataset.href || '/';
+    const href = el.dataset.href || notifLink('');
     notifPost('mark-notifications-read').finally(function () {
         window.location.href = href;
     });

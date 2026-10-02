@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Contribution;
 use App\Observers\ContributionObserver;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;

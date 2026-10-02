@@ -54,7 +54,9 @@ class NotificationController extends Controller
 
         $unread = $this->forCollector($userId)->where('is_read', 0)->count();
 
-        return response()->json(['success' => true, 'notifications' => $notifications, 'unread_count' => $unread]);
+        // Polled every 20 seconds; no-store keeps browsers and proxies from serving an old count.
+        return response()->json(['success' => true, 'notifications' => $notifications, 'unread_count' => $unread])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function markRead()
