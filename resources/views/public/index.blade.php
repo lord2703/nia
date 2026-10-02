@@ -7,7 +7,7 @@
     <meta name="description" content="BFIA Contribution Record Management System">
     <title>BFIA Contribution Portal</title>
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/public.css') }}">
+    <link rel="stylesheet" href="@asset('css/public.css')">
 </head>
 <body data-search-url="{{ route('public.search') }}"
       data-farmer-url="{{ route('public.farmer') }}"
@@ -393,7 +393,7 @@
 </div>
 </div>{{-- /farmerRegModal --}}
 
-<script src="{{ asset('js/public.js') }}"></script>
+<script src="@asset('js/public.js')"></script>
 
 
 </body>

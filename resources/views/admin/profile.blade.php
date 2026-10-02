@@ -3,7 +3,7 @@
 @section('page_title', 'My Profile')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/admin/settings.css') }}">
+<link rel="stylesheet" href="@asset('css/admin/settings.css')">
 
 @if(request('msg'))
 <div id="pageToast" style="position: fixed; top: 80px; right: 24px; background: #27ae60; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">

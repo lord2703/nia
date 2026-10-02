@@ -3,7 +3,7 @@
 @section('page_title','Reports')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/admin/reports.css') }}">
+<link rel="stylesheet" href="@asset('css/admin/reports.css')">
 
 <section class="reports-section">
     <div class="section-header">

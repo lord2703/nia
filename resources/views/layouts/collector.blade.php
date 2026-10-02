@@ -7,19 +7,19 @@
     <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
 
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/fonts/inter.css') }}">
+    <link rel="stylesheet" href="@asset('css/fonts/inter.css')">
 
     {{-- Every collector page stylesheet is loaded here so navigate.js can swap .page-body without touching <head>. --}}
-    <link rel="stylesheet" href="{{ asset('css/collector/base.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/contributions.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/farmers.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/overdue.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/profile.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/receipts.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/record.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/collector/layout.css') }}">
+    <link rel="stylesheet" href="@asset('css/collector/base.css')">
+    <link rel="stylesheet" href="@asset('css/collector/contributions.css')">
+    <link rel="stylesheet" href="@asset('css/collector/farmers.css')">
+    <link rel="stylesheet" href="@asset('css/collector/overdue.css')">
+    <link rel="stylesheet" href="@asset('css/collector/profile.css')">
+    <link rel="stylesheet" href="@asset('css/collector/receipts.css')">
+    <link rel="stylesheet" href="@asset('css/collector/record.css')">
+    <link rel="stylesheet" href="@asset('css/collector/layout.css')">
 </head>
-<body data-role="collector" data-nav-target=".page-body">
+<body data-role="collector" data-base-url="{{ url('/') }}" data-notif-url="{{ url('collector/ajax') }}" data-nav-target=".page-body">
 <div class="collector-bg"></div>
 <div class="collector-overlay"></div>
 
@@ -41,13 +41,13 @@
 </main>
 
 {{-- Every collector page script is loaded here; each one re-initialises on the "page:loaded" event from navigate.js. --}}
-<script src="{{ asset('js/collector/contribution.js') }}"></script>
-<script src="{{ asset('js/collector/farmers.js') }}"></script>
-<script src="{{ asset('js/collector/overdue.js') }}"></script>
-<script src="{{ asset('js/collector/receipts.js') }}"></script>
-<script src="{{ asset('js/collector/record.js') }}"></script>
-<script src="{{ asset('js/shared/notification.js') }}"></script>
-<script src="{{ asset('js/shared/navigate.js') }}"></script>
-<script src="{{ asset('js/collector/layout.js') }}"></script>
+<script src="@asset('js/collector/contribution.js')"></script>
+<script src="@asset('js/collector/farmers.js')"></script>
+<script src="@asset('js/collector/overdue.js')"></script>
+<script src="@asset('js/collector/receipts.js')"></script>
+<script src="@asset('js/collector/record.js')"></script>
+<script src="@asset('js/shared/notification.js')"></script>
+<script src="@asset('js/shared/navigate.js')"></script>
+<script src="@asset('js/collector/layout.js')"></script>
 </body>
 </html>

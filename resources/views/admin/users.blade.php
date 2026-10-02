@@ -3,7 +3,7 @@
 @section('page_title', 'User Management')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/admin/users.css') }}">
+<link rel="stylesheet" href="@asset('css/admin/users.css')">
 
 @if(request('msg'))
 <div id="pageToast" class="toast-success">

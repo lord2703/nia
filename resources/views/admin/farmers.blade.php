@@ -3,7 +3,7 @@
 @section('page_title', 'Farmers')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/admin/farmers.css') }}">
+<link rel="stylesheet" href="@asset('css/admin/farmers.css')">
 
 @if(request('msg'))
 <div id="pageToast" class="toast-success">

@@ -29,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // @asset('js/x.js') → versioned URL from App\Helpers\AssetHelper, used for the project CSS/JS.
+        Blade::directive('asset', function (string $expression) {
+            return "<?php echo e(\\App\\Helpers\\AssetHelper::url({$expression})); ?>";
+        });
+
         // Syncs farmers.total_paid and sends the Payment Received email (app/Observers/ContributionObserver.php).
         Contribution::observe(ContributionObserver::class);
 

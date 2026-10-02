@@ -3,7 +3,7 @@
 @section('page_title','Settings')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/admin/settings.css') }}">
+<link rel="stylesheet" href="@asset('css/admin/settings.css')">
 
 {{-- Endpoints read by getSettingsConfig() in settings.js. --}}
 <div id="settingsConfig" style="display:none;"

@@ -3,7 +3,7 @@
 @section('page_title','Audit Trail')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/admin/audit.css') }}">
+<link rel="stylesheet" href="@asset('css/admin/audit.css')">
 
 <section class="audit-section">
     <div class="section-header">
