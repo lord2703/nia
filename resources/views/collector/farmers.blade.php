@@ -265,7 +265,7 @@
                 <div style="display:flex;align-items:center;gap:8px;">
                     <span style="font-size:12px;white-space:nowrap;">Others (specify):</span>
                     <input type="text" name="tenurial_others" placeholder="Specify other..."
-                        style="padding:7px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;outline:none;flex:1;background:#f8fffe;">
+                        style="padding:7px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;outline:none;flex:1;background:#f8fffe;min-width:0;">
                 </div>
             </div>
 
@@ -283,8 +283,8 @@
             {{-- Ginrekomenda --}}
             <div style="border-top:1px dashed #d1e8d9;padding-top:10px;margin-bottom:10px;font-size:11px;color:#64748b;">
                 <strong style="color:#1e293b;">Ginrekomenda ni:</strong>
-                <div style="border-bottom:1.5px solid #334155;width:260px;margin:14px 0 4px;"></div>
-                <div style="width:260px;text-align:center;font-size:11px;font-weight:700;color:#334155;">Chairman, Membership, Education and Training Committee</div>
+                <div style="border-bottom:1.5px solid #334155;width:260px;max-width:100%;margin:14px 0 4px;"></div>
+                <div style="width:260px;max-width:100%;text-align:center;font-size:11px;font-weight:700;color:#334155;">Chairman, Membership, Education and Training Committee</div>
             </div>
 
             {{-- Approval notice --}}

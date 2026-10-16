@@ -648,3 +648,21 @@ html.dark-mode .farmers-card {
     background: rgba(30, 39, 46, 0.95);
     border-color: rgba(46, 204, 113, 0.3);
 }
+
+/* Register Farmer form grids (admin/farmers.blade.php): fewer columns on phones.
+!important is needed because the column counts are set inline in the view. */
+@media (max-width: 600px) {
+    .nia-form-grid {
+        grid-template-columns: 1fr 1fr !important;
+    }
+}
+
+@media (max-width: 400px) {
+    .nia-form-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .nia-form-grid > * {
+        grid-column: 1 / -1 !important;
+    }
+}

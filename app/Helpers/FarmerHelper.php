@@ -50,7 +50,13 @@ class FarmerHelper
             'spouse_name'         => ['nullable', 'string', 'max:100'],
             'num_children'        => ['nullable', 'integer', 'min:0', 'max:999'],
             'birthplace'          => ['nullable', 'string', 'max:150'],
-            'tenurial_status'     => ['nullable', 'array'],
+            // The ticked options plus "Others" are stored as one comma list in a 50-character column.
+            'tenurial_status'     => ['nullable', 'array', function ($attribute, $value, $fail) {
+                $combined = implode(', ', array_filter(array_merge((array) $value, [request('tenurial_others')])));
+                if (strlen($combined) > 50) {
+                    $fail('Too many tenurial statuses selected. Please choose only the ones that apply.');
+                }
+            }],
             'tenurial_status.*'   => ['string', 'max:50'],
             'tenurial_others'     => ['nullable', 'string', 'max:50'],
             'position_in_ia'      => ['nullable', 'string', 'max:100'],

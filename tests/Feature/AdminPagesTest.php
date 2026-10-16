@@ -50,6 +50,17 @@ class AdminPagesTest extends TestCase
         $this->assertSame('Owner X', $farmer->owner_name);
     }
 
+    public function test_registration_rejects_too_many_tenurial_options_instead_of_crashing(): void
+    {
+        $this->makeFarmer();
+        $all = ['Tag-iya', 'Agsador', 'Ariendador', 'Porsientador', 'Amortizing Owner'];
+        $form = ['name' => 'New Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917'];
+
+        $this->post('/farmer/register', $form + ['tenurial_status' => $all])->assertSessionHasErrors('tenurial_status');
+        $this->post('/farmer/register', $form + ['tenurial_status' => ['Tag-iya', 'Agsador']])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('pending_registrations', ['name' => 'New Farmer', 'tenurial_status' => 'Tag-iya, Agsador']);
+    }
+
     public function test_deleted_alerts_are_not_recreated_by_the_next_poll(): void
     {
         $this->makeFarmer();

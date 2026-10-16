@@ -272,13 +272,13 @@
     </div>
 
     <div style="flex-shrink: 0; padding: 12px 24px; border-bottom: 1px solid rgba(22, 163, 74, 0.10); display: flex; align-items: center; gap: 0;">
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #16a34a;">
-            <div style="width: 26px; height: 26px; border-radius: 50%; background: #16a34a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px;">1</div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #16a34a; min-width: 0;">
+            <div style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #16a34a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px;">1</div>
             Aplikasyon sa Pagpamiembro
         </div>
         <div style="flex: 1; height: 2px; background: rgba(22, 163, 74, 0.2); margin: 0 10px;"></div>
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #94a3b8;">
-            <div style="width: 26px; height: 26px; border-radius: 50%; background: #e2e8f0; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 12px;">2</div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #94a3b8; min-width: 0;">
+            <div style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #e2e8f0; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 12px;">2</div>
             Kasugtanan sa Pagpamiembro
         </div>
     </div>
@@ -304,7 +304,7 @@
             <div style="font-size: 10px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.8px; padding: 8px 0 6px; border-bottom: 2px solid rgba(22, 163, 74, 0.15); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
                 <i class="fas fa-user"></i> I. Personal Information
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div class="nia-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                 @include('partials.nia-form-field', ['id' => 'admin_reg_farmer_id', 'name' => 'farmer_id', 'label' => 'FARMER ID', 'value' => $next_farmer_id, 'readonly' => true, 'required' => true])
                 @include('partials.nia-form-field', ['id' => 'admin_reg_name', 'name' => 'name', 'label' => 'NGALAN SANG MANGUNGUMA (FULL NAME)', 'placeholder' => 'Juan Dela Cruz', 'required' => true])
                 @include('partials.nia-form-field', ['id' => 'admin_reg_dob', 'name' => 'date_of_birth', 'label' => 'PETSA (DATE OF BIRTH)', 'type' => 'date', 'required' => true])
@@ -325,7 +325,7 @@
             <div style="font-size: 10px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.8px; padding: 8px 0 6px; border-bottom: 2px solid rgba(22, 163, 74, 0.15); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
                 <i class="fas fa-seedling"></i> II. Farm Information
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div class="nia-form-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                     <label for="admin_reg_area" style="font-size: 10px; font-weight: 700; color: #5a8060; text-transform: uppercase; letter-spacing: 0.4px;">IRRIGATION AREA <span style="color: #e74c3c;">*</span></label>
                     <select id="admin_reg_area" name="irrigation_area" required
@@ -370,15 +370,15 @@
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 12px; white-space: nowrap;">Others (specify):</span>
                     <input type="text" name="tenurial_others" placeholder="Specify other..."
-                        style="padding: 7px 10px; border: 1.5px solid #d1e8d9; border-radius: 8px; font-size: 12px; font-family: inherit; outline: none; flex: 1; background: #f8fffe;">
+                        style="padding: 7px 10px; border: 1.5px solid #d1e8d9; border-radius: 8px; font-size: 12px; font-family: inherit; outline: none; flex: 1; background: #f8fffe; min-width: 0;">
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div class="nia-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                 @include('partials.nia-form-field', ['name' => 'owner_name', 'label' => 'NGALAN SANG TAG-IYA (OWNER NAME)', 'placeholder' => 'Name of landowner'])
                 @include('partials.nia-form-field', ['name' => 'owner_address', 'label' => 'ADDRESS SANG TAG-IYA (OWNER ADDRESS)', 'placeholder' => "Landowner's address"])
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div class="nia-form-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
                 @include('partials.nia-form-field', ['name' => 'membership_fee_paid', 'label' => 'MEMBERSHIP FEE PAID (₱)', 'type' => 'number', 'placeholder' => '0.00', 'step' => '0.01'])
                 @include('partials.nia-form-field', ['name' => 'receipt_no', 'label' => 'OFFICIAL RECEIPT NO.', 'value' => $next_receipt ?? 'C001', 'readonly' => true])
                 @include('partials.nia-form-field', ['name' => 'date_of_payment', 'label' => 'DATE OF PAYMENT', 'type' => 'date'])
@@ -387,8 +387,8 @@
 
             <div style="border-top: 1px dashed #d1e8d9; padding-top: 10px; margin-bottom: 10px; font-size: 11px; color: #64748b;">
                 <strong style="color: #1e293b;">Ginrekomenda ni:</strong>
-                <div style="border-bottom: 1.5px solid #334155; width: 260px; margin: 14px 0 4px;"></div>
-                <div style="width: 260px; text-align: center; font-size: 11px; font-weight: 700; color: #334155;">Chairman, Membership, Education and Training Committee</div>
+                <div style="border-bottom: 1.5px solid #334155; width: 260px; max-width: 100%; margin: 14px 0 4px;"></div>
+                <div style="width: 260px; max-width: 100%; text-align: center; font-size: 11px; font-weight: 700; color: #334155;">Chairman, Membership, Education and Training Committee</div>
             </div>
 
             <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 11px; color: #92400e; line-height: 1.7;">

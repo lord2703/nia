@@ -1444,6 +1444,7 @@ html.dark-mode .form-input {
 
 .chart-btn-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
 }
 
