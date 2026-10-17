@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="@asset('css/admin/contributions.css')">
 
 @if(request('msg'))
-<div id="pageToast" style="position: fixed; top: 80px; right: 24px; background: #27ae60; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+<div id="pageToast" style="position: fixed; top: 80px; right: 24px; background: #15803d; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
     <i class="fas fa-check-circle"></i>
     @php $msgs = ['added' => 'Contribution added.', 'updated' => 'Contribution updated.', 'deleted' => 'Contribution deleted.']; @endphp
     {{ $msgs[request('msg')] ?? '' }}
@@ -15,7 +15,7 @@
 @endif
 
 @if($errors->any())
-<div id="pageErrorToast" style="position: fixed; top: 80px; right: 24px; background: #e74c3c; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+<div id="pageErrorToast" style="position: fixed; top: 80px; right: 24px; background: #b42a1d; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
     <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
 <script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 5000)</script>
@@ -45,7 +45,7 @@
                 <div class="stat-value">&#8369;{{ number_format($total_pending, 0) }}</div>
                 <div class="stat-change"><i class="fas fa-hourglass-half"></i> {{ $pending_count }} records</div>
             </div>
-            <div class="stat-icon" style="background: linear-gradient(135deg, #f39c12, #e67e22);"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #a04a00, #8a3f00);"><i class="fas fa-hourglass-half"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-content">
@@ -70,10 +70,15 @@
                 <button class="filter-chip {{ $filter_status === 'Overdue' ? 'active' : '' }}" onclick="setStatus('Overdue', this)">Overdue</button>
             </div>
         </div>
-        <button class="btn-add-contribution" onclick="openAdd()">
-            <i class="fas fa-plus"></i> Add Contribution
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            @include('partials.import-dialog', ['type' => 'contributions', 'help' => 'Import the farmers first. receipt_no, farmer_id, contribution_date, amount and status (Paid, Pending or Overdue) are required. No "Payment Received" emails are sent for imported records.'])
+            <button class="btn-add-contribution" onclick="openAdd()">
+                <i class="fas fa-plus"></i> Add Contribution
+            </button>
+        </div>
     </div>
+
+    @include('partials.import-result')
 
     <div class="date-range-row">
         <label for="dateFrom"><i class="fas fa-calendar-alt"></i> From</label>
@@ -107,25 +112,25 @@
                         <td><strong>{{ $c->receipt_no }}</strong></td>
                         <td>
                             {{ $c->farmer_name ?? $c->farmer_id }}
-                            <div style="font-size: 12px; color: #7f8c8d;">{{ $c->farmer_id }}</div>
+                            <div style="font-size: 12px; color: #566566;">{{ $c->farmer_id }}</div>
                         </td>
                         <td>
                             @if($c->cropping_season)
-                                <span style="font-size: 12px; background: rgba(46, 204, 113, 0.12); color: #16a34a; padding: 2px 8px; border-radius: 20px; font-weight: 600; white-space: nowrap;">{{ $c->cropping_season }}</span>
+                                <span style="font-size: 12px; background: rgba(46, 204, 113, 0.12); color: #166534; padding: 2px 8px; border-radius: 20px; font-weight: 600; white-space: nowrap;">{{ $c->cropping_season }}</span>
                             @else
-                                <span style="color: #bdc3c7;">—</span>
+                                <span style="color: #5b6676;">—</span>
                             @endif
                         </td>
                         <td>{{ $c->contribution_date }}</td>
-                        <td style="font-weight: 700; color: #27ae60;">&#8369;{{ number_format($c->amount, 2) }}</td>
+                        <td style="font-weight: 700; color: #166534;">&#8369;{{ number_format($c->amount, 2) }}</td>
                         <td><span class="status-badge {{ strtolower($c->status) }}">{{ $c->status }}</span></td>
                         <td>{{ $c->payment_method ?? '—' }}</td>
                         <td>{{ $c->remarks ?? '—' }}</td>
                         <td>
                             <div class="action-buttons">
-                                <button class="btn-action btn-view" onclick='openView(@json($c))'><i class="fas fa-eye"></i></button>
-                                <button class="btn-action btn-edit" onclick='openEdit(@json($c))'><i class="fas fa-edit"></i></button>
-                                <button class="btn-action btn-delete" onclick='contributionsConfirmDelete({{ $c->id }}, @json($c->receipt_no))'><i class="fas fa-trash"></i></button>
+                                <button class="btn-action btn-view" onclick='openView(@json($c))' aria-label="View" title="View"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                                <button class="btn-action btn-edit" onclick='openEdit(@json($c))' aria-label="Edit" title="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                                <button class="btn-action btn-delete" onclick='contributionsConfirmDelete({{ $c->id }}, @json($c->receipt_no))' aria-label="Delete" title="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -143,13 +148,13 @@
             Showing {{ $total === 0 ? 0 : $offset + 1 }}–{{ min($offset + $per_page, $total) }} of {{ number_format($total) }} record(s)
         </div>
         <div class="pagination-controls">
-            <button onclick="adminContribGoPage(1)" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}"><i class="fas fa-angle-double-left"></i></button>
-            <button onclick="adminContribGoPage({{ $current_page - 1 }})" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}"><i class="fas fa-angle-left"></i></button>
+            <button onclick="adminContribGoPage(1)" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}" aria-label="First page"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+            <button onclick="adminContribGoPage({{ $current_page - 1 }})" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}" aria-label="Previous page"><i class="fas fa-angle-left" aria-hidden="true"></i></button>
             @for($p = max(1, $current_page - 2); $p <= min($total_pages, $current_page + 2); $p++)
                 <button onclick="adminContribGoPage({{ $p }})" class="page-btn {{ $p === $current_page ? 'active' : '' }}">{{ $p }}</button>
             @endfor
-            <button onclick="adminContribGoPage({{ $current_page + 1 }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}"><i class="fas fa-angle-right"></i></button>
-            <button onclick="adminContribGoPage({{ $total_pages }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}"><i class="fas fa-angle-double-right"></i></button>
+            <button onclick="adminContribGoPage({{ $current_page + 1 }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}" aria-label="Next page"><i class="fas fa-angle-right" aria-hidden="true"></i></button>
+            <button onclick="adminContribGoPage({{ $total_pages }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}" aria-label="Last page"><i class="fas fa-angle-double-right" aria-hidden="true"></i></button>
         </div>
     </div>
     @endif
@@ -159,7 +164,7 @@
     <div class="modal-content" style="max-width: 780px; width: 95%;">
         <div class="modal-header">
             <h3><i class="fas fa-plus-circle"></i> Add Contribution</h3>
-            <button class="btn-close" onclick="contributionsCloseModal('addContributionModal')"><i class="fas fa-times"></i></button>
+            <button class="btn-close" onclick="contributionsCloseModal('addContributionModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
 
         <form method="POST" action="{{ route('admin.contributions.store') }}" id="addContribForm" onsubmit="return contributionsValidateAdd(this)">
@@ -170,14 +175,14 @@
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                         <div>
-                            <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_receipt_no">Receipt #</label>
+                            <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_receipt_no">Receipt #</label>
                             <input type="text" id="a_receipt_no" name="receipt_no"
                                 class="form-input" value="{{ $next_receipt ?? 'C001' }}"
                                 oninput="updateAddPreview()" required>
                             <input type="hidden" id="a_invoice_no" name="invoice_no" value="{{ $next_invoice ?? '0000001' }}">
                         </div>
                         <div>
-                            <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_date">Date</label>
+                            <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_date">Date</label>
                             <input type="date" id="a_date" name="contribution_date"
                                 class="form-input" value="{{ \App\Helpers\DateHelper::now()->toDateString() }}"
                                 onchange="updateAddPreview()" required>
@@ -185,7 +190,7 @@
                     </div>
 
                     <div style="margin-bottom: 12px; position: relative;">
-                        <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="farmerSearch">Farmer</label>
+                        <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="farmerSearch">Farmer</label>
 
                         <input type="hidden" id="a_farmer_id" name="farmer_id">
 
@@ -198,27 +203,29 @@
                                 oninput="filterFarmerDropdown(this.value)"
                                 onfocus="openFarmerDropdown()"
                                 onkeydown="farmerSearchKeydown(event)">
-                            <i class="fas fa-search" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; font-size: 13px;"></i>
+                            <i class="fas fa-search" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #5b6676; pointer-events: none; font-size: 13px;"></i>
                         </div>
 
                         <div id="farmerDropdown" class="farmer-dropdown-panel"
                              style="display: none; position: absolute; z-index: 999; width: 100%; max-height: 200px; overflow-y: auto;">
                         </div>
 
+                        {{-- Built first: @json() splits its argument on commas, which would drop its safe-encoding flags. --}}
+                        @php($farmerOptions = $farmers->map(fn ($f) => ['id' => $f->farmer_id, 'name' => $f->name]))
                         <script id="farmerData" type="application/json">
-                            @json($farmers->map(fn($f) => ['id' => $f->farmer_id, 'name' => $f->name]))
+                            @json($farmerOptions)
                         </script>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                         <div>
-                            <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_amount">Amount (₱)</label>
+                            <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_amount">Amount (₱)</label>
                             <input type="number" id="a_amount" name="amount"
                                 class="form-input" placeholder="0.00" step="0.01" min="0"
                                 oninput="updateAddPreview()" required>
                         </div>
                         <div>
-                            <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_season">Cropping Season</label>
+                            <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_season">Cropping Season</label>
                             <select id="a_season" name="cropping_season" class="form-input" onchange="updateAddPreview()">
                                 <option value="">— Select Season —</option>
                                 <option value="Wet Season">Wet Season</option>
@@ -229,7 +236,7 @@
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                         <div>
-                            <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_status">Status</label>
+                            <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_status">Status</label>
                             <select id="a_status" name="status" class="form-input" onchange="updateAddPreview()" required>
                                 <option value="Paid">Paid</option>
                                 <option value="Pending">Pending</option>
@@ -237,7 +244,7 @@
                             </select>
                         </div>
                         <div>
-                            <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_method">Payment Method</label>
+                            <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_method">Payment Method</label>
                             <select id="a_method" name="payment_method" class="form-input" onchange="updateAddPreview(); toggleGcashQr('a_method', 'a_gcash_qr_wrap');">
                                 <option value="">— Select Method —</option>
                                 <option value="Cash">Cash</option>
@@ -247,75 +254,75 @@
                     </div>
 
                     <div style="margin-bottom: 12px;">
-                        <label style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_remarks">Remarks</label>
+                        <label style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; display: block; margin-bottom: 4px;" for="a_remarks">Remarks</label>
                         <textarea id="a_remarks" name="remarks" class="form-input" rows="2"
                             placeholder="Optional notes..." oninput="updateAddPreview()"></textarea>
                     </div>
 
                     <div id="a_gcash_qr_wrap" style="display:none;margin-bottom:12px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;text-align:center;">
-                        <div style="font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase;margin-bottom:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;margin-bottom:8px;">
                             <i class="fas fa-qrcode"></i> Scan to Pay via GCash
                         </div>
                         @if(!empty($gcash_qr_image))
                             <img src="{{ $gcash_qr_image }}" alt="GCash QR" style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:8px;padding:6px;border:1px solid #d1e8d9;">
                         @else
-                            <div style="font-size:12px;color:#94a3b8;padding:10px;">
+                            <div style="font-size:12px;color:#5b6676;padding:10px;">
                                 No GCash QR code has been uploaded yet.
-                                <a href="{{ route('admin.settings.index') }}" style="color:#16a34a;font-weight:600;">Upload one in Settings</a>.
+                                <a href="{{ route('admin.settings.index') }}" style="color:#166534;font-weight:600;">Upload one in Settings</a>.
                             </div>
                         @endif
                     </div>
                 </div>
 
                 <div style="background: #f8fffe; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
-                    <div style="font-size: 11px; font-weight: 700; color: #5a8060; text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-eye" style="color: #2ecc71;"></i> Live Receipt Preview
+                    <div style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-eye" style="color: #166534;"></i> Live Receipt Preview
                     </div>
 
                     <div style="background: #fff; border: 1px solid #e2f0e8; border-radius: 12px; padding: 20px; font-family: 'Courier New', monospace; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px dashed #d1e8d9;">
-                            <i class="fas fa-water" style="font-size: 22px; color: #16a34a; margin-bottom: 6px;"></i>
-                            <div style="font-size: 14px; font-weight: 900; color: #16a34a; letter-spacing: 2px;">BFIA PORTAL</div>
-                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Barbaza Farmers Irrigators Association</div>
+                            <i class="fas fa-water" style="font-size: 22px; color: #166534; margin-bottom: 6px;"></i>
+                            <div style="font-size: 14px; font-weight: 900; color: #166534; letter-spacing: 2px;">BFIA PORTAL</div>
+                            <div style="font-size: 10px; color: #475569; margin-top: 2px;">Barbaza Farmers Irrigators Association</div>
                             <div id="arv_receipt" style="font-size: 13px; font-weight: 800; color: #15803d; margin-top: 6px; letter-spacing: 1px;">{{ $next_receipt ?? 'C001' }}</div>
-                            <div id="arv_invoice" style="font-size: 10px; color: #94a3b8; margin-top: 2px; letter-spacing: 1px;">Invoice No. {{ $next_invoice ?? '0000001' }}</div>
+                            <div id="arv_invoice" style="font-size: 10px; color: #5b6676; margin-top: 2px; letter-spacing: 1px;">Invoice No. {{ $next_invoice ?? '0000001' }}</div>
                         </div>
 
                         <div style="display: flex; flex-direction: column; gap: 0;">
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
-                                <span style="color: #7aaa82;">Farmer</span>
+                                <span style="color: #456849;">Farmer</span>
                                 <span id="arv_farmer" style="font-weight: 700; color: #1a2e1a; text-align: right; max-width: 60%;">—</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
-                                <span style="color: #7aaa82;">Date</span>
+                                <span style="color: #456849;">Date</span>
                                 <span id="arv_date" style="font-weight: 700; color: #1a2e1a;">{{ \App\Helpers\DateHelper::now()->toDateString() }}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
-                                <span style="color: #7aaa82;">Season</span>
+                                <span style="color: #456849;">Season</span>
                                 <span id="arv_season" style="font-weight: 700; color: #1a2e1a;">—</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
-                                <span style="color: #7aaa82;">Method</span>
+                                <span style="color: #456849;">Method</span>
                                 <span id="arv_method" style="font-weight: 700; color: #1a2e1a;">—</span>
                             </div>
                             <div id="arv_remarks_row" style="display: none; flex-direction: column; padding: 5px 0; font-size: 12px; border-bottom: 1px dotted #e2f0e8;">
-                                <span style="color: #7aaa82; margin-bottom: 2px;">Remarks</span>
+                                <span style="color: #456849; margin-bottom: 2px;">Remarks</span>
                                 <span id="arv_remarks" style="font-weight: 600; color: #1a2e1a; font-size: 11px;"></span>
                             </div>
                         </div>
 
                         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 4px; border-top: 2px dashed #d1e8d9;">
-                            <span style="font-size: 11px; font-weight: 700; color: #7aaa82; text-transform: uppercase;">Amount</span>
-                            <span id="arv_amount" style="font-size: 18px; font-weight: 900; color: #16a34a;">₱0.00</span>
+                            <span style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase;">Amount</span>
+                            <span id="arv_amount" style="font-size: 18px; font-weight: 900; color: #166534;">₱0.00</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px;">
-                            <span style="font-size: 11px; font-weight: 700; color: #7aaa82; text-transform: uppercase;">Status</span>
+                            <span style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase;">Status</span>
                             <span id="arv_status" class="rv-paid" style="font-weight: 700; font-size: 13px;">Paid</span>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <span style="font-size: 10px; background: #dcfce7; color: #16a34a; padding: 2px 8px; border-radius: 10px; font-weight: 700;">● Paid</span>
+                        <span style="font-size: 10px; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 10px; font-weight: 700;">● Paid</span>
                         <span style="font-size: 10px; background: #fff7ed; color: #c2410c; padding: 2px 8px; border-radius: 10px; font-weight: 700;">● Pending</span>
                         <span style="font-size: 10px; background: #fff1f2; color: #be123c; padding: 2px 8px; border-radius: 10px; font-weight: 700;">● Overdue</span>
                     </div>
@@ -342,7 +349,7 @@
     <div class="modal-content modal-sm">
         <div class="modal-header">
             <h3><i class="fas fa-eye"></i> View Contribution</h3>
-            <button class="btn-close" onclick="contributionsCloseModal('viewContributionModal')"><i class="fas fa-times"></i></button>
+            <button class="btn-close" onclick="contributionsCloseModal('viewContributionModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-body" id="viewBody"></div>
         <div style="padding:14px 20px;border-top:1px solid #e2f0e8;display:flex;justify-content:flex-end;gap:8px;">
@@ -360,7 +367,7 @@
     <div class="modal-content modal-sm">
         <div class="modal-header">
             <h3><i class="fas fa-edit"></i> Edit Contribution</h3>
-            <button class="btn-close" onclick="contributionsCloseModal('editContributionModal')"><i class="fas fa-times"></i></button>
+            <button class="btn-close" onclick="contributionsCloseModal('editContributionModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-form">
             <form method="POST" action="{{ route('admin.contributions.update') }}">
@@ -398,15 +405,15 @@
                     <div class="form-group full-width"><label for="e_remarks">Remarks</label><textarea name="remarks" id="e_remarks" rows="2"></textarea></div>
 
                     <div id="e_gcash_qr_wrap" class="form-group full-width" style="display:none;margin-bottom:0;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;text-align:center;">
-                        <div style="font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase;margin-bottom:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;margin-bottom:8px;">
                             <i class="fas fa-qrcode"></i> Scan to Pay via GCash
                         </div>
                         @if(!empty($gcash_qr_image))
                             <img src="{{ $gcash_qr_image }}" alt="GCash QR" style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:8px;padding:6px;border:1px solid #d1e8d9;">
                         @else
-                            <div style="font-size:12px;color:#94a3b8;padding:10px;">
+                            <div style="font-size:12px;color:#5b6676;padding:10px;">
                                 No GCash QR code has been uploaded yet.
-                                <a href="{{ route('admin.settings.index') }}" style="color:#16a34a;font-weight:600;">Upload one in Settings</a>.
+                                <a href="{{ route('admin.settings.index') }}" style="color:#166534;font-weight:600;">Upload one in Settings</a>.
                             </div>
                         @endif
                     </div>
@@ -424,17 +431,17 @@
     <div class="modal-content modal-sm">
         <div class="modal-header">
             <h3><i class="fas fa-trash"></i> Delete Contribution</h3>
-            <button class="btn-close" onclick="contributionsCloseModal('deleteContributionModal')"><i class="fas fa-times"></i></button>
+            <button class="btn-close" onclick="contributionsCloseModal('deleteContributionModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-body">
             <form method="POST" action="{{ route('admin.contributions.destroy') }}">
                 @csrf
                 <input type="hidden" name="id" id="del_id">
-                <p style="font-size: 15px; color: #2c3e50; margin: 0 0 8px;">Delete receipt <strong id="del_receipt" style="color: #e74c3c;"></strong>?</p>
-                <p style="font-size: 13px; color: #7f8c8d; margin: 0 0 20px;">This action cannot be undone.</p>
+                <p style="font-size: 15px; color: #2c3e50; margin: 0 0 8px;">Delete receipt <strong id="del_receipt" style="color: #b42a1d;"></strong>?</p>
+                <p style="font-size: 13px; color: #566566; margin: 0 0 20px;">This action cannot be undone.</p>
                 <div class="modal-footer">
                     <button type="button" class="btn-cancel" onclick="contributionsCloseModal('deleteContributionModal')"><i class="fas fa-times"></i> Cancel</button>
-                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #e74c3c, #c0392b); box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3);"><i class="fas fa-trash"></i> Yes, Delete</button>
+                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #c0392b, #a93226); box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3);"><i class="fas fa-trash"></i> Yes, Delete</button>
                 </div>
             </form>
         </div>

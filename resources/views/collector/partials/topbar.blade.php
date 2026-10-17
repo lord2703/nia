@@ -4,15 +4,15 @@
         </div>
         <div class="topbar-right">
             {{-- Notification Bell --}}
-            <div class="notif-bell-wrap" id="notifBell">
-                <i class="fas fa-bell"></i>
+            <div class="notif-bell-wrap" id="notifBell" role="button" tabindex="0" aria-label="Notifications" aria-haspopup="true">
+                <i class="fas fa-bell" aria-hidden="true"></i>
                 <span class="notif-badge" id="notifCount" style="display:none;">0</span>
                 <div class="notif-dropdown" id="notifDropdown">
                     <div class="notif-drop-head">
                         <h4><i class="fas fa-bell"></i> Notifications</h4>
                         <div style="display:flex;align-items:center;gap:12px;">
-                            <span onclick="deleteAllNotifs()" style="color:#e74c3c;"><i class="fas fa-trash-alt"></i> Delete all</span>
-                            <span onclick="adminMarkAllRead()">Mark all read</span>
+                            <span role="button" tabindex="0" onclick="deleteAllNotifs()" style="color:#b42a1d;"><i class="fas fa-trash-alt"></i> Delete all</span>
+                            <span role="button" tabindex="0" onclick="adminMarkAllRead()">Mark all read</span>
                         </div>
                     </div>
                     <div id="notifDeleteBar">
@@ -29,7 +29,7 @@
             </div>
 
             {{-- User Menu --}}
-            <div class="topbar-user" id="topbarUser">
+            <div class="topbar-user" id="topbarUser" role="button" tabindex="0" aria-label="Account menu" aria-haspopup="true">
                 <div class="topbar-user-avatar"><i class="fas fa-user"></i></div>
                 <div>
                     <div class="topbar-user-name">{{ Str::limit(session('admin_name', 'Collector'), 16) }}</div>

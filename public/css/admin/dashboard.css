@@ -30,17 +30,17 @@ html.dark-mode body {
 :root {
     --primary-blue: #0a4d8c;
     --secondary-blue: #1e5fa8;
-    --accent-green: #2ecc71;
+    --accent-green: #15803d;
     --light-green: #3ddc84;
     --sidebar-bg: rgba(10, 77, 140, 0.95);
     --card-bg: rgba(255, 255, 255, 0.95);
     --glass-bg: rgba(255, 255, 255, 0.1);
     --text-dark: #2c3e50;
-    --text-light: #7f8c8d;
+    --text-light: #566566;
     --border-color: rgba(255, 255, 255, 0.2);
-    --success: #27ae60;
-    --warning: #f39c12;
-    --danger: #e74c3c;
+    --success: #166534;
+    --warning: #8a5300;
+    --danger: #b42a1d;
 }
 
 body {
@@ -226,7 +226,8 @@ body {
     border: 1px solid rgba(46, 204, 113, 0.3);
 }
 
-.user-menu:hover .dropdown-menu {
+.user-menu:hover .dropdown-menu,
+.user-menu:focus-within .dropdown-menu {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -338,7 +339,7 @@ body {
 }
 
 .stat-icon.red {
-    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    background: linear-gradient(135deg, #c0392b, #a93226);
     box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
 }
 
@@ -685,6 +686,11 @@ body {
 }
 
 html.dark-mode {
+    /* Brighter shades of the same colours for text on the dark background. */
+    --accent-green: #2ecc71;
+    --success: #58d68d;
+    --warning: #f5b041;
+    --danger: #f1948a;
     --text-dark: #ecf0f1;
     --text-light: #bdc3c7;
     --card-bg: rgba(30, 39, 46, 0.95);
@@ -818,7 +824,7 @@ html.dark-mode .filter-chip-sm {
 }
 
 html.dark-mode .filter-chip-sm.active {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border-color: transparent;
 }
@@ -836,7 +842,7 @@ html.dark-mode .filter-chip {
 }
 
 html.dark-mode .filter-chip.active {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
 }
 
@@ -852,7 +858,7 @@ html.dark-mode .page-btn {
 }
 
 html.dark-mode .page-btn.active {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border-color: transparent;
 }
@@ -918,7 +924,7 @@ html.dark-mode .form-input {
 
 .nav-badge-red {
     margin-left: auto;
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     font-size: 10px;
     font-weight: 800;
@@ -953,7 +959,7 @@ html.dark-mode .form-input {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     font-size: 15px;
     font-weight: 800;
@@ -999,7 +1005,7 @@ html.dark-mode .form-input {
 
 .nav-item-logout:hover {
     background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
+    color: #b42a1d;
     border-color: rgba(231, 76, 60, 0.40);
 }
 
@@ -1024,7 +1030,7 @@ html.dark-mode .form-input {
     position: absolute;
     top: -4px;
     right: -4px;
-    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    background: linear-gradient(135deg, #c0392b, #a93226);
     color: white;
     font-size: 10px;
     font-weight: 700;
@@ -1167,7 +1173,7 @@ html.dark-mode .form-input {
 }
 
 #notifDeleteBar button {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     border: none;
     border-radius: 6px;
@@ -1195,28 +1201,28 @@ html.dark-mode .form-input {
     font-size: 14px;
     flex-shrink: 0;
     background: rgba(46, 204, 113, 0.12);
-    color: #27ae60;
+    color: #166534;
 }
 
 .notif-icon-a.new_registration {
     background: rgba(52, 152, 219, 0.12);
-    color: #2980b9;
+    color: #1f5f8b;
 }
 
 .notif-icon-a.approved {
     background: rgba(46, 204, 113, 0.12);
-    color: #27ae60;
+    color: #166534;
 }
 
 .notif-icon-a.rejected {
     background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .notif-icon-a.overdue_contribution,
 .notif-icon-a.pending_overdue_contribution {
     background: rgba(243, 156, 18, 0.12);
-    color: #e67e22;
+    color: #9c4a07;
 }
 
 .notif-text-a {
@@ -1355,11 +1361,11 @@ html.dark-mode .form-input {
 }
 
 .stat-change.positive {
-    color: #27ae60;
+    color: #166534;
 }
 
 .stat-change.negative {
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 /* ── Dashboard page: quick links, chart and delinquency widgets (admin/dashboard.blade.php, dashboard.js) ── */
@@ -1390,22 +1396,22 @@ html.dark-mode .form-input {
 
 .quick-link-btn.blue {
     background: rgba(52, 152, 219, 0.12);
-    color: #2980b9;
+    color: #1f5f8b;
 }
 
 .quick-link-btn.green {
     background: rgba(46, 204, 113, 0.12);
-    color: #27ae60;
+    color: #166534;
 }
 
 .quick-link-btn.red {
     background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .quick-link-btn.orange {
     background: rgba(243, 156, 18, 0.12);
-    color: #e67e22;
+    color: #9c4a07;
 }
 
 .quick-link-btn.purple {
@@ -1453,7 +1459,7 @@ html.dark-mode .form-input {
     border-radius: 20px;
     border: 2px solid #2ecc71;
     background: transparent;
-    color: #27ae60;
+    color: #166534;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -1466,7 +1472,7 @@ html.dark-mode .form-input {
 
 .chart-btn.active,
 .chart-btn:hover {
-    background: #2ecc71;
+    background: #15803d;
     color: #fff;
 }
 
@@ -1501,7 +1507,7 @@ html.dark-mode .form-input {
 
 .delinquent-card-header a {
     font-size: 13px;
-    color: #27ae60;
+    color: #166534;
     text-decoration: none;
     font-weight: 600;
     display: flex;
@@ -1526,7 +1532,7 @@ html.dark-mode .form-input {
 }
 
 .filter-chip-sm.active {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border-color: transparent;
 }
@@ -1548,12 +1554,12 @@ html.dark-mode .form-input {
 
 .delinquent-badge.overdue {
     background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .delinquent-badge.pending {
     background: rgba(243, 156, 18, 0.12);
-    color: #e67e22;
+    color: #9c4a07;
 }
 
 .action-link {
@@ -1574,17 +1580,393 @@ html.dark-mode .form-input {
 
 .action-link.view-farmer {
     background: rgba(52, 152, 219, 0.10);
-    color: #2980b9;
+    color: #1f5f8b;
 }
 
 .action-link.view-contrib {
     background: rgba(46, 204, 113, 0.10);
-    color: #27ae60;
+    color: #166534;
 }
 
 .empty-delinquent {
     text-align: center;
     padding: 32px;
-    color: #27ae60;
+    color: #166534;
     font-weight: 600;
+}
+
+/* ── Import CSV button, dialog and result box (partials/import-dialog, partials/import-result) ── */
+.btn-import {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    background: #ffffff;
+    color: #166534;
+    border: 1.5px solid #16a34a;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-import:hover {
+    background: #f0fdf4;
+}
+
+.import-dialog {
+    width: min(560px, calc(100vw - 32px));
+    padding: 22px 24px;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+    color: #1e293b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.import-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.import-dialog h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: #0a4d8c;
+}
+
+.import-dialog ol {
+    margin: 0 0 14px;
+    padding-left: 20px;
+}
+
+.import-dialog a {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.import-dialog label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.import-dialog input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px dashed #94a3b8;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.import-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.import-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-import-cancel {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+.btn-import-check {
+    background: #ffffff;
+    color: #0a4d8c;
+    border: 1.5px solid #0a4d8c;
+}
+
+.btn-import-go {
+    background: #15803d;
+    color: #ffffff;
+    border: none;
+}
+
+.import-result {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.import-result.ok {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #14532d;
+}
+
+.import-result.bad {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #7f1d1d;
+}
+
+.import-result-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+
+.import-result-head button {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.import-result ul {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+html.dark-mode .import-dialog {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+html.dark-mode .import-dialog h3 {
+    color: #93c5fd;
+}
+
+html.dark-mode .import-dialog a {
+    color: #86efac;
+}
+
+html.dark-mode .import-dialog input[type="file"] {
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+html.dark-mode .btn-import {
+    background: transparent;
+    color: #86efac;
+    border-color: #22c55e;
+}
+
+/* Text read by screen readers but not shown, e.g. a table header for a column of icon links. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Backups table on Settings ── */
+.backup-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.backup-table th,
+.backup-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.backup-table th {
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.backup-dl {
+    color: #15803d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.backup-dl:hover,
+.backup-dl:focus-visible {
+    text-decoration: underline;
+}
+
+html.dark-mode .backup-table th,
+html.dark-mode .backup-table td {
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html.dark-mode .backup-dl {
+    color: #86efac;
+}
+
+/* ── Dark mode text contrast ──────────────────────────────────────────────────
+   The light theme uses dark text colours (WCAG AA on white). On the dark theme those
+   same colours are too dim, so badges, hints and inline-styled text switch to light shades. */
+html.dark-mode .stat-change,
+html.dark-mode .setting-hint,
+html.dark-mode .area-code-badge.inactive,
+html.dark-mode .area-status-chip.inactive,
+html.dark-mode .input-readonly,
+html.dark-mode .date-range-row label,
+html.dark-mode [style*="color: #566566"]:not([style*="background"]),
+html.dark-mode [style*="color:#566566"]:not([style*="background"]),
+html.dark-mode [style*="color: #5b6676"]:not([style*="background"]),
+html.dark-mode [style*="color:#5b6676"]:not([style*="background"]),
+html.dark-mode [style*="color: #475569"]:not([style*="background"]),
+html.dark-mode [style*="color:#475569"]:not([style*="background"]),
+html.dark-mode [style*="color: #4a5568"]:not([style*="background"]),
+html.dark-mode [style*="color:#4a5568"]:not([style*="background"]) {
+    color: #c3ccd4 !important;
+}
+
+html.dark-mode [style*="color: #2c3e50"],
+html.dark-mode [style*="color:#2c3e50"],
+html.dark-mode [style*="color: #1a2e1a"],
+html.dark-mode [style*="color:#1a2e1a"],
+html.dark-mode .chart-card-title,
+html.dark-mode .delinquent-card-title {
+    color: #ecf0f1 !important;
+}
+
+html.dark-mode .stat-change.positive,
+html.dark-mode .chart-btn:not(.active),
+html.dark-mode .delinquent-card-header a,
+html.dark-mode .action-link.view-contrib,
+html.dark-mode .quick-link-btn.green,
+html.dark-mode .status-badge.active,
+html.dark-mode .status-badge.paid,
+html.dark-mode .role-badge.collector,
+html.dark-mode .badge-green,
+html.dark-mode .action-create,
+html.dark-mode .area-code-badge.active,
+html.dark-mode .area-status-chip.active,
+html.dark-mode .btn-area-toggle.activate,
+html.dark-mode [style*="color: #166534"],
+html.dark-mode [style*="color:#166534"],
+html.dark-mode [style*="color: #456849"],
+html.dark-mode [style*="color:#456849"] {
+    color: #6fdc9c !important;
+}
+
+html.dark-mode .stat-change.negative,
+html.dark-mode .delinquent-badge.overdue,
+html.dark-mode .quick-link-btn.red,
+html.dark-mode .status-badge.overdue,
+html.dark-mode .status-badge.inactive,
+html.dark-mode .status-badge.suspended,
+html.dark-mode .badge-red,
+html.dark-mode .action-delete,
+html.dark-mode .action-failedlogin,
+html.dark-mode .btn-clear-date,
+html.dark-mode #btnRemoveGcashQr,
+html.dark-mode [style*="color: #b42a1d"],
+html.dark-mode [style*="color:#b42a1d"] {
+    color: #f5a59c !important;
+}
+
+html.dark-mode .quick-link-btn.blue,
+html.dark-mode .action-link.view-farmer,
+html.dark-mode .role-badge.admin,
+html.dark-mode .badge-blue,
+html.dark-mode .action-login,
+html.dark-mode .action-update,
+html.dark-mode [style*="color: #1f5f8b"],
+html.dark-mode [style*="color:#1f5f8b"],
+html.dark-mode [style*="color: #0a4d8c"],
+html.dark-mode [style*="color:#0a4d8c"] {
+    color: #93c5ea !important;
+}
+
+html.dark-mode .quick-link-btn.orange,
+html.dark-mode .delinquent-badge.pending,
+html.dark-mode .badge-orange,
+html.dark-mode .action-export,
+html.dark-mode .btn-area-toggle.deactivate,
+html.dark-mode .status-badge.pending,
+html.dark-mode [style*="color: #9c4a07"],
+html.dark-mode [style*="color:#9c4a07"],
+html.dark-mode [style*="color: #8a5300"],
+html.dark-mode [style*="color:#8a5300"],
+html.dark-mode [style*="color: #e67e22"],
+html.dark-mode [style*="color:#e67e22"] {
+    color: #f7c07a !important;
+}
+
+html.dark-mode .quick-link-btn.purple,
+html.dark-mode .badge-purple {
+    color: #cfa8e3 !important;
+}
+
+html.dark-mode .badge-teal {
+    color: #7fd8cc !important;
+}
+
+html.dark-mode #gcashQrPreviewWrap {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+html.dark-mode .pending-card {
+    background: #1e262e !important;
+    border-color: #334155 !important;
+}
+
+/* ── Keyboard focus ring and "Skip to main content" link (accessibility) ── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 3px solid #f59e0b !important;
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 12px;
+    z-index: 100000;
+    padding: 10px 16px;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

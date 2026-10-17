@@ -27,7 +27,7 @@ function viewFarmer(f) {
     document.getElementById('viewFarmerBody').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px;">'
         + rows.map(function (r) {
             return '<tr style="border-bottom:1px solid #f0f7f2;">'
-                + '<td style="padding:8px 10px;color:#7f8c8d;font-weight:600;white-space:nowrap;">' + r[0] + '</td>'
+                + '<td style="padding:8px 10px;color:#566566;font-weight:600;white-space:nowrap;">' + r[0] + '</td>'
                 + '<td style="padding:8px 10px;color:#1a2e1a;font-weight:500;">' + collectorEsc(r[1] || '—') + '</td>'
                 + '</tr>';
         }).join('')
@@ -84,7 +84,7 @@ function collSetStepper(step) {
     var line = document.getElementById('collStepLine');
     var active = step === 2;
     if (num) {
-        num.style.background = active ? 'linear-gradient(135deg,#2ecc71,#16a34a)' : '#e2e8f0';
+        num.style.background = active ? 'linear-gradient(135deg,#15803d,#166534)' : '#e2e8f0';
         num.style.color = active ? '#fff' : '#94a3b8';
         num.style.boxShadow = active ? '0 3px 8px rgba(46,204,113,.35)' : 'none';
     }

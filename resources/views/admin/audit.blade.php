@@ -21,17 +21,17 @@
 
     <div id="auditStatPills" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
         <button type="button" class="stat-pill {{ $type === 'all' ? 'active' : '' }}" onclick="auditFilterByType('all')">
-            <i class="fas fa-list" style="color: #2ecc71;"></i>{{ number_format($totalLogs) }} Total
+            <i class="fas fa-list" style="color: #166534;"></i>{{ number_format($totalLogs) }} Total
         </button>
         <button type="button" class="stat-pill {{ $type === 'actions' ? 'active' : '' }}" onclick="auditFilterByType('actions')">
-            <i class="fas fa-cogs" style="color: #3498db;"></i>{{ number_format($actionLogs) }} Actions
+            <i class="fas fa-cogs" style="color: #1f5f8b;"></i>{{ number_format($actionLogs) }} Actions
         </button>
         <button type="button" class="stat-pill {{ $type === 'logins' ? 'active' : '' }}" onclick="auditFilterByType('logins')">
-            <i class="fas fa-sign-in-alt" style="color: #27ae60;"></i>{{ number_format($loginLogs) }} Logins
+            <i class="fas fa-sign-in-alt" style="color: #166534;"></i>{{ number_format($loginLogs) }} Logins
         </button>
         @if($failedLogins > 0)
         <button type="button" class="stat-pill {{ $type === 'failed' ? 'active' : '' }}" onclick="auditFilterByType('failed')">
-            <i class="fas fa-exclamation-circle" style="color: #e74c3c;"></i>{{ number_format($failedLogins) }} Failed
+            <i class="fas fa-exclamation-circle" style="color: #b42a1d;"></i>{{ number_format($failedLogins) }} Failed
         </button>
         @endif
     </div>
@@ -80,7 +80,7 @@
             <table class="data-table" id="auditTable">
                 <thead>
                     <tr>
-                        <th><input type="checkbox" id="checkAll" onchange="toggleCheckAll(this)"></th>
+                        <th><input type="checkbox" id="checkAll" onchange="toggleCheckAll(this)" aria-label="Select all rows"></th>
                         <th>Timestamp</th>
                         <th>Action</th>
                         <th>Module</th>
@@ -105,7 +105,7 @@
                     };
                 @endphp
                 <tr data-id="{{ $log->log_id }}" data-timestamp="{{ $localTs->format('Y-m-d H:i:s') }}" data-module="{{ $log->module }}">
-                    <td><input type="checkbox" class="row-check" value="{{ $log->log_id }}" onchange="updateDeleteSelected()"></td>
+                    <td><input type="checkbox" class="row-check" value="{{ $log->log_id }}" onchange="updateDeleteSelected()" aria-label="Select this row"></td>
                     <td>
                         <span class="ts-date">{{ $localTs->format('M d, Y') }}</span>
                         <span class="ts-time"><i class="fas fa-clock"></i> {{ $localTs->format('h:i A') }}</span>
@@ -137,18 +137,18 @@
             of {{ number_format($total_logs) }} · Page {{ $current_page }} of {{ $total_pages }}
         </div>
         <div class="pagination-controls">
-            <button onclick="auditGoPage(1)" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}"><i class="fas fa-angle-double-left"></i></button>
-            <button onclick="auditGoPage({{ $current_page - 1 }})" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}"><i class="fas fa-angle-left"></i></button>
+            <button onclick="auditGoPage(1)" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}" aria-label="First page"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+            <button onclick="auditGoPage({{ $current_page - 1 }})" class="page-btn {{ $current_page <= 1 ? 'disabled' : '' }}" aria-label="Previous page"><i class="fas fa-angle-left" aria-hidden="true"></i></button>
             @for($p = max(1, $current_page - 2); $p <= min($total_pages, $current_page + 2); $p++)
                 <button onclick="auditGoPage({{ $p }})" class="page-btn {{ $p === $current_page ? 'active' : '' }}">{{ $p }}</button>
             @endfor
-            <button onclick="auditGoPage({{ $current_page + 1 }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}"><i class="fas fa-angle-right"></i></button>
-            <button onclick="auditGoPage({{ $total_pages }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}"><i class="fas fa-angle-double-right"></i></button>
+            <button onclick="auditGoPage({{ $current_page + 1 }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}" aria-label="Next page"><i class="fas fa-angle-right" aria-hidden="true"></i></button>
+            <button onclick="auditGoPage({{ $total_pages }})" class="page-btn {{ $current_page >= $total_pages ? 'disabled' : '' }}" aria-label="Last page"><i class="fas fa-angle-double-right" aria-hidden="true"></i></button>
         </div>
     </div>
     @endif
 
-    <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px; color: #7f8c8d;">
+    <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px; color: #566566;">
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
         <i class="fas fa-clipboard-list" style="font-size: 50px; color: rgba(46, 204, 113, 0.3); margin-bottom: 15px;"></i>
         <p style="font-size: 16px; font-weight: 500;">No audit logs match your filter.</p>
@@ -165,12 +165,12 @@
 <div class="modal-overlay" id="deleteModal" onclick="if(event.target === this) closeDeleteModal()">
     <div class="modal-content">
         <div class="modal-header">
-            <h3><i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i> Confirm Deletion</h3>
-            <button class="btn-close" onclick="closeDeleteModal()"><i class="fas fa-times"></i></button>
+            <h3><i class="fas fa-exclamation-triangle" style="color: #b42a1d;"></i> Confirm Deletion</h3>
+            <button class="btn-close" onclick="closeDeleteModal()" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div style="padding: 20px 24px;">
             <p id="deleteModalMsg" style="font-size: 15px; color: #2c3e50; margin: 0 0 6px;"></p>
-            <p style="font-size: 13px; color: #7f8c8d; margin: 0;">This action <strong>cannot be undone</strong>.</p>
+            <p style="font-size: 13px; color: #566566; margin: 0;">This action <strong>cannot be undone</strong>.</p>
         </div>
         <div style="padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(0, 0, 0, 0.07);">
             <button class="btn-cancel" onclick="closeDeleteModal()"><i class="fas fa-times"></i> Cancel</button>

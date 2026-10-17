@@ -1,15 +1,15 @@
 <header class="top-bar">
     <h1 class="page-title">@yield('page_title', 'BFIA Portal')</h1>
     <div class="user-section">
-        <div class="notif-bell-wrap" id="notifBellAdmin">
-            <i class="fas fa-bell"></i>
+        <div class="notif-bell-wrap" id="notifBellAdmin" role="button" tabindex="0" aria-label="Notifications" aria-haspopup="true">
+            <i class="fas fa-bell" aria-hidden="true"></i>
             <span class="notif-badge" id="adminNotifCount" style="display:none;">0</span>
             <div class="notif-dropdown">
                 <div class="notif-drop-head">
                     <h4><i class="fas fa-bell"></i> Notifications</h4>
                     <div style="display:flex;align-items:center;gap:12px;">
-                        <span onclick="deleteAllNotifs()" style="color:#e74c3c;"><i class="fas fa-trash-alt"></i> Delete all</span>
-                        <span onclick="adminMarkAllRead()">Mark all read</span>
+                        <span role="button" tabindex="0" onclick="deleteAllNotifs()" style="color:#b42a1d;"><i class="fas fa-trash-alt"></i> Delete all</span>
+                        <span role="button" tabindex="0" onclick="adminMarkAllRead()">Mark all read</span>
                     </div>
                 </div>
                 <div id="notifDeleteBar">
@@ -21,13 +21,13 @@
                 </div>
             </div>
         </div>
-        <div class="user-menu">
+        <div class="user-menu" role="button" tabindex="0" aria-label="Account menu" aria-haspopup="true">
             <i class="fas fa-user-circle"></i>
             <i class="fas fa-chevron-down" style="font-size:12px;"></i>
             <div class="dropdown-menu">
                 <a href="{{ route('admin.profile.index') }}"><i class="fas fa-user"></i> Profile</a>
                 <a href="{{ route('admin.settings.index') }}"><i class="fas fa-cog"></i> Settings</a>
-                <a href="{{ route('logout') }}" style="color:#e74c3c;" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <a href="{{ route('logout') }}" style="color:#b42a1d;" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>
         </div>
     </div>

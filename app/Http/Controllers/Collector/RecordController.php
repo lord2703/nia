@@ -44,7 +44,7 @@ class RecordController extends Controller
             'invoice_no'        => ['nullable', 'string', 'max:20', 'unique:contributions,invoice_no'],
             'farmer_id'         => ['required', 'exists:farmers,farmer_id'],
             'contribution_date' => ['required', 'date'],
-            'amount'            => ['required', 'numeric', 'min:1'],
+            'amount'            => ['required', 'numeric', 'min:1', 'max:99999999.99'],
             'status'            => ['required', 'in:Paid,Pending,Overdue'],
             'payment_method'    => ['nullable', 'in:Cash,GCash'],
             'cropping_season'   => ['nullable', 'string', 'max:50'],

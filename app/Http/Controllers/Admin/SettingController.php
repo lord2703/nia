@@ -9,7 +9,9 @@ use App\Models\Farmer;
 use App\Models\IrrigationArea;
 use App\Models\PendingRegistration;
 use App\Helpers\AuditHelper;
+use App\Services\DatabaseBackup;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +21,6 @@ class SettingController extends Controller
         'site_name'           => 'BFIA Portal',
         'site_email'          => 'info@nia.gov.ph',
         'hotline'             => '(02) 8929-6071',
-        'maintenance_mode'    => '0',
         'login_attempts'      => '5',
         'session_timeout'     => '3600',
         'default_rate'        => '1500',
@@ -30,6 +31,7 @@ class SettingController extends Controller
         'payment_reminders'   => '1',
         'delinquency_alerts'  => '1',
         'auto_reports'        => '0',
+        'backup_email'        => '0',
     ];
 
     public function index()
@@ -67,7 +69,7 @@ class SettingController extends Controller
             'settings', 'pending_reg_count', 'delinquent_count',
             'overdue_grace_count', 'annual_collected', 'default_rate',
             'grace_period', 'fiscal_year', 'gcash_qr_image'
-        ));
+        ) + ['backups' => app(DatabaseBackup::class)->list()]);
     }
 
     public function save(Request $request)
@@ -78,9 +80,11 @@ class SettingController extends Controller
             'org_name'      => 'required|string|max:150',
             'contact_email' => 'nullable|email|max:150',
             'contact_phone' => 'nullable|string|max:30',
-            'default_rate'  => 'required|numeric|min:0',
-            'grace_period'  => 'required|integer|min:0',
-            'late_penalty'  => 'required|numeric|min:0',
+            'dpo_name'      => 'nullable|string|max:100',
+            'dpo_email'     => 'nullable|email|max:100',
+            'default_rate'  => 'required|numeric|min:0|max:99999999.99',
+            'grace_period'  => 'required|integer|min:0|max:3650',
+            'late_penalty'  => 'required|numeric|min:0|max:100',
             'fiscal_year'   => 'required|integer|min:2000|max:2100',
             'login_attempts'  => 'required|integer|min:1|max:20',
             'session_timeout' => 'required|integer|min:5|max:1440',
@@ -88,6 +92,8 @@ class SettingController extends Controller
             'org_name'      => 'Organisation Name',
             'contact_email' => 'Contact Email',
             'contact_phone' => 'Contact Phone',
+            'dpo_name'      => 'Data Protection Officer',
+            'dpo_email'     => 'Data Protection Officer Email',
             'default_rate'  => 'Default Rate',
             'grace_period'  => 'Grace Period',
             'late_penalty'  => 'Late Payment Penalty',
@@ -100,6 +106,8 @@ class SettingController extends Controller
             'site_name'           => $validated['org_name'],
             'site_email'          => $validated['contact_email'] ?? '',
             'hotline'             => $validated['contact_phone'] ?? '',
+            'dpo_name'            => $validated['dpo_name'] ?? '',
+            'dpo_email'           => $validated['dpo_email'] ?? '',
             'default_rate'        => $validated['default_rate'],
             'grace_period'        => $validated['grace_period'],
             'late_penalty'        => $validated['late_penalty'],
@@ -111,6 +119,7 @@ class SettingController extends Controller
             'payment_reminders'   => $request->payment_reminders   === '1' ? '1' : '0',
             'delinquency_alerts'  => $request->delinquency_alerts  === '1' ? '1' : '0',
             'auto_reports'        => $request->auto_reports        === '1' ? '1' : '0',
+            'backup_email'        => $request->backup_email        === '1' ? '1' : '0',
         ];
 
         foreach ($map as $k => $v) {
@@ -127,6 +136,27 @@ class SettingController extends Controller
         }
 
         return redirect()->route('admin.settings.index', ['msg' => 'saved']);
+    }
+
+    // "Back Up Now" on the Backups card; same command as the nightly schedule.
+    public function backupNow()
+    {
+        $code = Artisan::call('backup:run');
+        $msg  = $code === 0
+            ? 'Backup created and verified.'
+            : 'The backup failed. The error was saved in the log, and an alert was added to the notification bell.';
+
+        AuditHelper::log('Manual Backup', 'Settings', $code === 0 ? 'Started a manual database backup.' : 'Manual database backup failed.', Session::get('admin_id'));
+
+        return redirect()->route('admin.settings.index')->with('backup_msg', $msg);
+    }
+
+    public function downloadBackup(string $name, DatabaseBackup $backup)
+    {
+        $path = $backup->absolutePath($name) ?? abort(404);
+        AuditHelper::log('Download Backup', 'Settings', "Downloaded backup {$name}.", Session::get('admin_id'));
+
+        return response()->download($path, $name, ['Content-Type' => 'application/octet-stream']);
     }
 
     public function getSetting(Request $request)
@@ -190,6 +220,11 @@ class SettingController extends Controller
 
         if (!$area_code || !$area_name) {
             return response()->json(['success' => false, 'message' => 'Area code and name are required.']);
+        }
+
+        // Column sizes in the irrigation_areas table.
+        if (strlen($area_code) > 20 || mb_strlen($area_name) > 100 || mb_strlen($location) > 200) {
+            return response()->json(['success' => false, 'message' => 'Area code must be at most 20 characters, name 100 and location 200.']);
         }
 
         if (IrrigationArea::where('area_code', $area_code)->exists()) {

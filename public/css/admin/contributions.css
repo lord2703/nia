@@ -42,7 +42,7 @@
 }
 
 .stat-icon.green {
-    background: linear-gradient(135deg, #2ecc71, #3ddc84);
+    background: linear-gradient(135deg, #15803d, #166534);
 }
 
 .stat-icon.blue {
@@ -50,7 +50,7 @@
 }
 
 .stat-icon.red {
-    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    background: linear-gradient(135deg, #c0392b, #a93226);
 }
 
 .controls-card {
@@ -88,7 +88,7 @@
 }
 
 .search-box i {
-    color: #7f8c8d;
+    color: #566566;
     font-size: 14px;
     flex-shrink: 0;
 }
@@ -124,13 +124,13 @@
 
 .filter-chip.active,
 .filter-chip:hover {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border-color: transparent;
 }
 
 .btn-add-contribution {
-    background: linear-gradient(135deg, #2ecc71, #3ddc84);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: white;
     border: none;
     padding: 10px 20px;
@@ -167,7 +167,7 @@
 .date-range-row label {
     font-size: 12px;
     font-weight: 700;
-    color: #7f8c8d;
+    color: #566566;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     white-space: nowrap;
@@ -190,7 +190,7 @@
     gap: 5px;
     padding: 7px 14px;
     background: rgba(231, 76, 60, 0.08);
-    color: #e74c3c;
+    color: #b42a1d;
     border: 1px solid rgba(231, 76, 60, 0.20);
     border-radius: 8px;
     font-size: 12px;
@@ -247,7 +247,7 @@
 .no-records {
     text-align: center;
     padding: 48px 20px;
-    color: #7f8c8d;
+    color: #566566;
     font-size: 14px;
 }
 
@@ -261,17 +261,17 @@
 
 .status-badge.paid {
     background: rgba(46, 204, 113, 0.15);
-    color: #27ae60;
+    color: #166534;
 }
 
 .status-badge.pending {
     background: rgba(243, 156, 18, 0.15);
-    color: #e67e22;
+    color: #9c4a07;
 }
 
 .status-badge.overdue {
     background: rgba(231, 76, 60, 0.15);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .action-buttons {
@@ -295,7 +295,7 @@
 
 .btn-edit {
     background: rgba(52, 152, 219, 0.1);
-    color: #3498db;
+    color: #1f5f8b;
 }
 
 .btn-view {
@@ -305,11 +305,11 @@
 
 .btn-delete {
     background: rgba(231, 76, 60, 0.1);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .btn-edit:hover {
-    background: #3498db;
+    background: #1f5f8b;
     color: white;
     transform: translateY(-2px);
 }
@@ -321,7 +321,7 @@
 }
 
 .btn-delete:hover {
-    background: #e74c3c;
+    background: #b42a1d;
     color: white;
     transform: translateY(-2px);
 }
@@ -336,7 +336,7 @@
 
 .pagination-info {
     font-size: 13px;
-    color: #7f8c8d;
+    color: #566566;
     font-weight: 500;
 }
 
@@ -368,11 +368,11 @@
 .page-btn:hover {
     background: #f0faf4;
     border-color: #2ecc71;
-    color: #27ae60;
+    color: #166534;
 }
 
 .page-btn.active {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border-color: transparent;
 }
@@ -435,7 +435,7 @@
 }
 
 .modal-header h3 i {
-    color: #2ecc71;
+    color: #166534;
 }
 
 .btn-close {
@@ -444,7 +444,7 @@
     border: none;
     border-radius: 8px;
     background: rgba(231, 76, 60, 0.10);
-    color: #e74c3c;
+    color: #b42a1d;
     font-size: 14px;
     cursor: pointer;
     display: flex;
@@ -455,7 +455,7 @@
 }
 
 .btn-close:hover {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     transform: rotate(90deg);
 }
@@ -530,7 +530,7 @@
 
 .input-readonly {
     background: rgba(0, 0, 0, 0.03) !important;
-    color: #7f8c8d !important;
+    color: #566566 !important;
     cursor: not-allowed;
 }
 
@@ -539,7 +539,7 @@
     align-items: center;
     gap: 7px;
     padding: 10px 22px;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -596,7 +596,7 @@
 }
 
 .rv-paid {
-    color: #16a34a;
+    color: #166534;
 }
 
 .rv-pending {
@@ -633,13 +633,13 @@
 
 .farmer-dropdown-item .fdi-id {
     font-size: 11px;
-    color: #94a3b8;
+    color: #5b6676;
 }
 
 .farmer-dropdown-empty {
     padding: 12px 14px;
     font-size: 13px;
-    color: #94a3b8;
+    color: #5b6676;
     text-align: center;
 }
 

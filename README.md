@@ -4,11 +4,13 @@ Contribution record management system for the Barbaza Farmers Irrigators Associa
 
 ## What it does
 
-- **Public homepage** (`/`): farmers look up their contribution status by name or Farmer ID and submit a membership registration. No login.
-- **Admin** (`/admin`): dashboard, farmers and registration approvals, contributions, reports (PDF/CSV), audit trail, users and settings.
+- **Public homepage** (`/`): farmers look up their contribution status by name or Farmer ID and submit a membership registration with privacy consent. No login. The Privacy Notice and Terms of Use are at `/privacy`.
+- **Admin** (`/admin`): dashboard, farmers and registration approvals, CSV import of old records, contributions, reports (PDF/CSV), audit trail, users, settings, encrypted database backups and personal data records for privacy requests.
 - **Collector** (`/collector`): record payments, update payment status, overdue follow-up, receipts and farmer registrations for admin review.
 
-Staff sign in at `/login`.
+Staff sign in at `/login`. **Forgot password?** emails a reset link.
+
+User manuals, technical documentation and the privacy, backup and handover procedures are in [`docs/`](docs/README.md).
 
 ## Requirements
 
@@ -46,6 +48,7 @@ Defined in `routes/console.php` (times are Philippine time):
 | `reports:auto-generate`     | Daily 00:05, acts on the 1st | Emails last month's Monthly Collection Report CSV to active admins (Settings → Auto-generate Monthly Reports) |
 | `membership:check-overdue`  | Daily 00:10          | Marks unpaid membership fees Overdue after the grace period |
 | `reminders:overdue`         | Mondays 08:00        | Emails farmers who have overdue contributions (Settings → Payment Reminders) |
+| `backup:run`                | Daily 01:00 (`--email` on Sundays) | Encrypted, verified database backup; keeps the newest `BACKUP_KEEP`. On Sundays it also emails the file to admins if Settings → Email Weekly Backup is on. See [docs/backup-and-recovery.md](docs/backup-and-recovery.md). |
 
 Keep `php artisan schedule:work` running, or add a cron entry for `php artisan schedule:run` every minute. On Railway, `nixpacks.toml` starts the scheduler next to the web server.
 
@@ -54,6 +57,46 @@ Each command can be run by hand, e.g. `php artisan reports:auto-generate --force
 ## Email
 
 Set the `MAIL_*` values in `.env`. On hosts that block SMTP ports, set `MAIL_MAILER=brevo` and `BREVO_API_KEY`. The Settings page has an "Email Notifications" switch that turns off all farmer and admin emails.
+
+## Deployment
+
+`nixpacks.toml` builds and starts the app on Railway (or any Nixpacks host). It installs dependencies, runs the migrations, caches the config, routes and views, then starts the web server and the scheduler together.
+
+1. Create a MySQL database on the host and a new service from this repository.
+2. Set the environment variables below on the service. The build caches the config, so redeploy after changing any of them.
+3. Attach a volume at `/app/storage/app` so generated reports and uploaded files survive redeploys.
+4. Deploy, then sign in with the seeded admin account (run `php artisan db:seed --force` once if the database is empty) and change every default password.
+5. Add a custom domain if needed. The host provides HTTPS. The app trusts the host's proxy and sends secure cookies when `APP_ENV=production`.
+
+On shared hosting or a VPS, point the web root at `public/` and run the same commands as `[phases.build]` in `nixpacks.toml`. Then add the scheduler cron entry from "Scheduled jobs" above.
+
+**The web root must be `public/`, never the project folder.** Otherwise `.env` (keys and passwords), `.git` and the logs could be downloaded. The root `.htaccess` sends every request into `public/` as a safety net on Apache. With Laragon, open *Menu → Apache → sites-enabled → auto.nia.test.conf* and set both `DocumentRoot` and `<Directory>` to `C:/laragon/www/nia/public`, or delete the file and let Laragon recreate it now that `public/` exists.
+
+### Environment variables
+
+| Variable | Production value |
+|----------|------------------|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` (this hides error details from visitors) |
+| `APP_KEY` | Output of `php artisan key:generate --show`. Keep it secret and never change it after go-live. |
+| `APP_URL` | The public address, e.g. `https://bfia.example.com` |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | From the host's MySQL service |
+| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | `brevo` on Railway (SMTP is blocked), or `smtp` with the `MAIL_*` settings |
+| `BREVO_API_KEY` | Brevo API key when `MAIL_MAILER=brevo` |
+| `BACKUP_KEY` | A separate key for backup encryption (`php artisan key:generate --show`). **Backups cannot be restored without it.** Keep it in a password manager. |
+| `BACKUP_KEEP` | How many nightly backups to keep (default `14`) |
+| `ERROR_ALERT_EMAIL` | Maintainer's email for unexpected-error alerts (blank = no alerts) |
+| `LOG_LEVEL` | `error` (or `warning`) |
+| `PHP_CLI_SERVER_WORKERS` | `4`. Already set in `nixpacks.toml`. |
+
+Logs are written to `storage/logs/laravel-YYYY-MM-DD.log` and kept for 14 days. The scheduler writes to `storage/logs/scheduler.log`. `/up` returns 200 while the app is running, so you can use it for uptime checks.
+
+### Updates, maintenance and rollback
+
+- **Before every update**, click **Settings → Back Up Now** (or run `php artisan backup:run`). Restoring is described in [docs/backup-and-recovery.md](docs/backup-and-recovery.md).
+- **Maintenance page:** `php artisan down` shows visitors a "Service Unavailable" page while you work. `php artisan up` brings the site back.
+- **Rolling back code:** redeploy the previous commit from the host's deployment list, or run `git revert <commit>` and push.
+- **Rolling back a migration:** `php artisan migrate:rollback --step=1` undoes the most recent migration. If data was changed, restore the backup taken before the update.
 
 ## Tests
 
@@ -69,7 +112,12 @@ php artisan test
 |------|----------|
 | `app/Http/Controllers/Admin`, `app/Http/Controllers/Collector` | Page controllers for each role |
 | `app/Helpers` | Receipt/invoice numbering, farmer IDs, audit logging, local-time helpers |
+| `app/Http/Controllers/Auth` | Login/logout and forgot password |
+| `app/Imports` | CSV import of farmers and contributions (Import CSV buttons) |
+| `app/Services/DatabaseBackup.php` | Encrypted backups (`backup:run`, `backup:verify`, `backup:restore`) |
+| `app/Support/ErrorAlert.php` | Emails `ERROR_ALERT_EMAIL` about unexpected errors |
 | `app/Observers/ContributionObserver.php` | Keeps each farmer's `total_paid` in sync and sends the Payment Received email |
 | `app/Reports/ReportBuilder.php` | Report data shared by the Reports page and the monthly auto-report |
-| `resources/views` | Blade views (`layouts`, `admin`, `collector`, `public`, `emails`) |
-| `public/css`, `public/js` | Page stylesheets and scripts (`public/js/shared` is used by both staff layouts) |
+| `resources/views` | Blade views (`layouts`, `admin`, `collector`, `public`, `auth`, `emails`, `partials`) |
+| `public/css`, `public/js` | Page stylesheets and scripts (`public/js/shared` is used by several layouts) |
+| `docs` | Manuals, technical documentation and procedures |

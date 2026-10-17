@@ -47,7 +47,7 @@
 </div>
 
 <div class="stats-grid">
-    <div class="stat-card" onclick="window.location='{{ route('admin.contributions.index') }}'">
+    <div class="stat-card" role="link" tabindex="0" onclick="window.location='{{ route('admin.contributions.index') }}'">
         <div class="stat-content">
             <div class="stat-label">Total Contributions</div>
             <div class="stat-value">&#8369;{{ number_format($total_contributions, 2) }}</div>
@@ -55,20 +55,20 @@
         </div>
         <div class="stat-icon blue"><i class="fas fa-coins"></i></div>
     </div>
-    <div class="stat-card" onclick="window.location='{{ route('admin.farmers.index') }}'">
+    <div class="stat-card" role="link" tabindex="0" onclick="window.location='{{ route('admin.farmers.index') }}'">
         <div class="stat-content">
             <div class="stat-label">Active Farmers</div>
             <div class="stat-value">{{ $active_farmers }}</div>
             <div class="stat-change positive">
                 <i class="fas fa-users"></i> Registered &amp; active
                 @if($inactive_farmers > 0)
-                    &nbsp;·&nbsp; <span style="color: #e67e22;">{{ $inactive_farmers }} inactive</span>
+                    &nbsp;·&nbsp; <span style="color: #9c4a07;">{{ $inactive_farmers }} inactive</span>
                 @endif
             </div>
         </div>
         <div class="stat-icon green"><i class="fas fa-users"></i></div>
     </div>
-    <div class="stat-card" onclick="window.location='{{ route('admin.contributions.index') }}'">
+    <div class="stat-card" role="link" tabindex="0" onclick="window.location='{{ route('admin.contributions.index') }}'">
         <div class="stat-content">
             <div class="stat-label">Collection Rate</div>
             <div class="stat-value">{{ $collection_rate }}%</div>
@@ -76,7 +76,7 @@
         </div>
         <div class="stat-icon blue"><i class="fas fa-chart-line"></i></div>
     </div>
-    <div class="stat-card" onclick="window.location='{{ route('admin.contributions.index', ['status' => 'Overdue']) }}'">
+    <div class="stat-card" role="link" tabindex="0" onclick="window.location='{{ route('admin.contributions.index', ['status' => 'Overdue']) }}'">
         <div class="stat-content">
             <div class="stat-label">Delinquent Accounts</div>
             <div class="stat-value">{{ count($delinquents) }}</div>

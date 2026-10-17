@@ -70,6 +70,9 @@ return [
     // Timezone used when showing stored timestamps on pages and reports (App\Helpers\DateHelper).
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Manila'),
 
+    // Who gets an email when the live site hits an unexpected error (App\Support\ErrorAlert). Blank = no alerts.
+    'error_alert_email' => env('ERROR_ALERT_EMAIL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

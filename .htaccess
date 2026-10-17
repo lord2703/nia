@@ -1,0 +1,15 @@
+# Used only when Apache serves this folder instead of public/ (Laragon's auto virtual host, or shared
+# hosting where the whole project was uploaded). Every request is sent into public/, so .env, .git,
+# storage/, vendor/ and the logs can never be downloaded or listed. The proper setup is a document
+# root of public/ (README → Deployment); this file is the safety net.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing here may be served at all.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

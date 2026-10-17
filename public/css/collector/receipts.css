@@ -11,7 +11,7 @@ Shared components are in base.css.
 
 .data-table thead th {
     background: #f0fdf4;
-    color: #5a8060;
+    color: #456849;
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -40,7 +40,7 @@ Shared components are in base.css.
 
 .empty-state p {
     font-size: 14px;
-    color: #7aaa82;
+    color: #456849;
 }
 
 .form-label i {
@@ -81,7 +81,7 @@ Shared components are in base.css.
 }
 
 .search-box i {
-    color: #7aaa82;
+    color: #456849;
 }
 
 .form-select {
@@ -121,7 +121,7 @@ Shared components are in base.css.
     align-items: center;
     gap: 7px;
     padding: 10px 20px;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -148,7 +148,7 @@ Shared components are in base.css.
 }
 
 .td-receipt-icon {
-    color: var(--green-600);
+    color: var(--green-700);
     font-size: 12px;
     flex-shrink: 0;
 }
@@ -184,6 +184,6 @@ Shared components are in base.css.
 
 .method-check {
     background: #fff7ed;
-    color: #ea580c;
+    color: #b23c0a;
     border: 1px solid #fed7aa;
 }

@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Mail;
 // Overdue "Mark as Paid" and both "Update Status" modals).
 class ContributionObserver
 {
+    // Set by App\Imports\ContributionImport so importing old payments doesn't email every farmer.
+    public static bool $muteEmails = false;
+
     // Keeps farmers.total_paid equal to the sum of the farmer's Paid contributions
     // and emails the farmer when a contribution becomes Paid.
     public function saved(Contribution $contribution): void
@@ -50,7 +53,7 @@ class ContributionObserver
     // Controlled by the "Email Notifications" toggle on the admin Settings page.
     private function sendPaymentReceived(Contribution $contribution): void
     {
-        if (SystemSetting::get('email_notifications', '1') !== '1') {
+        if (self::$muteEmails || SystemSetting::get('email_notifications', '1') !== '1') {
             return;
         }
 

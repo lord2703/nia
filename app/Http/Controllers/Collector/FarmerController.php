@@ -47,15 +47,15 @@ class FarmerController extends Controller
     public function store(Request $request)
     {
         $collectorId = Session::get('admin_id');
-        $request->validate(FarmerHelper::registrationRules());
+        $request->validate(FarmerHelper::registrationRules(), FarmerHelper::registrationMessages());
 
-        $reg = PendingRegistration::create(FarmerHelper::profileFromRequest($request) + [
-            'farmer_id'     => FarmerHelper::nextFarmerId(),
+        $reg = FarmerHelper::createWithNextFarmerId(fn($id) => PendingRegistration::create(FarmerHelper::profileFromRequest($request) + [
+            'farmer_id'     => $id,
             'status'        => 'Active',
             'submitted_by'  => $collectorId,
             'submitted_at'  => now(),
             'review_status' => 'pending',
-        ]);
+        ]));
 
         ReceiptHelper::retire($reg->receipt_no);
 
@@ -101,20 +101,5 @@ class FarmerController extends Controller
         }
 
         return redirect()->route('collector.farmers.index', ['tab' => 'submissions']);
-    }
-
-    public function destroy(Request $request)
-    {
-        $collectorId = Session::get('admin_id');
-        $farmerId    = $request->input('farmer_id');
-        $farmer      = Farmer::where('farmer_id', $farmerId)->first();
-
-        if ($farmer) {
-            $farmer->delete();
-            AuditHelper::log('Delete Farmer', 'Farmers',
-                "Deleted farmer: {$farmer->name} (ID: {$farmerId})", $collectorId);
-        }
-
-        return redirect()->route('collector.farmers.index', ['msg' => 'deleted']);
     }
 }

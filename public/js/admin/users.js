@@ -68,7 +68,7 @@ function openViewUser(u) {
         : 'Never';
 
     var areasHtml = (u.assigned_areas && u.assigned_areas.length)
-        ? '<div style="grid-column:1/-1;"><span style="font-size:11px;font-weight:700;color:#7f8c8d;display:block;">Assigned Areas</span>'
+        ? '<div style="grid-column:1/-1;"><span style="font-size:11px;font-weight:700;color:#566566;display:block;">Assigned Areas</span>'
         + '<span>' + usersEsc(u.assigned_areas.join(', ')) + '</span></div>'
         : '';
 
@@ -91,7 +91,7 @@ function vRow(label, val) {
     return '<div>' + vLabel(label) + '<span>' + usersEsc(String(val ?? '—')) + '</span></div>';
 }
 function vLabel(label) {
-    return '<span style="font-size:11px;font-weight:700;color:#7f8c8d;display:block;">' + label + '</span>';
+    return '<span style="font-size:11px;font-weight:700;color:#566566;display:block;">' + label + '</span>';
 }
 
 function openEditUser(u) {

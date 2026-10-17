@@ -72,14 +72,14 @@
                                 @if(!empty($u_areas))
                                     <div style="display:flex;flex-wrap:wrap;gap:4px;">
                                         @foreach($u_areas as $ac)
-                                            <span style="background:rgba(46,204,113,.12);color:#27ae60;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">{{ $ac }}</span>
+                                            <span style="background:rgba(46,204,113,.12);color:#166534;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">{{ $ac }}</span>
                                         @endforeach
                                     </div>
                                 @else
-                                    <span style="font-size:12px;color:#e67e22;"><i class="fas fa-exclamation-circle"></i> None assigned</span>
+                                    <span style="font-size:12px;color:#9c4a07;"><i class="fas fa-exclamation-circle"></i> None assigned</span>
                                 @endif
                             @else
-                                <span style="color:#bdc3c7;">—</span>
+                                <span style="color:#5b6676;">—</span>
                             @endif
                         </td>
                         <td><span class="status-badge {{ $u->status }}">{{ ucfirst($u->status) }}</span></td>
@@ -87,32 +87,26 @@
                             @if($u->last_login)
                                 {{ \App\Helpers\DateHelper::local($u->last_login)->format('M d, Y g:i A') }}
                             @else
-                                <span style="color:#bdc3c7;font-size:13px;">Never</span>
+                                <span style="color:#5b6676;font-size:13px;">Never</span>
                             @endif
                         </td>
                         <td>
+                            {{-- Built first: @json() splits its argument on commas, which would drop its safe-encoding flags. --}}
+                            @php($uData = array_merge($u->toArray(), ['assigned_areas' => $u_areas]))
                             <div class="action-buttons">
                                 <button class="btn-action btn-view" title="View"
-                                    onclick='openViewUser(@json(array_merge($u->toArray(),["assigned_areas"=>$u_areas])))'>
-                                    <i class="fas fa-eye"></i>
-                                </button>
+                                    onclick='openViewUser(@json($uData))' aria-label="View"><i class="fas fa-eye" aria-hidden="true"></i></button>
                                 <button class="btn-action btn-edit" title="Edit"
-                                    onclick='openEditUser(@json(array_merge($u->toArray(),["assigned_areas"=>$u_areas])))'>
-                                    <i class="fas fa-edit"></i>
-                                </button>
+                                    onclick='openEditUser(@json($uData))' aria-label="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
                                 @if(!$is_self)
                                 <form method="POST" action="{{ route('admin.users.destroy') }}" style="display:inline"
                                       data-username="{{ $u->username }}" onsubmit="return confirm('Delete user ' + this.dataset.username + '?')">
                                     @csrf
                                     <input type="hidden" name="id" value="{{ $u->id }}">
-                                    <button type="submit" class="btn-action btn-delete" title="Delete">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
+                                    <button type="submit" class="btn-action btn-delete" title="Delete" aria-label="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
                                 </form>
                                 @else
-                                <button class="btn-action btn-delete" disabled style="opacity:0.3;cursor:not-allowed;" title="Cannot delete your own account">
-                                    <i class="fas fa-trash"></i>
-                                </button>
+                                <button class="btn-action btn-delete" disabled style="opacity:0.3;cursor:not-allowed;" title="Cannot delete your own account" aria-label="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
                                 @endif
                             </div>
                         </td>
@@ -130,7 +124,7 @@
 <div class="modal-overlay" id="addUserModal">
 <div class="modal-content">
     <div class="modal-header"><h3><i class="fas fa-user-plus"></i> Add New User</h3>
-        <button class="btn-close" onclick="usersCloseModal('addUserModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="usersCloseModal('addUserModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div class="modal-form">
         <form method="POST" action="{{ route('admin.users.store') }}" autocomplete="off">
@@ -181,7 +175,7 @@
 <div class="modal-overlay" id="viewUserModal">
 <div class="modal-content modal-sm">
     <div class="modal-header"><h3><i class="fas fa-eye"></i> User Details</h3>
-        <button class="btn-close" onclick="usersCloseModal('viewUserModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="usersCloseModal('viewUserModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div class="modal-body" id="viewUserBody"></div>
     <div class="modal-footer">
@@ -194,7 +188,7 @@
 <div class="modal-overlay" id="editUserModal">
 <div class="modal-content">
     <div class="modal-header"><h3><i class="fas fa-edit"></i> Edit User</h3>
-        <button class="btn-close" onclick="usersCloseModal('editUserModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-close" onclick="usersCloseModal('editUserModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div class="modal-form">
         <form method="POST" action="{{ route('admin.users.update') }}" autocomplete="off">

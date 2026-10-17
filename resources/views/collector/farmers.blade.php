@@ -69,7 +69,7 @@
                             <td class="amount">&#8369;{{ number_format($f->total_paid,2) }}</td>
                             <td>
                                 <div class="action-buttons">
-                                    <button class="btn-action btn-view" onclick='viewFarmer(@json($f))'><i class="fas fa-eye"></i></button>
+                                    <button class="btn-action btn-view" onclick='viewFarmer(@json($f))' aria-label="View" title="View"><i class="fas fa-eye" aria-hidden="true"></i></button>
                                     <button class="btn-action {{ $f->status==="Active"?"btn-deactivate":"btn-activate" }}"
                                         onclick="toggleStatus('{{ $f->farmer_id }}','{{ $f->status }}')"
                                         title="{{ $f->status==='Active'?'Deactivate':'Activate' }}">
@@ -90,13 +90,13 @@
                     Showing {{ $farmers->firstItem() }}–{{ $farmers->lastItem() }} of {{ number_format($farmers->total()) }} farmer(s)
                 </div>
                 <div class="pagination-controls">
-                    <button onclick="collectorGoPage(1)" class="page-btn {{ $farmers->onFirstPage() ? 'disabled' : '' }}"><i class="fas fa-angle-double-left"></i></button>
-                    <button onclick="collectorGoPage({{ $farmers->currentPage() - 1 }})" class="page-btn {{ $farmers->onFirstPage() ? 'disabled' : '' }}"><i class="fas fa-angle-left"></i></button>
+                    <button onclick="collectorGoPage(1)" class="page-btn {{ $farmers->onFirstPage() ? 'disabled' : '' }}" aria-label="First page"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+                    <button onclick="collectorGoPage({{ $farmers->currentPage() - 1 }})" class="page-btn {{ $farmers->onFirstPage() ? 'disabled' : '' }}" aria-label="Previous page"><i class="fas fa-angle-left" aria-hidden="true"></i></button>
                     @for($p = max(1, $farmers->currentPage() - 2); $p <= min($farmers->lastPage(), $farmers->currentPage() + 2); $p++)
                         <button onclick="collectorGoPage({{ $p }})" class="page-btn {{ $p === $farmers->currentPage() ? 'active' : '' }}">{{ $p }}</button>
                     @endfor
-                    <button onclick="collectorGoPage({{ $farmers->currentPage() + 1 }})" class="page-btn {{ $farmers->hasMorePages() ? '' : 'disabled' }}"><i class="fas fa-angle-right"></i></button>
-                    <button onclick="collectorGoPage({{ $farmers->lastPage() }})" class="page-btn {{ $farmers->hasMorePages() ? '' : 'disabled' }}"><i class="fas fa-angle-double-right"></i></button>
+                    <button onclick="collectorGoPage({{ $farmers->currentPage() + 1 }})" class="page-btn {{ $farmers->hasMorePages() ? '' : 'disabled' }}" aria-label="Next page"><i class="fas fa-angle-right" aria-hidden="true"></i></button>
+                    <button onclick="collectorGoPage({{ $farmers->lastPage() }})" class="page-btn {{ $farmers->hasMorePages() ? '' : 'disabled' }}" aria-label="Last page"><i class="fas fa-angle-double-right" aria-hidden="true"></i></button>
                 </div>
             </div>
             @endif
@@ -117,7 +117,7 @@
                             <td>{{ $reg->irrigation_area }}</td>
                             <td style="font-size:12px;">{{ \App\Helpers\DateHelper::local($reg->submitted_at)->format('M d, Y') }}</td>
                             <td><span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:{{ $bgs[$reg->review_status]??'rgba(0,0,0,.05)' }};color:{{ $colors[$reg->review_status]??'#7f8c8d' }};">{{ ucfirst($reg->review_status) }}</span></td>
-                            <td style="font-size:12px;color:#64748b;">{{ $reg->review_note ?: '—' }}</td>
+                            <td style="font-size:12px;color:#475569;">{{ $reg->review_note ?: '—' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="no-records">No submissions yet.</td></tr>
@@ -135,7 +135,7 @@
 <div class="modal-box" style="max-width:500px;">
     <div class="modal-head">
         <h3><i class="fas fa-eye"></i> Farmer Details</h3>
-        <button class="btn-modal-close" onclick="collFarmersCloseModal('viewFarmerModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collFarmersCloseModal('viewFarmerModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div id="viewFarmerBody" style="padding:18px 22px;"></div>
     <div style="padding:12px 22px;border-top:1px solid #e2f0e8;display:flex;justify-content:flex-end;">
@@ -154,20 +154,20 @@
 
     <div class="modal-head">
         <h3><i class="fas fa-user-plus"></i> Register New Farmer</h3>
-        <button class="btn-modal-close" onclick="collFarmersCloseModal('registerModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collFarmersCloseModal('registerModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
 
     {{-- Stepper --}}
     <div style="padding:14px 22px 0;flex-shrink:0;">
         <div style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:16px;padding:0 20px;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;">
-                <div id="collStep1Num" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2ecc71,#16a34a);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(46,204,113,.35);">1</div>
-                <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#16a34a;text-align:center;">Aplikasyon sa<br>Pagpamiembro</div>
+                <div id="collStep1Num" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#15803d,#166534);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(46,204,113,.35);">1</div>
+                <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#166534;text-align:center;">Aplikasyon sa<br>Pagpamiembro</div>
             </div>
             <div style="flex:1;height:2px;background:#e2e8f0;margin-top:-14px;" id="collStepLine"></div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;">
-                <div id="collStep2Num" style="width:32px;height:32px;border-radius:50%;background:#e2e8f0;color:#94a3b8;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;">2</div>
-                <div id="collStep2Lbl" style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#94a3b8;text-align:center;">Kasugtanan sa<br>Pagpamiembro</div>
+                <div id="collStep2Num" style="width:32px;height:32px;border-radius:50%;background:#e2e8f0;color:#5b6676;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;">2</div>
+                <div id="collStep2Lbl" style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#5b6676;text-align:center;">Kasugtanan sa<br>Pagpamiembro</div>
             </div>
         </div>
     </div>
@@ -181,7 +181,7 @@
 
             <div style="text-align:center;margin-bottom:10px;">
                 <div style="font-size:13px;font-weight:900;letter-spacing:1px;color:#1e293b;text-transform:uppercase;">Aplikasyon sa Pagpamiembro</div>
-                <div style="font-size:11px;color:#64748b;">Irrigators' Association, Inc.</div>
+                <div style="font-size:11px;color:#475569;">Irrigators' Association, Inc.</div>
             </div>
 
             {{-- Pledge statement --}}
@@ -194,7 +194,7 @@
             </div>
 
             {{-- Section I --}}
-            <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
                 <i class="fas fa-user"></i> I. Personal Information
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -216,12 +216,12 @@
             </div>
 
             {{-- Section II --}}
-            <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
                 <i class="fas fa-seedling"></i> II. Farm Information
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
                 <div style="display:flex;flex-direction:column;gap:4px;">
-                    <label for="coll_reg_area" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
+                    <label for="coll_reg_area" style="font-size:10px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#b42a1d;">*</span></label>
                     <select id="coll_reg_area" name="irrigation_area" required
                         style="padding:7px 9px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;background:#f8fffe;outline:none;width:100%;">
                         <option value="">Select</option>
@@ -235,13 +235,13 @@
             </div>
 
             {{-- Section III --}}
-            <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
                 <i class="fas fa-file-signature"></i> III. Tenurial Status kag Membership Fee
             </div>
 
             {{-- Sahi sang Pagpanguma --}}
             <div style="margin-bottom:10px;">
-                <div style="font-size:10.5px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">SAHI SANG PAGPANGUMA:</div>
+                <div style="font-size:10.5px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">SAHI SANG PAGPANGUMA:</div>
                 <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
                     <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
                         <input type="checkbox" name="sahi_aktwal" value="1" style="width:16px;height:16px;accent-color:#16a34a;"> Aktwal nga nagapanguma
@@ -254,7 +254,7 @@
 
             {{-- Tenurial checkboxes --}}
             <div style="margin-bottom:10px;">
-                <div style="font-size:10.5px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">TENURIAL STATUS:</div>
+                <div style="font-size:10.5px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">TENURIAL STATUS:</div>
                 <div style="display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:8px;">
                     @foreach(['Tag-iya','Agsador','Ariendador','Porsientador','Amortizing Owner'] as $ts)
                     <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
@@ -281,7 +281,7 @@
             </div>
 
             {{-- Ginrekomenda --}}
-            <div style="border-top:1px dashed #d1e8d9;padding-top:10px;margin-bottom:10px;font-size:11px;color:#64748b;">
+            <div style="border-top:1px dashed #d1e8d9;padding-top:10px;margin-bottom:10px;font-size:11px;color:#475569;">
                 <strong style="color:#1e293b;">Ginrekomenda ni:</strong>
                 <div style="border-bottom:1.5px solid #334155;width:260px;max-width:100%;margin:14px 0 4px;"></div>
                 <div style="width:260px;max-width:100%;text-align:center;font-size:11px;font-weight:700;color:#334155;">Chairman, Membership, Education and Training Committee</div>
@@ -301,7 +301,7 @@
         <div id="collRegStep2" style="display:none;flex:1;overflow-y:auto;padding:14px 22px;">
             <div style="font-family:Georgia,serif;font-size:12.5px;line-height:1.9;color:#1e293b;border:1px solid #e2e8f0;border-radius:10px;padding:22px 26px;background:#fafffe;">
                 <h3 style="text-align:center;font-size:14px;font-weight:800;color:#0a4d8c;letter-spacing:1px;margin-bottom:4px;">KASUGTANAN SA PAGPAMIEMBRO</h3>
-                <p style="text-align:center;font-size:11px;color:#64748b;margin-bottom:14px;">Irrigators' Association, Inc.</p>
+                <p style="text-align:center;font-size:11px;color:#475569;margin-bottom:14px;">Irrigators' Association, Inc.</p>
                 <p>Ako, si <strong id="coll_ag_name">_______________</strong>, nga naga-estar sa <strong id="coll_ag_addr">_______________</strong>, nagahimo sini nga sugtanan bilang miyembro sang Irrigation Association sa <strong id="coll_ag_area">_______________</strong>.</p>
                 <ol style="padding-left:20px;margin:12px 0;">
                     <li>Nagapasakop ako sa mga polisiya kag regulasyon sang BFIA kag sang Irrigation Association.</li>
@@ -312,15 +312,16 @@
                 </ol>
                 <div style="display:flex;justify-content:space-between;margin-top:28px;gap:20px;">
                     <div style="text-align:center;flex:1;">
-                        <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">BFIA Representative</div>
+                        <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#475569;">BFIA Representative</div>
                         <div style="font-size:13px;font-weight:700;color:#1e293b;">_______________</div>
                     </div>
                     <div style="text-align:center;flex:1;">
-                        <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#64748b;">Aplikante/Mangunguma</div>
+                        <div style="border-top:1.5px solid #334155;padding-top:6px;font-size:11px;color:#475569;">Aplikante/Mangunguma</div>
                         <div style="font-size:13px;font-weight:700;color:#1e293b;" id="coll_ag_sig">_______________</div>
                     </div>
                 </div>
             </div>
+            @include('partials.privacy-consent', ['staff' => true])
         </div>{{-- /collRegStep2 --}}
 
         {{-- Footer buttons --}}
@@ -331,7 +332,7 @@
                     <i class="fas fa-times"></i> Cancel
                 </button>
                 <button type="button" onclick="collRegGoStep2()"
-                    style="padding:8px 18px;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
+                    style="padding:8px 18px;background:linear-gradient(135deg,#15803d,#166534);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                     Next <i class="fas fa-arrow-right"></i>
                 </button>
             </div>
@@ -345,7 +346,7 @@
                     <i class="fas fa-times"></i> Cancel
                 </button>
                 <button type="submit"
-                    style="padding:8px 18px;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
+                    style="padding:8px 18px;background:linear-gradient(135deg,#15803d,#166534);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                     <i class="fas fa-paper-plane"></i> Submit for Review
                 </button>
             </div>

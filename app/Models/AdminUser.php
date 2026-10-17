@@ -11,6 +11,14 @@ class AdminUser extends Authenticatable
 
     const UPDATED_AT = null;
 
+    // Stored in the session at sign-in (LoginController) and compared on every request
+    // (EnforcesSessionTimeout). It changes with the password, so a password change or reset
+    // signs out every other session of that account.
+    public function sessionHash(): string
+    {
+        return hash_hmac('sha256', (string) $this->password, (string) config('app.key'));
+    }
+
     public function collectorAreas()
     {
         return $this->hasMany(CollectorArea::class, 'collector_id');

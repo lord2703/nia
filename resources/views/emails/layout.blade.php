@@ -1,9 +1,9 @@
-{{-- Shared frame for the farmer emails sent by app/Mail/*. Child views pass $theme and $badge through @extends. --}}
+{{-- Shared frame for the emails sent by app/Mail/*. Child views pass $theme and $badge through @extends. --}}
 @php
     $themes = [
         'green'  => ['page' => '#f0fdf4', 'border' => '#d1e8d9', 'from' => '#16a34a', 'to' => '#22c55e', 'sub' => '#dcfce7',
                      'badge_bg' => '#dcfce7', 'badge_text' => '#166534', 'box_bg' => '#f0fdf4', 'box_border' => '#bbf7d0',
-                     'amount' => '#16a34a', 'amount_label' => '#166534'],
+                     'amount' => '#15803d', 'amount_label' => '#166534'],
         'red'    => ['page' => '#fef2f2', 'border' => '#fecaca', 'from' => '#dc2626', 'to' => '#ef4444', 'sub' => '#fee2e2',
                      'badge_bg' => '#fee2e2', 'badge_text' => '#991b1b', 'box_bg' => '#fef2f2', 'box_border' => '#fecaca',
                      'amount' => '#dc2626', 'amount_label' => '#991b1b'],
@@ -75,7 +75,7 @@
     }
 
     .row span {
-        color: #7aaa82;
+        color: #456849;
         display: block;
         font-size: 11px;
         text-transform: uppercase;
@@ -117,7 +117,7 @@
         text-align: center;
         padding: 18px;
         font-size: 11px;
-        color: #a0b8a4;
+        color: #456849;
         border-top: 1px solid #f0f7f2;
     }
 </style>

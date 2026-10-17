@@ -37,7 +37,7 @@ Shared components are in base.css.
 }
 
 .alert-success i:first-child {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .alert-error i:first-child {
@@ -88,7 +88,7 @@ Shared components are in base.css.
 
 .form-card-subtitle {
     font-size: 12px;
-    color: #7aaa82;
+    color: #456849;
     margin-top: 2px;
 }
 
@@ -121,7 +121,7 @@ Shared components are in base.css.
     left: 13px;
     font-size: 14px;
     font-weight: 700;
-    color: var(--green-600);
+    color: var(--green-700);
     pointer-events: none;
     z-index: 1;
 }
@@ -160,7 +160,7 @@ Shared components are in base.css.
 }
 
 .preview-item > i {
-    color: var(--green-600);
+    color: var(--green-700);
     font-size: 14px;
     flex-shrink: 0;
 }
@@ -168,7 +168,7 @@ Shared components are in base.css.
 .preview-label {
     display: block;
     font-size: 10px;
-    color: #7aaa82;
+    color: #456849;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -186,7 +186,7 @@ Shared components are in base.css.
     align-items: center;
     gap: 8px;
     background: #fff;
-    color: #5a8060;
+    color: #456849;
     border: 1.5px solid #d1e8d9;
     padding: 10px 20px;
     border-radius: var(--radius-md);
@@ -230,7 +230,7 @@ Shared components are in base.css.
 }
 
 .preview-card-header i {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .receipt-preview {
@@ -285,7 +285,7 @@ Shared components are in base.css.
 }
 
 .rp-row span:first-child {
-    color: #7aaa82;
+    color: #456849;
 }
 
 .rp-row span:last-child {
@@ -298,7 +298,7 @@ Shared components are in base.css.
 }
 
 .rv-pending {
-    color: #ea580c !important;
+    color: #b23c0a !important;
 }
 
 .rv-overdue {
@@ -355,12 +355,12 @@ Shared components are in base.css.
     align-items: flex-start;
     gap: 9px;
     font-size: 12.5px;
-    color: #5a8060;
+    color: #456849;
     line-height: 1.6;
 }
 
 .tips-list li i {
-    color: var(--green-600);
+    color: var(--green-700);
     font-size: 11px;
     margin-top: 3px;
     flex-shrink: 0;
@@ -394,7 +394,7 @@ Shared components are in base.css.
 }
 
 .summary-header i {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .summary-list {
@@ -409,7 +409,7 @@ Shared components are in base.css.
     align-items: flex-start;
     gap: 9px;
     font-size: 12.5px;
-    color: #5a8060;
+    color: #456849;
     line-height: 1.6;
 }
 
@@ -439,7 +439,7 @@ Shared components are in base.css.
 }
 
 .rp-label {
-    color: #7aaa82;
+    color: #456849;
 }
 
 .rp-val {

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="@asset('css/collector/layout.css')">
 </head>
 <body data-role="collector" data-base-url="{{ url('/') }}" data-notif-url="{{ url('collector/ajax') }}" data-nav-target=".page-body">
+<a href="#mainContent" class="skip-link">Skip to main content</a>
 <div class="collector-bg"></div>
 <div class="collector-overlay"></div>
 
@@ -32,7 +33,7 @@
 {{-- Submitted by the Logout links in the sidebar and topbar (POST, so other sites can't sign users out). --}}
 <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none;">@csrf</form>
 
-<main class="main-content" id="mainContent">
+<main class="main-content" id="mainContent" tabindex="-1">
     @include('collector.partials.topbar')
 
     <div class="page-body">
@@ -46,7 +47,10 @@
 <script src="@asset('js/collector/overdue.js')"></script>
 <script src="@asset('js/collector/receipts.js')"></script>
 <script src="@asset('js/collector/record.js')"></script>
+<script src="@asset('js/shared/print.js')"></script>
 <script src="@asset('js/shared/notification.js')"></script>
+<script src="@asset('js/shared/submit-once.js')"></script>
+<script src="@asset('js/shared/keyboard.js')"></script>
 <script src="@asset('js/shared/navigate.js')"></script>
 <script src="@asset('js/collector/layout.js')"></script>
 </body>

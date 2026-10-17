@@ -87,7 +87,7 @@
 }
 
 .btn-delete-selected {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     border: none;
     padding: 11px 22px;
@@ -102,7 +102,7 @@
 }
 
 .btn-delete-all {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     border: 2px solid #e74c3c;
     padding: 11px 22px;
@@ -135,7 +135,7 @@
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: #7f8c8d;
+    color: #566566;
     font-size: 15px;
     pointer-events: none;
 }
@@ -207,7 +207,7 @@
 .date-group label {
     font-size: 12px;
     font-weight: 600;
-    color: #7f8c8d;
+    color: #566566;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -230,7 +230,7 @@
 .btn-clear {
     padding: 10px 16px;
     background: white;
-    color: #e74c3c;
+    color: #b42a1d;
     border: 2px solid rgba(231, 76, 60, 0.3);
     border-radius: 8px;
     font-size: 14px;
@@ -244,7 +244,7 @@
 }
 
 .btn-clear:hover {
-    background: #e74c3c;
+    background: #b42a1d;
     color: white;
     border-color: #e74c3c;
 }
@@ -272,7 +272,7 @@
 .filter-group-label {
     font-size: 12px;
     font-weight: 700;
-    color: #7f8c8d;
+    color: #566566;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     min-width: 56px;
@@ -293,7 +293,7 @@
     cursor: pointer;
     border: 2px solid transparent;
     background: rgba(255, 255, 255, 0.9);
-    color: #7f8c8d;
+    color: #566566;
     transition: all 0.22s;
     font-family: inherit;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -301,7 +301,7 @@
 
 .filter-chip:hover {
     border-color: #2ecc71;
-    color: #2ecc71;
+    color: #166534;
 }
 
 .filter-chip.active {
@@ -360,7 +360,7 @@
 
 .ts-time {
     font-size: 12px;
-    color: #7f8c8d;
+    color: #566566;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -368,7 +368,7 @@
 }
 
 .ts-time i {
-    color: #2ecc71;
+    color: #166534;
     font-size: 11px;
 }
 
@@ -381,7 +381,7 @@
 }
 
 .desc-text {
-    color: #7f8c8d;
+    color: #566566;
     max-width: 380px;
 }
 
@@ -391,7 +391,7 @@
 
 .log-ip {
     font-size: 12px;
-    color: #bdc3c7;
+    color: #5b6676;
     font-family: monospace;
 }
 
@@ -406,17 +406,17 @@
 
 .action-create {
     background: rgba(46, 204, 113, 0.15);
-    color: #27ae60;
+    color: #166534;
 }
 
 .action-update {
     background: rgba(52, 152, 219, 0.12);
-    color: #3498db;
+    color: #1f5f8b;
 }
 
 .action-delete {
     background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .action-export {
@@ -431,13 +431,13 @@
 
 .action-failedlogin {
     background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .no-records {
     text-align: center;
     padding: 60px 20px;
-    color: #7f8c8d;
+    color: #566566;
     font-size: 16px;
 }
 
@@ -451,7 +451,7 @@
 
 .pagination-info {
     font-size: 13px;
-    color: #7f8c8d;
+    color: #566566;
     font-weight: 500;
 }
 
@@ -483,11 +483,11 @@
 .page-btn:hover {
     background: #f0faf4;
     border-color: #2ecc71;
-    color: #27ae60;
+    color: #166534;
 }
 
 .page-btn.active {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border-color: transparent;
 }
@@ -551,7 +551,7 @@
     border: none;
     border-radius: 8px;
     background: rgba(231, 76, 60, 0.10);
-    color: #e74c3c;
+    color: #b42a1d;
     font-size: 14px;
     cursor: pointer;
     display: flex;
@@ -562,7 +562,7 @@
 }
 
 .btn-close:hover {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     transform: rotate(90deg);
 }
@@ -592,7 +592,7 @@
     align-items: center;
     gap: 7px;
     padding: 10px 22px;
-    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    background: linear-gradient(135deg, #c0392b, #a93226);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -606,7 +606,7 @@
 
 .btn-apply {
     padding: 10px 20px;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: white;
     border: none;
     border-radius: 8px;

@@ -137,12 +137,12 @@ function renderAdminNotifications(notifications, unreadCount) {
         const open = 'handleAdminNotifClick(this.closest(\'.notif-item-a\'))';
 
         return '<div class="notif-item-a ' + (unread ? 'unread' : '') + '" data-id="' + Number(n.id) + '" data-href="' + escHtml(href) + '">'
-            + '<input type="checkbox" class="notif-checkbox" onclick="event.stopPropagation(); toggleNotifSelect(' + Number(n.id) + ', this)">'
+            + '<input type="checkbox" class="notif-checkbox" aria-label="Select notification" onclick="event.stopPropagation(); toggleNotifSelect(' + Number(n.id) + ', this)">'
             + (unread ? '<span class="notif-unread-dot" title="Unread"></span>' : '')
             + '<div class="notif-icon-a ' + escHtml(n.type || 'info') + '" onclick="' + open + '">'
             + '<i class="fas fa-' + (iconMap[n.type] || 'bell') + '"></i>'
             + '</div>'
-            + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="' + open + '">'
+            + '<div style="flex:1;min-width:0;cursor:pointer;" role="button" tabindex="0" onclick="' + open + '">'
             + '<div class="notif-text-a">' + escHtml(n.message) + '</div>'
             + '<div class="notif-time-a"><i class="fas fa-clock"></i> ' + formatNotifTime(n.created_at) + '</div>'
             + '</div>'

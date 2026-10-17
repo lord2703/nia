@@ -2,6 +2,7 @@
 
 namespace App\Reports;
 
+use App\Helpers\CsvHelper;
 use App\Helpers\DateHelper;
 use Illuminate\Support\Facades\DB;
 
@@ -205,7 +206,7 @@ class ReportBuilder
         fputcsv($out, []);
         fputcsv($out, $columns);
         foreach ($rows as $row) {
-            fputcsv($out, $row);
+            fputcsv($out, CsvHelper::row($row));
         }
         fputcsv($out, []);
         fputcsv($out, ['Total records: ' . count($rows)]);

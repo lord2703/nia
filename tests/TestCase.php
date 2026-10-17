@@ -7,9 +7,20 @@ use App\Models\Farmer;
 use App\Models\IrrigationArea;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
 {
+    // What the fake breached-password service (api.pwnedpasswords.com) answers; empty = "not breached".
+    protected static string $pwnedResponse = '';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        static::$pwnedResponse = '';
+        Http::fake(['api.pwnedpasswords.com/*' => fn () => Http::response(static::$pwnedResponse, 200)]);
+    }
+
     // Signs in the same way LoginController does (session keys read by AdminMiddleware/CollectorMiddleware).
     protected function actingAsStaff(string $role = 'admin'): AdminUser
     {
@@ -29,6 +40,7 @@ abstract class TestCase extends BaseTestCase
             'admin_name'      => $user->full_name,
             'admin_role'      => $role,
             'last_activity'   => time(),
+            'auth_hash'       => $user->sessionHash(),
         ]);
 
         return $user;

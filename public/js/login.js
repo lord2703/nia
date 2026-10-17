@@ -1,26 +1,34 @@
-// Staff login page (resources/views/login.blade.php).
+// Staff sign-in pages (resources/views/auth/layout.blade.php): login, forgot password, reset password.
 
-// Show/hide password toggle.
-document.getElementById('pwBtn').addEventListener('click', function () {
-    var input = document.getElementById('pw');
-    var icon = document.getElementById('pwIco');
-    var show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+// Show/hide toggle next to each password field.
+document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var input = btn.parentElement.querySelector('input');
+        var icon = btn.querySelector('i');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
 });
 
-// Disable the button and show a spinner while LoginController@login runs.
-document.getElementById('loginForm').addEventListener('submit', function () {
-    var btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.querySelector('.lbl').style.display = 'none';
-    btn.querySelector('.ldg').style.display = 'flex';
+// Show a spinner on the button while the form is sent (shared/submit-once.js stops a second submit).
+document.querySelectorAll('form').forEach(function (form) {
+    form.addEventListener('submit', function () {
+        var btn = form.querySelector('.submit-btn');
+        if (!btn || !btn.querySelector('.ldg')) return;
+        btn.querySelector('.lbl').style.display = 'none';
+        btn.querySelector('.ldg').style.display = 'flex';
+    });
 });
 
 // Floating particles drawn on #particleCanvas behind the card.
 (function () {
     var canvas = document.getElementById('particleCanvas');
     if (!canvas) return;
+
+    // Skip the animation for visitors who asked their device for less motion.
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     var ctx = canvas.getContext('2d');
     var width;

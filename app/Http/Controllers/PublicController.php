@@ -6,6 +6,7 @@ use App\Helpers\ReceiptHelper;
 use App\Models\Farmer;
 use App\Models\Contribution;
 use App\Models\IrrigationArea;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 
 class PublicController extends Controller
@@ -32,6 +33,18 @@ class PublicController extends Controller
             'total_farmers', 'total_paid', 'total_areas',
             'collection_rate', 'areas', 'next_receipt'
         ));
+    }
+
+    // Privacy Notice & Terms of Use; the contact block uses Settings → Organisation Details / Data Privacy.
+    public function privacy()
+    {
+        return view('public.privacy', [
+            'updated'  => 'October 16, 2026',
+            'orgName'  => 'Barbaza Farmers Irrigators Association',
+            'dpoName'  => SystemSetting::get('dpo_name') ?: 'Data Protection Officer',
+            'dpoEmail' => SystemSetting::get('dpo_email') ?: SystemSetting::get('site_email'),
+            'phone'    => SystemSetting::get('hotline'),
+        ]);
     }
 
     // Live search behind the homepage search box (public.js fetchSearch()).
@@ -72,9 +85,10 @@ class PublicController extends Controller
             return response()->json(['error' => 'Farmer not found.']);
         }
 
+        // Only the columns the public panel shows; remarks, payment method and staff IDs stay internal.
         $contributions = Contribution::where('farmer_id', $fid)
             ->orderBy('contribution_date', 'desc')
-            ->get();
+            ->get(['receipt_no', 'contribution_date', 'cropping_season', 'amount', 'status']);
 
         $paid_amt    = $contributions->where('status', 'Paid')->sum('amount');
         $pending_amt = $contributions->where('status', 'Pending')->sum('amount');

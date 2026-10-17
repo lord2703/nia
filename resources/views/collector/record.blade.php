@@ -5,7 +5,7 @@
 @section('content')
 
 @if(request('msg') === 'success')
-<div id="pageToast" style="position:fixed;top:80px;right:24px;background:#16a34a;color:#fff;padding:13px 22px;border-radius:10px;z-index:9999;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(22,163,74,0.30);">
+<div id="pageToast" style="position:fixed;top:80px;right:24px;background:#15803d;color:#fff;padding:13px 22px;border-radius:10px;z-index:9999;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(22,163,74,0.30);">
     <i class="fas fa-check-circle"></i>
     Receipt <strong>{{ request('saved_receipt') }}</strong> recorded successfully!
 </div>
@@ -37,7 +37,7 @@
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;">
     <div></div>
     <a href="{{ route('collector.contributions.index') }}"
-       style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#fff;border:1.5px solid #d1e8d9;color:#5a8060;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;">
+       style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#fff;border:1.5px solid #d1e8d9;color:#456849;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;">
         <i class="fas fa-list"></i> View All Contributions
     </a>
 </div>
@@ -102,7 +102,7 @@
                             oninput="collFilterFarmer(this.value)"
                             onfocus="collOpenFarmerDd()"
                             onkeydown="collFarmerKeydown(event)">
-                        <i class="fas fa-search" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none;font-size:13px;"></i>
+                        <i class="fas fa-search" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#5b6676;pointer-events:none;font-size:13px;"></i>
 
                         <div id="collFarmerDd"
                              style="display:none;position:absolute;top:100%;left:0;margin-top:2px;z-index:999;width:100%;background:#fff;border:1.5px solid #d1e8d9;border-radius:8px;max-height:200px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.12);">
@@ -110,8 +110,10 @@
                     </div>
 
                     {{-- Farmer list for the search dropdown in record.js --}}
+                    {{-- Built first: @json() splits its argument on commas, which would drop its safe-encoding flags. --}}
+                    @php($farmerOptions = $farmers->map(fn ($f) => ['id' => $f->farmer_id, 'name' => $f->name]))
                     <script id="collFarmerData" type="application/json">
-                        @json($farmers->map(fn($f) => ['id' => $f->farmer_id, 'name' => $f->name]))
+                        @json($farmerOptions)
                     </script>
                 </div>
 
@@ -133,7 +135,7 @@
                     <div class="form-group">
                         <label class="form-label required" for="status">
                             <i class="fas fa-info-circle"></i> Status
-                            <span id="statusAutoHint" style="font-weight:600;color:#94a3b8;text-transform:none;letter-spacing:0;">(auto-set from date)</span>
+                            <span id="statusAutoHint" style="font-weight:600;color:#5b6676;text-transform:none;letter-spacing:0;">(auto-set from date)</span>
                         </label>
                         <select name="status" id="status" class="form-input" required onchange="markStatusOverridden(); updatePreview()">
                             <option value="Paid"    {{ old('status','Paid')==='Paid'    ? 'selected' : '' }}>Paid</option>
@@ -178,13 +180,13 @@
 
                 {{-- GCash QR uploaded on the admin Settings page; shown by updatePreview() when GCash is selected. --}}
                 <div id="gcashQrWrap" style="display:none;margin-bottom:12px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;text-align:center;">
-                    <div style="font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase;margin-bottom:8px;">
+                    <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;margin-bottom:8px;">
                         <i class="fas fa-qrcode"></i> Scan to Pay via GCash
                     </div>
                     @if(!empty($gcash_qr_image))
                         <img src="{{ $gcash_qr_image }}" alt="GCash QR" style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:8px;padding:6px;border:1px solid #d1e8d9;">
                     @else
-                        <div style="font-size:12px;color:#94a3b8;padding:10px;">No GCash QR code has been uploaded yet. Ask an admin to add one in Settings.</div>
+                        <div style="font-size:12px;color:#5b6676;padding:10px;">No GCash QR code has been uploaded yet. Ask an admin to add one in Settings.</div>
                     @endif
                 </div>
 
@@ -215,7 +217,7 @@
                     <div class="rp-title">BFIA PORTAL</div>
                     <div class="rp-sub">Barbaza Farmers Irrigators Association</div>
                     <div class="rp-receipt-no" id="rv_receipt">{{ $next_receipt }}</div>
-                    <div style="font-size:10px;color:#94a3b8;margin-top:2px;letter-spacing:1px;" id="rv_invoice">Invoice No. {{ $next_invoice }}</div>
+                    <div style="font-size:10px;color:#5b6676;margin-top:2px;letter-spacing:1px;" id="rv_invoice">Invoice No. {{ $next_invoice }}</div>
                 </div>
                 <div class="rp-body">
                     <div class="rp-row"><span class="rp-label">Farmer</span><span class="rp-val" id="rv_farmer">—</span></div>
@@ -241,15 +243,15 @@
             </div>
             <ul class="summary-list">
                 <li>
-                    <i class="fas fa-file-invoice" style="color:#27ae60;"></i>
+                    <i class="fas fa-file-invoice" style="color:#166534;"></i>
                     <span><strong>{{ $today_count }}</strong> payment(s) recorded today</span>
                 </li>
                 <li>
-                    <i class="fas fa-coins" style="color:#27ae60;"></i>
+                    <i class="fas fa-coins" style="color:#166534;"></i>
                     <span><strong>&#8369;{{ number_format($today_amount, 2) }}</strong> collected today</span>
                 </li>
                 <li>
-                    <i class="fas fa-hourglass-half" style="color:#f39c12;"></i>
+                    <i class="fas fa-hourglass-half" style="color:#8a5300;"></i>
                     <span><strong>{{ $pending_count }}</strong> pending payment(s) awaiting collection</span>
                 </li>
                 <li>

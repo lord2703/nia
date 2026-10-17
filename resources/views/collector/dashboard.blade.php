@@ -89,13 +89,9 @@
                     <td>
                         <div class="action-group">
                             <button class="btn-icon btn-icon-receipt" title="View Receipt"
-                                onclick='collContribOpenReceipt(@json($c))'>
-                                <i class="fas fa-receipt"></i>
-                            </button>
+                                onclick='collContribOpenReceipt(@json($c))' aria-label="View receipt"><i class="fas fa-receipt" aria-hidden="true"></i></button>
                             <button class="btn-icon btn-icon-edit" title="Update Status"
-                                onclick='collContribOpenUpdateStatus(@json($c))'>
-                                <i class="fas fa-edit"></i>
-                            </button>
+                                onclick='collContribOpenUpdateStatus(@json($c))' aria-label="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
                         </div>
                     </td>
                 </tr>
@@ -114,7 +110,7 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-receipt"></i> Official Receipt</h3>
-        <button class="btn-modal-close" onclick="collContribCloseModal('receiptModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('receiptModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div class="modal-body" id="receiptBody"></div>
     <div class="modal-foot">
@@ -129,13 +125,13 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-edit"></i> Update Payment Status</h3>
-        <button class="btn-modal-close" onclick="collContribCloseModal('statusModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('statusModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <form method="POST" action="{{ route('collector.dashboard.updateStatus') }}">
         @csrf
         <input type="hidden" name="id" id="us_id">
         <div class="modal-body">
-            <p style="color:#5a8060;margin-bottom:14px;font-size:13px;">
+            <p style="color:#456849;margin-bottom:14px;font-size:13px;">
                 Receipt: <strong id="us_receipt" style="color:#1a2e1a;"></strong>
             </p>
             <div class="form-field">

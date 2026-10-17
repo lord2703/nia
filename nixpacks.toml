@@ -11,7 +11,8 @@ cmds = ["composer install --no-dev --optimize-autoloader"]
 
 [phases.build]
 cmds = [
-    "chmod -R 777 storage bootstrap/cache",
+    # Only these two folders are written at runtime; owner and group only, not everyone (777).
+    "chmod -R 775 storage bootstrap/cache",
     "php artisan storage:link",
     "php artisan migrate --force",
     "php artisan config:cache",

@@ -5,7 +5,7 @@
 @section('content')
 
 @if(request('msg'))
-<div id="pageToast" style="position:fixed;top:80px;right:24px;background:#16a34a;color:#fff;padding:12px 20px;border-radius:10px;z-index:9999;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(22,163,74,0.3);">
+<div id="pageToast" style="position:fixed;top:80px;right:24px;background:#15803d;color:#fff;padding:12px 20px;border-radius:10px;z-index:9999;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(22,163,74,0.3);">
     <i class="fas fa-check-circle"></i>
     {{ request('msg') === 'profile_updated' ? 'Profile updated successfully.' : 'Password changed successfully.' }}
 </div>
@@ -230,7 +230,7 @@
                     </div>
                 </div>
             </div>
-            <div class="activity-list">
+            <div class="activity-list" tabindex="0" role="region" aria-label="Recent activity">
                 @foreach($logs as $log)
                 @php
                     $isLogout  = str_contains($log->username, '[LOGOUT]');

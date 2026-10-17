@@ -71,8 +71,8 @@ function handleSearch(val) {
 
 function fetchSearch(q) {
     var dd = document.getElementById('searchDropdown');
-    dd.innerHTML = '<div style="padding:14px 18px;display:flex;align-items:center;gap:10px;color:#64748b;font-size:13px;">'
-        + '<i class="fas fa-spinner fa-spin" style="color:#16a34a;"></i> Searching…</div>';
+    dd.innerHTML = '<div style="padding:14px 18px;display:flex;align-items:center;gap:10px;color:#475569;font-size:13px;">'
+        + '<i class="fas fa-spinner fa-spin" style="color:#166534;"></i> Searching…</div>';
     dd.style.display = 'block';
 
     fetch(publicPageData('searchUrl') + '?q=' + encodeURIComponent(q))
@@ -81,18 +81,18 @@ function fetchSearch(q) {
             if (!data.length) {
                 dd.innerHTML = '<div style="padding:20px 18px;text-align:center;">'
                     + '<i class="fas fa-user-slash" style="font-size:28px;color:#cbd5e1;display:block;margin-bottom:8px;"></i>'
-                    + '<div style="font-size:13px;font-weight:600;color:#64748b;">No farmers found</div>'
-                    + '<div style="font-size:12px;color:#94a3b8;margin-top:3px;">Try a different name or Farmer ID</div>'
+                    + '<div style="font-size:13px;font-weight:600;color:#475569;">No farmers found</div>'
+                    + '<div style="font-size:12px;color:#5b6676;margin-top:3px;">Try a different name or Farmer ID</div>'
                     + '</div>';
                 return;
             }
             var colors = ['#16a34a', '#0891b2', '#7c3aed', '#dc2626', '#d97706'];
-            dd.innerHTML = '<div style="padding:8px 12px 4px;font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;">'
+            dd.innerHTML = '<div style="padding:8px 12px 4px;font-size:10px;font-weight:800;color:#5b6676;text-transform:uppercase;letter-spacing:.8px;">'
                 + data.length + ' result' + (data.length > 1 ? 's' : '') + ' found</div>'
                 + data.map(function (f) {
                     var initials = f.name.split(' ').slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase();
                     var color = colors[f.farmer_id.charCodeAt(f.farmer_id.length - 1) % colors.length];
-                    return '<div class="sr-item" data-farmer-id="' + publicEsc(f.farmer_id) + '" onclick="loadFarmerDetail(this.dataset.farmerId)">'
+                    return '<div class="sr-item" role="button" tabindex="0" data-farmer-id="' + publicEsc(f.farmer_id) + '" onclick="loadFarmerDetail(this.dataset.farmerId)">'
                         + '<div class="sr-avatar" style="background:' + color + ';">' + publicEsc(initials) + '</div>'
                         + '<div class="sr-body">'
                         + '<div class="sr-name">' + publicEsc(f.name) + '</div>'
@@ -105,7 +105,7 @@ function fetchSearch(q) {
                         + '<i class="fas fa-chevron-right sr-arrow"></i>'
                         + '</div>';
                 }).join('')
-                + '<div style="padding:8px 14px;border-top:1px solid #f1f5f9;font-size:11px;color:#94a3b8;text-align:center;">'
+                + '<div style="padding:8px 14px;border-top:1px solid #f1f5f9;font-size:11px;color:#5b6676;text-align:center;">'
                 + '<i class="fas fa-mouse-pointer"></i> Click a result to view contribution history'
                 + '</div>';
         })
@@ -138,7 +138,7 @@ function loadFarmerDetail(id) {
             loading.style.display = 'none';
             content.style.display = 'block';
             if (data.error) {
-                content.innerHTML = '<p style="color:#e74c3c;padding:20px;">' + publicEsc(data.error) + '</p>';
+                content.innerHTML = '<p style="color:#b42a1d;padding:20px;">' + publicEsc(data.error) + '</p>';
                 return;
             }
             content.innerHTML = renderFarmerDetail(data);
@@ -146,7 +146,7 @@ function loadFarmerDetail(id) {
         })
         .catch(function () {
             loading.style.display = 'none';
-            content.innerHTML = '<p style="color:#e74c3c;padding:20px;">Failed to load farmer data. Please try again.</p>';
+            content.innerHTML = '<p style="color:#b42a1d;padding:20px;">Failed to load farmer data. Please try again.</p>';
             content.style.display = 'block';
         });
 }
@@ -157,14 +157,14 @@ function renderFarmerDetail(data) {
     var statusColor = { Paid: '#16a34a', Pending: '#d97706', Overdue: '#dc2626' };
     var statBox = function (label, amount, color, bg, border) {
         return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:10px;padding:14px;text-align:center;">'
-            + '<div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">' + label + '</div>'
+            + '<div style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;">' + label + '</div>'
             + '<div style="font-size:18px;font-weight:800;color:' + color + ';">&#8369;' + publicMoney(amount) + '</div></div>';
     };
 
     var html = '<div style="padding:24px;">'
         + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px;">'
         + '<div><div style="font-size:20px;font-weight:800;color:#1e293b;">' + publicEsc(f.name) + '</div>'
-        + '<div style="font-size:13px;color:#64748b;margin-top:2px;">' + publicEsc(f.farmer_id) + ' &bull; ' + publicEsc(f.irrigation_area) + '</div></div>'
+        + '<div style="font-size:13px;color:#475569;margin-top:2px;">' + publicEsc(f.farmer_id) + ' &bull; ' + publicEsc(f.irrigation_area) + '</div></div>'
         + '<span style="padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534;">' + publicEsc(f.status) + '</span>'
         + '</div>'
         + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">'
@@ -174,13 +174,13 @@ function renderFarmerDetail(data) {
         + '</div>';
 
     if (!data.contributions || !data.contributions.length) {
-        return html + '<p style="color:#94a3b8;text-align:center;padding:20px;">No contribution records found.</p></div>';
+        return html + '<p style="color:#5b6676;text-align:center;padding:20px;">No contribution records found.</p></div>';
     }
 
     var th = function (label, align) {
-        return '<th style="padding:8px 12px;text-align:' + align + ';font-size:11px;color:#64748b;font-weight:700;">' + label + '</th>';
+        return '<th style="padding:8px 12px;text-align:' + align + ';font-size:11px;color:#475569;font-weight:700;">' + label + '</th>';
     };
-    html += '<div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;">Payment History</div>'
+    html += '<div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;">Payment History</div>'
         + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">'
         + '<thead><tr style="background:#f8fafc;">'
         + th('Receipt', 'left') + th('Date', 'left') + th('Season', 'left') + th('Amount', 'right') + th('Status', 'center')
@@ -188,8 +188,8 @@ function renderFarmerDetail(data) {
     data.contributions.forEach(function (c) {
         html += '<tr style="border-top:1px solid #f1f5f9;">'
             + '<td style="padding:9px 12px;font-weight:600;">' + publicEsc(c.receipt_no) + '</td>'
-            + '<td style="padding:9px 12px;color:#64748b;">' + publicEsc(c.contribution_date) + '</td>'
-            + '<td style="padding:9px 12px;color:#64748b;">' + publicEsc(c.cropping_season || '—') + '</td>'
+            + '<td style="padding:9px 12px;color:#475569;">' + publicEsc(c.contribution_date) + '</td>'
+            + '<td style="padding:9px 12px;color:#475569;">' + publicEsc(c.cropping_season || '—') + '</td>'
             + '<td style="padding:9px 12px;text-align:right;font-weight:700;">&#8369;' + publicMoney(c.amount) + '</td>'
             + '<td style="padding:9px 12px;text-align:center;"><span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;background:'
             + (statusColor[c.status] || '#64748b') + ';">' + publicEsc(c.status) + '</span></td>'
@@ -225,7 +225,7 @@ function hmSetStepper(step) {
     var line = document.getElementById('hmStepLine');
     var active = step === 2;
     if (num) {
-        num.style.background = active ? 'linear-gradient(135deg,#2ecc71,#16a34a)' : '#e2e8f0';
+        num.style.background = active ? 'linear-gradient(135deg,#15803d,#166534)' : '#e2e8f0';
         num.style.color = active ? '#fff' : '#94a3b8';
         num.style.boxShadow = active ? '0 3px 8px rgba(46,204,113,.35)' : 'none';
     }

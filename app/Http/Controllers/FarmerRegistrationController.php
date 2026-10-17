@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 
 class FarmerRegistrationController extends Controller
 {
+    const SUCCESS_MESSAGE = 'Registration submitted successfully! Please wait for admin approval.';
+
     // The registration form is the modal on the public homepage (public/index.blade.php).
     public function showForm()
     {
@@ -19,15 +21,21 @@ class FarmerRegistrationController extends Controller
     // Self-registration from the public homepage; waits for admin approval in Admin\FarmerController.
     public function register(Request $request)
     {
-        $request->validate(FarmerHelper::registrationRules());
+        // "website" is a hidden trap field (public/index.blade.php) that people never see but form-filling
+        // bots do. Pretend it worked so the bot moves on, and save nothing.
+        if ($request->filled('website')) {
+            return redirect()->route('home')->with('success', self::SUCCESS_MESSAGE);
+        }
 
-        $reg = PendingRegistration::create(FarmerHelper::profileFromRequest($request) + [
-            'farmer_id'     => FarmerHelper::nextFarmerId(),
+        $request->validate(FarmerHelper::registrationRules(), FarmerHelper::registrationMessages());
+
+        $reg = FarmerHelper::createWithNextFarmerId(fn($id) => PendingRegistration::create(FarmerHelper::profileFromRequest($request) + [
+            'farmer_id'     => $id,
             'status'        => 'Active',
             'submitted_by'  => null,
             'submitted_at'  => now(),
             'review_status' => 'pending',
-        ]);
+        ]));
 
         ReceiptHelper::retire($reg->receipt_no);
 
@@ -43,6 +51,6 @@ class FarmerRegistrationController extends Controller
             'created_at'  => now(),
         ]);
 
-        return back()->with('success', 'Registration submitted successfully! Please wait for admin approval.');
+        return redirect()->route('home')->with('success', self::SUCCESS_MESSAGE);
     }
 }

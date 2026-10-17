@@ -12,7 +12,7 @@ Shared components are in base.css.
 
 .page-breadcrumb {
     font-size: 12px;
-    color: #7aaa82;
+    color: #456849;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -30,7 +30,7 @@ Shared components are in base.css.
 }
 
 .alert-success i {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .alert-error i {
@@ -80,7 +80,7 @@ Shared components are in base.css.
     right: 2px;
     width: 22px;
     height: 22px;
-    background: #22c55e;
+    background: #15803d;
     border: 2px solid #fff;
     border-radius: 50%;
     display: flex;
@@ -135,13 +135,13 @@ Shared components are in base.css.
     align-items: center;
     justify-content: center;
     font-size: 13px;
-    color: var(--green-600);
+    color: var(--green-700);
     flex-shrink: 0;
 }
 
 .info-label {
     font-size: 11px;
-    color: #7aaa82;
+    color: #456849;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .4px;
@@ -275,7 +275,7 @@ Shared components are in base.css.
 
 .activity-meta {
     font-size: 11px;
-    color: #7aaa82;
+    color: #456849;
     margin-top: 2px;
     display: flex;
     align-items: center;
@@ -333,7 +333,7 @@ Shared components are in base.css.
 }
 
 .profile-layout .form-input::placeholder {
-    color: #a0b8a4;
+    color: #456849;
 }
 
 .profile-layout .form-input.input-error {
@@ -358,14 +358,14 @@ Shared components are in base.css.
     background: none;
     border: none;
     cursor: pointer;
-    color: #7aaa82;
+    color: #456849;
     font-size: 14px;
     padding: 2px 4px;
     transition: var(--transition);
 }
 
 .btn-toggle-pw:hover {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .pw-strength {
@@ -409,7 +409,7 @@ Shared components are in base.css.
 }
 
 .pw-match.match {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .pw-match.no-match {
@@ -425,7 +425,7 @@ Shared components are in base.css.
 
 .pw-req {
     font-size: 11px;
-    color: #a0b8a4;
+    color: #456849;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -437,7 +437,7 @@ Shared components are in base.css.
 }
 
 .pw-req.met {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .pw-req.met i {

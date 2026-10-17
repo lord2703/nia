@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="@asset('css/admin/dashboard.css')">
 </head>
 <body data-role="admin" data-base-url="{{ url('/') }}" data-notif-url="{{ url('admin/ajax') }}" data-nav-target=".main-content">
+<a href="#main" class="skip-link">Skip to main content</a>
 <div class="dashboard-background"></div>
 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
     <i class="fas fa-bars"></i>
@@ -21,13 +22,15 @@
 {{-- Submitted by the Logout links in the sidebar and topbar (POST, so other sites can't sign users out). --}}
 <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none;">@csrf</form>
 
-<main class="main-content">
+<main class="main-content" id="main" tabindex="-1">
     @include('admin.partials.topbar')
 
     @yield('content')
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{{-- integrity: the browser refuses the file if the CDN copy was ever changed. --}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"
+        integrity="sha512-SIMGYRUjwY8+gKg7nn9EItdD8LCADSDfJNutF9TPrvEo86sQmFMh6MyralfIyhADlajSxqc7G0gs7+MwWF/ogQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 {{-- Every admin page script is loaded here; each one re-initialises on the "page:loaded" event from navigate.js. --}}
 <script src="@asset('js/admin/dashboard.js')"></script>
@@ -38,7 +41,10 @@
 <script src="@asset('js/admin/users.js')"></script>
 <script src="@asset('js/admin/settings.js')"></script>
 
+<script src="@asset('js/shared/print.js')"></script>
 <script src="@asset('js/shared/notification.js')"></script>
+<script src="@asset('js/shared/submit-once.js')"></script>
+<script src="@asset('js/shared/keyboard.js')"></script>
 <script src="@asset('js/shared/navigate.js')"></script>
 
 <script>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\CsvHelper;
 use App\Helpers\DateHelper;
 use App\Http\Controllers\Collector\Concerns\FiltersContributions;
 use App\Helpers\AuditHelper;
@@ -92,7 +93,7 @@ class ContributionController extends Controller
             fputcsv($out, []);
             fputcsv($out, ['Receipt #', 'Farmer ID', 'Farmer Name', 'Date', 'Season', 'Amount (₱)', 'Status', 'Method', 'Remarks']);
             foreach ($rows as $r) {
-                fputcsv($out, [
+                fputcsv($out, CsvHelper::row([
                     $r->receipt_no,
                     $r->farmer_id,
                     $r->farmer_name ?? $r->farmer_id,
@@ -102,7 +103,7 @@ class ContributionController extends Controller
                     $r->status,
                     $r->payment_method ?? '—',
                     $r->remarks ?? '—',
-                ]);
+                ]));
             }
             fclose($out);
         };

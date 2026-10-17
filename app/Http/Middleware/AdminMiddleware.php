@@ -26,6 +26,10 @@ class AdminMiddleware
             return redirect()->route('collector.dashboard');
         }
 
+        if (Session::get('admin_role') !== 'admin') {
+            return redirect()->route('login');
+        }
+
         return $next($request);
     }
 }

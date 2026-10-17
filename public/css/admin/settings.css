@@ -18,7 +18,7 @@
 }
 
 .btn-save-settings {
-    background: linear-gradient(135deg, #2ecc71, #3ddc84);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: white;
     border: none;
     padding: 12px 24px;
@@ -64,15 +64,15 @@
 }
 
 .impact-pill.green i {
-    color: #27ae60;
+    color: #166534;
 }
 
 .impact-pill.red i {
-    color: #e74c3c;
+    color: #b42a1d;
 }
 
 .impact-pill.orange i {
-    color: #e67e22;
+    color: #9c4a07;
 }
 
 .live-tag {
@@ -82,14 +82,14 @@
     font-size: 10px;
     font-weight: 700;
     background: rgba(46, 204, 113, .15);
-    color: #27ae60;
+    color: #166534;
     margin-left: 6px;
     vertical-align: middle;
 }
 
 .setting-hint {
     font-size: 12px;
-    color: #7f8c8d;
+    color: #566566;
     margin-top: 4px;
 }
 
@@ -118,7 +118,7 @@
 
 .card-subtitle {
     font-size: 14px;
-    color: #7f8c8d;
+    color: #566566;
     margin: 0;
 }
 
@@ -135,6 +135,18 @@
 
 .form-row:last-child {
     margin-bottom: 0;
+}
+
+/* grid items default to min-width: auto, which lets a long input push the column past the card */
+.form-row > .form-group {
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
 }
 
 .form-group {
@@ -167,7 +179,7 @@
 
 .input-readonly {
     background: #f8f9fa !important;
-    color: #7f8c8d !important;
+    color: #566566 !important;
     cursor: not-allowed;
 }
 
@@ -201,7 +213,7 @@
 
 .toggle-description {
     font-size: 13px;
-    color: #7f8c8d;
+    color: #566566;
     margin: 0;
 }
 
@@ -246,7 +258,7 @@
 }
 
 .toggle-switch input:checked + .toggle-slider {
-    background: linear-gradient(135deg, #2ecc71, #3ddc84);
+    background: linear-gradient(135deg, #15803d, #166534);
 }
 
 .toggle-switch input:checked + .toggle-slider:before {
@@ -286,7 +298,7 @@
 
 .area-row-location {
     font-size: 12px;
-    color: #7f8c8d;
+    color: #566566;
 }
 
 .area-code-badge {
@@ -300,12 +312,12 @@
 
 .area-code-badge.active {
     background: rgba(46, 204, 113, 0.15);
-    color: #16a34a;
+    color: #166534;
 }
 
 .area-code-badge.inactive {
     background: rgba(0, 0, 0, 0.07);
-    color: #7f8c8d;
+    color: #566566;
 }
 
 .area-status-chip {
@@ -317,12 +329,12 @@
 
 .area-status-chip.active {
     background: rgba(46, 204, 113, 0.12);
-    color: #27ae60;
+    color: #166534;
 }
 
 .area-status-chip.inactive {
     background: rgba(149, 165, 166, 0.15);
-    color: #7f8c8d;
+    color: #566566;
 }
 
 .btn-area-toggle {
@@ -338,12 +350,12 @@
 
 .btn-area-toggle.deactivate {
     border: 1.5px solid #e67e22;
-    color: #e67e22;
+    color: #9c4a07;
 }
 
 .btn-area-toggle.activate {
     border: 1.5px solid #27ae60;
-    color: #27ae60;
+    color: #166534;
 }
 
 .btn-area-toggle:hover {
@@ -355,7 +367,7 @@
     height: 32px;
     border: none;
     background: rgba(231, 76, 60, 0.10);
-    color: #e74c3c;
+    color: #b42a1d;
     border-radius: 8px;
     cursor: pointer;
     display: flex;
@@ -366,7 +378,7 @@
 }
 
 .btn-area-delete:hover {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
 }
 
@@ -388,7 +400,7 @@
 
 .btn-area-add {
     padding: 10px 20px;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, #15803d, #166534);
     color: #fff;
     border: none;
     border-radius: 8px;

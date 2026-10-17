@@ -29,8 +29,8 @@
     $fSpan    = $span ?? null;
 @endphp
 <div style="display:flex;flex-direction:column;gap:4px;{{ $fSpan ? 'grid-column:span '.$fSpan.';' : '' }}">
-    <label for="{{ $fId }}" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
-        {{ $label }}@if($fReq)<span style="color:#e74c3c;margin-left:2px;">*</span>@endif
+    <label for="{{ $fId }}" style="font-size:10px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.4px;">
+        {{ $label }}@if($fReq)<span style="color:#b42a1d;margin-left:2px;">*</span>@endif
     </label>
     <input
         type="{{ $fType }}"
@@ -46,7 +46,7 @@
         @if($fMax !== null) max="{{ $fMax }}" @endif
         style="padding:8px 10px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;
                background:{{ $fRO ? '#f1f5f9' : '#f8fffe' }};
-               color:{{ $fRO ? '#64748b' : '#1a2e1a' }};
+               color:{{ $fRO ? '#475569' : '#1a2e1a' }};
                outline:none;width:100%;box-sizing:border-box;"
     >
 </div>

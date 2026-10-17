@@ -28,7 +28,7 @@ function openView(c) {
 
     var fld = function (label, val) {
         return '<div style="margin-bottom:10px;">'
-            + '<span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;">' + label + '</span>'
+            + '<span style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;display:block;">' + label + '</span>'
             + '<span style="font-size:13px;font-weight:600;color:#1e293b;">' + contributionsEsc(val || '—') + '</span>'
             + '</div>';
     };
@@ -51,7 +51,7 @@ function buildPrintableReceiptHtml(data) {
     var row = function (label, val) {
         if (!val) return '';
         return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px dotted #e2f0e8;">'
-            + '<span style="color:#7aaa82;">' + label + '</span>'
+            + '<span style="color:#456849;">' + label + '</span>'
             + '<span style="font-weight:700;color:#1a2e1a;text-align:right;max-width:60%;">' + contributionsEsc(val) + '</span></div>';
     };
     var css = [
@@ -60,17 +60,18 @@ function buildPrintableReceiptHtml(data) {
         '.wrap { display: flex; gap: 18px; }',
         '.col { flex: 1; }',
         '.hd { text-align: center; border-bottom: 2px dashed #d1e8d9; padding-bottom: 8px; margin-bottom: 8px; }',
-        '.hd h1 { font-size: 15px; color: #16a34a; letter-spacing: 1.5px; margin: 2px 0; }',
-        '.hd p { font-size: 9px; color: #64748b; margin: 0; }',
+        '.hd img { width: 34px; height: 34px; object-fit: contain; }',
+        '.hd h1 { font-size: 15px; color: #166534; letter-spacing: 1.5px; margin: 2px 0; }',
+        '.hd p { font-size: 9px; color: #475569; margin: 0; }',
         '.hd .rcpt { font-size: 12px; font-weight: 800; color: #15803d; margin-top: 5px; letter-spacing: 1px; }',
-        '.hd .inv { font-size: 8.5px; color: #94a3b8; margin-top: 1px; letter-spacing: .5px; }',
+        '.hd .inv { font-size: 8.5px; color: #5b6676; margin-top: 1px; letter-spacing: .5px; }',
         '.total { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #d1e8d9; font-size: 13px; font-weight: 900; }',
-        '.total .amt { color: #16a34a; }',
+        '.total .amt { color: #166534; }',
     ].join('\n');
 
     return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ' + contributionsEsc(data.receipt_no) + '</title>'
         + '<style>' + css + '</style></head><body><div class="wrap"><div class="col">'
-        + '<div class="hd"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p>'
+        + '<div class="hd"><img src="' + printLogoUrl() + '" alt="BFIA"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p>'
         + '<div class="rcpt">' + contributionsEsc(data.receipt_no) + '</div>'
         + (data.invoice_no ? '<div class="inv">Invoice No. ' + contributionsEsc(data.invoice_no) + '</div>' : '')
         + '</div>'
@@ -86,15 +87,7 @@ function buildPrintableReceiptHtml(data) {
 }
 
 function printReceiptHtml(data) {
-    var win = window.open('', '_blank', 'width=780,height=420');
-    if (!win) {
-        alert('Please allow pop-ups to print this receipt.');
-        return;
-    }
-    win.document.write(buildPrintableReceiptHtml(data));
-    win.document.close();
-    win.focus();
-    win.print();
+    printHtmlInPopup(buildPrintableReceiptHtml(data), 'width=780,height=420');
 }
 
 function printViewContribution() {

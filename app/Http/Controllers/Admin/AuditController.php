@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\CsvHelper;
 use App\Helpers\DateHelper;
 use App\Models\AuditLog;
 use App\Models\LoginLog;
@@ -107,7 +108,7 @@ class AuditController extends Controller
             fputcsv($out, []);
             fputcsv($out, ['Timestamp', 'Action', 'Module', 'User', 'Description', 'IP Address']);
             foreach ($rows as $row) {
-                fputcsv($out, [DateHelper::local($row->ts)->format('Y-m-d H:i:s'), $row->action, $row->module, $row->user, $row->description, $row->ip_address ?? '—']);
+                fputcsv($out, CsvHelper::row([DateHelper::local($row->ts)->format('Y-m-d H:i:s'), $row->action, $row->module, $row->user, $row->description, $row->ip_address ?? '—']));
             }
             fputcsv($out, []);
             fputcsv($out, ['End of report']);

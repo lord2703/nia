@@ -13,6 +13,7 @@
       data-farmer-url="{{ route('public.farmer') }}"
       data-open-register="{{ session('success') || $errors->any() ? '1' : '0' }}">
 
+<a href="#search-section" class="skip-link">Skip to search</a>
 <header class="site-header" id="siteHeader">
     <div class="container header-inner">
         <a href="{{ route('home') }}" class="header-brand">
@@ -108,9 +109,7 @@
                     <input type="text" id="farmerSearch" class="search-input"
                         placeholder="Enter your name or Farmer ID (e.g. Juan Dela Cruz or F001)..."
                         autocomplete="off" oninput="handleSearch(this.value)">
-                    <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">
-                        <i class="fas fa-times"></i>
-                    </button>
+                    <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
                 <div class="search-results-dropdown" id="searchDropdown"></div>
             </div>
@@ -201,6 +200,7 @@
             <a href="#search-section" data-en="Check Status" data-kry="Tan-awa ang Status" onclick="smoothScroll('search-section')">Check Status</a>
             <a href="#about-section" data-en="How It Works" data-kry="Paano Ini Ginahimo" onclick="smoothScroll('about-section')">How It Works</a>
             <button onclick="openRegisterModal()" class="ftr-link-btn" data-en="Register as Farmer" data-kry="Magpa-miembro Bilang Mangunguma">Register as Farmer</button>
+            <a href="{{ route('privacy') }}" data-en="Privacy Notice &amp; Terms" data-kry="Pahibalo sa Privacy kag Termino">Privacy Notice &amp; Terms</a>
         </div>
 
         <div class="ftr-col">
@@ -220,11 +220,11 @@
     </div>
 </footer>
 
-<div id="farmerRegModal" style="display: none; position: fixed; inset:0;background:rgba(0,0,0,.6);z-index:9999;overflow-y:auto;padding:20px 12px;">
+<div id="farmerRegModal" data-esc-close="closeRegisterModal" role="dialog" aria-modal="true" aria-label="Farmer registration" style="display: none; position: fixed; inset:0;background:rgba(0,0,0,.6);z-index:9999;overflow-y:auto;padding:20px 12px;">
 <div style="background:#fff;border-radius:16px;max-width:800px;margin:0 auto;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25);">
 
     {{-- Modal Header --}}
-    <div style="background:linear-gradient(135deg,#0a4d8c,#16a34a);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="background:linear-gradient(135deg,#0a4d8c,#15803d);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;">
         <div style="display:flex;align-items:center;gap:12px;">
             <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA" style="width:36px;height:36px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;">
             <div>
@@ -232,15 +232,13 @@
                 <div style="font-size:11px;color:rgba(255,255,255,.75);">Aplikasyon sa Pagpamiembro — BFIA</div>
             </div>
         </div>
-        <button onclick="closeRegisterModal()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-times"></i>
-        </button>
+        <button onclick="closeRegisterModal()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
 
     {{-- Alerts --}}
     @if(session('success'))
     <div style="background:#f0fdf4;border-bottom:1px solid #bbf7d0;padding:12px 24px;display:flex;align-items:center;gap:10px;color:#166534;font-size:13px;font-weight:600;">
-        <i class="fas fa-check-circle" style="color:#16a34a;font-size:16px;"></i> {{ session('success') }}
+        <i class="fas fa-check-circle" style="color:#166534;font-size:16px;"></i> {{ session('success') }}
     </div>
     @endif
     @if($errors->any())
@@ -252,17 +250,22 @@
     {{-- Stepper --}}
     <div style="display:flex;align-items:center;padding:14px 32px;border-bottom:1px solid #e2f0e8;gap:0;">
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;">
-            <div id="hmStep1Num" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2ecc71,#16a34a);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(46,204,113,.35);">1</div>
-            <div style="font-size:9px;font-weight:700;text-transform:uppercase;color:#16a34a;text-align:center;">Aplikasyon sa<br>Pagpamiembro</div>
+            <div id="hmStep1Num" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#15803d,#166534);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(46,204,113,.35);">1</div>
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;color:#166534;text-align:center;">Aplikasyon sa<br>Pagpamiembro</div>
         </div>
         <div style="flex:1;height:2px;background:#e2e8f0;margin-top:-12px;" id="hmStepLine"></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;">
-            <div id="hmStep2Num" style="width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#94a3b8;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;">2</div>
-            <div id="hmStep2Lbl" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#94a3b8;text-align:center;">Kasugtanan sa<br>Pagpamiembro</div>
+            <div id="hmStep2Num" style="width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#5b6676;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;">2</div>
+            <div id="hmStep2Lbl" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#5b6676;text-align:center;">Kasugtanan sa<br>Pagpamiembro</div>
         </div>
     </div>
 
     <form method="POST" action="{{ route('farmer.register') }}" id="hmRegForm" novalidate>
+        {{-- Spam trap checked by FarmerRegistrationController::register(); hidden from people and screen readers. --}}
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+            <label for="hm_website">Leave this field empty</label>
+            <input type="text" id="hm_website" name="website" tabindex="-1" autocomplete="off" value="">
+        </div>
         @csrf
 
         {{-- STEP 1 --}}
@@ -276,7 +279,7 @@
             </div>
 
             {{-- Section I --}}
-            <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;">
                 <i class="fas fa-user"></i> I. Personal Information
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -295,12 +298,12 @@
             </div>
 
             {{-- Section II --}}
-            <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
                 <i class="fas fa-seedling"></i> II. Farm Information
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
                 <div style="display:flex;flex-direction:column;gap:4px;">
-                    <label for="hm_area" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#e74c3c;">*</span></label>
+                    <label for="hm_area" style="font-size:10px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.4px;">IRRIGATION AREA <span style="color:#b42a1d;">*</span></label>
                     <select name="irrigation_area" required id="hm_area" style="padding:7px 9px;border:1.5px solid #d1e8d9;border-radius:8px;font-size:12px;font-family:inherit;background:#f8fffe;outline:none;width:100%;">
                         <option value="">Select</option>
                         @foreach($areas as $a)
@@ -313,11 +316,11 @@
             </div>
 
             {{-- Section III --}}
-            <div style="font-size:10px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.6px;padding:6px 0 5px;border-bottom:2px solid rgba(22,163,74,.15);margin-bottom:10px;display:flex;align-items:center;gap:5px;margin-top:6px;">
                 <i class="fas fa-file-signature"></i> III. Tenurial Status kag Membership Fee
             </div>
             <div style="margin-bottom:10px;">
-                <div style="font-size:10.5px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">TENURIAL STATUS:</div>
+                <div style="font-size:10.5px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">TENURIAL STATUS:</div>
                 <div style="display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:8px;">
                     @foreach(['Tag-iya','Agsador','Ariendador','Porsientador','Amortizing Owner'] as $ts)
                     <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
@@ -343,7 +346,7 @@
 
             <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid rgba(22,163,74,.1);">
                 <button type="button" onclick="hmGoStep2()"
-                    style="padding:10px 24px;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px;">
+                    style="padding:10px 24px;background:linear-gradient(135deg,#15803d,#166534);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px;">
                     Next <i class="fas fa-arrow-right"></i>
                 </button>
             </div>
@@ -353,8 +356,8 @@
         <div id="hmStep2" style="display:none;padding:18px 24px;">
             <div style="background:#fff;border:1px solid #e2f0e8;border-radius:10px;padding:20px 24px;font-size:12px;line-height:1.8;color:#1e293b;max-height:380px;overflow-y:auto;margin-bottom:14px;">
                 <h2 style="text-align:center;font-size:14px;font-weight:900;letter-spacing:1px;margin-bottom:3px;">KASUGTANAN SA PAGPAMIEMBRO</h2>
-                <p style="text-align:center;font-size:11px;color:#64748b;margin-bottom:12px;">Irrigators' Association, Inc.</p>
-                <p style="text-align:right;font-size:11px;color:#64748b;" id="hm_ag_petsa">___________ (PETSA)</p>
+                <p style="text-align:center;font-size:11px;color:#475569;margin-bottom:12px;">Irrigators' Association, Inc.</p>
+                <p style="text-align:right;font-size:11px;color:#475569;" id="hm_ag_petsa">___________ (PETSA)</p>
                 <p><strong>SA MGA HUNTA DIREKTIBA</strong><br><strong id="hm_ag_area">_______________</strong><br>___________________, Antique</p>
                 <p><strong>MGA GINOO:</strong></p>
                 <p>Ako si <strong id="hm_ag_name">_______________</strong> sa husto nga edad, naga-uli sa <strong id="hm_ag_addr">_______________</strong> nagapasugot nga mangin miembro sang <strong id="hm_ag_area2">_______________</strong> Irrigators Association, Inc.</p>
@@ -370,20 +373,21 @@
                 <div style="display:flex;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px dashed #d1e8d9;">
                     <div style="text-align:center;">
                         <div style="width:180px;border-bottom:1.5px solid #334155;margin-bottom:4px;"></div>
-                        <div style="font-size:11px;color:#64748b;">BFIA Representative</div>
+                        <div style="font-size:11px;color:#475569;">BFIA Representative</div>
                     </div>
                     <div style="text-align:center;">
                         <div style="width:180px;border-bottom:1.5px solid #334155;margin-bottom:4px;"></div>
-                        <div style="font-size:11px;color:#64748b;">Aplikante/Mangunguma</div>
+                        <div style="font-size:11px;color:#475569;">Aplikante/Mangunguma</div>
                         <div style="font-size:12px;font-weight:700;" id="hm_ag_sig">_______________</div>
                     </div>
                 </div>
             </div>
-            <div style="display:flex;gap:8px;justify-content:flex-end;">
+            @include('partials.privacy-consent')
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
                 <button type="button" onclick="hmGoStep1()" style="padding:10px 18px;background:rgba(0,0,0,.05);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                     <i class="fas fa-arrow-left"></i> Back
                 </button>
-                <button type="submit" style="padding:11px 28px;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;">
+                <button type="submit" style="padding:11px 28px;background:linear-gradient(135deg,#15803d,#166534);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;">
                     <i class="fas fa-paper-plane"></i> Submit Registration
                 </button>
             </div>
@@ -394,6 +398,8 @@
 </div>{{-- /farmerRegModal --}}
 
 <script src="@asset('js/public.js')"></script>
+<script src="@asset('js/shared/submit-once.js')"></script>
+<script src="@asset('js/shared/keyboard.js')"></script>
 
 
 </body>

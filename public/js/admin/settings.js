@@ -78,7 +78,7 @@ function saveSettings() {
     if (!cfg) return;
 
     // Browser-side check of the required/min/max attributes before posting.
-    var fieldsToCheck = ['s_org_name', 's_default_rate', 's_grace_period', 's_late_penalty', 's_fiscal_year', 's_login_attempts', 's_session_timeout'];
+    var fieldsToCheck = ['s_org_name', 's_contact_email', 's_dpo_email', 's_default_rate', 's_grace_period', 's_late_penalty', 's_fiscal_year', 's_login_attempts', 's_session_timeout'];
     for (var i = 0; i < fieldsToCheck.length; i++) {
         var el = document.getElementById(fieldsToCheck[i]);
         if (el && !el.reportValidity()) return;
@@ -93,6 +93,8 @@ function saveSettings() {
         org_name: document.getElementById('s_org_name').value,
         contact_email: document.getElementById('s_contact_email').value,
         contact_phone: document.getElementById('s_contact_phone').value,
+        dpo_name: document.getElementById('s_dpo_name').value,
+        dpo_email: document.getElementById('s_dpo_email').value,
         default_rate: document.getElementById('s_default_rate').value,
         grace_period: document.getElementById('s_grace_period').value,
         late_penalty: document.getElementById('s_late_penalty').value,
@@ -103,6 +105,7 @@ function saveSettings() {
         payment_reminders: document.getElementById('tog_reminders').checked ? '1' : '0',
         delinquency_alerts: document.getElementById('tog_delinquency').checked ? '1' : '0',
         auto_reports: document.getElementById('tog_auto_reports').checked ? '1' : '0',
+        backup_email: document.getElementById('tog_backup_email').checked ? '1' : '0',
     });
 
     fetch(cfg.saveUrl, {
@@ -142,14 +145,14 @@ function loadIrrigationAreas() {
     var list = document.getElementById('areasList');
     if (!list) return;
 
-    list.innerHTML = '<div style="text-align:center;padding:20px;color:#7f8c8d;">'
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:#566566;">'
         + '<i class="fas fa-spinner fa-spin"></i> Loading areas...</div>';
 
     fetch(cfg.areasGetUrl, { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (data) { if (data.success) renderAreas(data.areas); })
         .catch(function () {
-            list.innerHTML = '<div style="color:#e74c3c;padding:10px;">'
+            list.innerHTML = '<div style="color:#b42a1d;padding:10px;">'
                 + '<i class="fas fa-exclamation-circle"></i> Failed to load areas. '
                 + '<a href="#" onclick="loadIrrigationAreas();return false;">Retry</a></div>';
         });
@@ -159,7 +162,7 @@ function renderAreas(areas) {
     var list = document.getElementById('areasList');
     if (!list) return;
     if (!areas || !areas.length) {
-        list.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;color:#7f8c8d;">'
+        list.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;color:#566566;">'
             + '<i class="fas fa-map-marker-alt" style="font-size:28px;opacity:.3;margin-bottom:8px;"></i>'
             + 'No irrigation areas yet. Add one above.</div>';
         return;

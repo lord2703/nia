@@ -14,6 +14,7 @@ use App\Helpers\ReceiptHelper;
 use App\Mail\FarmerRegistrationApproved;
 use App\Mail\FarmerRegistrationRejected;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
@@ -50,15 +51,15 @@ class FarmerController extends Controller
         $adminId = Session::get('admin_id');
         $request->validate(FarmerHelper::registrationRules() + [
             'status' => ['nullable', 'in:Active,Inactive'],
-        ]);
+        ], FarmerHelper::registrationMessages());
 
         $profile = FarmerHelper::profileFromRequest($request);
-        $farmer  = Farmer::create($profile + [
-            'farmer_id'         => FarmerHelper::nextFarmerId(),
+        $farmer  = FarmerHelper::createWithNextFarmerId(fn($id) => Farmer::create($profile + [
+            'farmer_id'         => $id,
             'status'            => $request->input('status') ?: 'Active',
             'membership_status' => FarmerHelper::membershipStatus($profile['membership_fee_paid']),
             'total_paid'        => 0,
-        ]);
+        ]));
 
         FarmerHelper::applyMembershipFee($farmer->farmer_id, $profile['membership_fee_paid'], $profile['receipt_no']);
 
@@ -79,13 +80,13 @@ class FarmerController extends Controller
             'contact'             => ['required', 'string', 'max:20'],
             'email'               => ['nullable', 'email', 'max:100'],
             'date_of_birth'       => ['nullable', 'date'],
-            'farm_size'           => ['nullable', 'numeric', 'min:0'],
+            'farm_size'           => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'crop_type'           => ['nullable', 'in:Rice,Corn,Vegetables,Mixed'],
             'status'              => ['required', 'in:Active,Inactive'],
-            'total_paid'          => ['nullable', 'numeric', 'min:0'],
+            'total_paid'          => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'num_children'        => ['nullable', 'integer', 'min:0', 'max:999'],
             'tenurial_status'     => ['nullable', 'string', 'max:50'],
-            'membership_fee_paid' => ['nullable', 'numeric', 'min:0'],
+            'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'receipt_no'          => ['nullable', 'string', 'max:50'],
             'date_of_payment'     => ['nullable', 'date'],
         ]);
@@ -140,22 +141,47 @@ class FarmerController extends Controller
         return redirect()->route('admin.farmers.index', ['msg' => 'deleted']);
     }
 
+    // "Personal data record" icon in the farmers table: a printable copy of everything stored about one
+    // farmer, for data access requests under RA 10173 (see docs/privacy-and-data-protection.md).
+    public function dataRecord(Request $request)
+    {
+        $farmer = Farmer::where('farmer_id', $request->input('farmer_id'))->firstOrFail();
+
+        AuditHelper::log('Export Farmer Data', 'Farmers',
+            "Opened the personal data record of {$farmer->name} ({$farmer->farmer_id}).", Session::get('admin_id'));
+
+        return view('admin.farmer-data-record', [
+            'farmer'        => $farmer,
+            'contributions' => $farmer->contributions()->orderBy('contribution_date')->get(),
+            'registrations' => PendingRegistration::where('farmer_id', $farmer->farmer_id)->get(),
+            'preparedBy'    => Session::get('admin_name'),
+        ]);
+    }
+
     public function approve(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $reg = PendingRegistration::where('id', $request->input('reg_id'))
-            ->where('review_status', 'pending')->first();
+
+        // The row lock makes a second admin clicking Approve at the same moment wait, then find
+        // the registration no longer pending, so the farmer is only created once.
+        $reg = DB::transaction(function () use ($request, $adminId) {
+            $reg = PendingRegistration::where('id', $request->input('reg_id'))
+                ->where('review_status', 'pending')->lockForUpdate()->first();
+
+            if ($reg) {
+                $this->createFarmerFromRegistration($reg);
+                $reg->update([
+                    'review_status' => 'approved',
+                    'reviewed_by'   => $adminId,
+                    'reviewed_at'   => now(),
+                    'review_note'   => $request->input('review_note') ?: null,
+                ]);
+            }
+
+            return $reg;
+        });
 
         if ($reg) {
-            $this->createFarmerFromRegistration($reg);
-
-            $reg->update([
-                'review_status' => 'approved',
-                'reviewed_by'   => $adminId,
-                'reviewed_at'   => now(),
-                'review_note'   => $request->input('review_note') ?: null,
-            ]);
-
             // Farmers have no login, so this email is how they hear about the decision.
             $this->emailFarmer($reg, new FarmerRegistrationApproved($reg));
             $this->notifyCollector($reg, 'approved', 'Registration Approved',
@@ -172,19 +198,24 @@ class FarmerController extends Controller
     public function reject(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $reg = PendingRegistration::where('id', $request->input('reg_id'))
-            ->where('review_status', 'pending')->first();
+        $note    = $request->input('review_note') ?: 'No reason provided.';
 
-        if ($reg) {
-            $note = $request->input('review_note') ?: 'No reason provided.';
+        // Same row lock as approve(), so an approve and a reject on the same registration can't both go through.
+        $reg = DB::transaction(function () use ($request, $adminId, $note) {
+            $reg = PendingRegistration::where('id', $request->input('reg_id'))
+                ->where('review_status', 'pending')->lockForUpdate()->first();
 
-            $reg->update([
+            $reg?->update([
                 'review_status' => 'rejected',
                 'reviewed_by'   => $adminId,
                 'reviewed_at'   => now(),
                 'review_note'   => $note,
             ]);
 
+            return $reg;
+        });
+
+        if ($reg) {
             $this->emailFarmer($reg, new FarmerRegistrationRejected($reg));
             $this->notifyCollector($reg, 'rejected', 'Registration Rejected',
                 "Your registration for {$reg->name} ({$reg->farmer_id}) was REJECTED. Reason: {$note}");
@@ -221,31 +252,37 @@ class FarmerController extends Controller
     public function editHistory(Request $request)
     {
         $adminId   = Session::get('admin_id');
-        $reg       = PendingRegistration::find($request->input('reg_id'));
         $newStatus = in_array($request->input('review_status'), ['approved', 'rejected', 'pending'], true)
             ? $request->input('review_status') : null;
 
-        if ($reg && $newStatus) {
-            $oldStatus = $reg->review_status;
+        if ($newStatus) {
+            DB::transaction(function () use ($request, $adminId, $newStatus) {
+                $reg = PendingRegistration::lockForUpdate()->find($request->input('reg_id'));
+                if (!$reg) {
+                    return;
+                }
 
-            if ($oldStatus === 'approved' && $newStatus === 'rejected') {
-                Farmer::where('farmer_id', $reg->farmer_id)->delete();
-            }
+                $oldStatus = $reg->review_status;
 
-            if ($newStatus === 'approved' && $oldStatus !== 'approved') {
-                $this->createFarmerFromRegistration($reg);
-            }
+                if ($oldStatus === 'approved' && $newStatus === 'rejected') {
+                    Farmer::where('farmer_id', $reg->farmer_id)->delete();
+                }
 
-            $reg->update([
-                'review_status' => $newStatus,
-                'review_note'   => $request->input('review_note') ?: null,
-                'reviewed_by'   => $adminId,
-                'reviewed_at'   => now(),
-            ]);
+                if ($newStatus === 'approved' && $oldStatus !== 'approved') {
+                    $this->createFarmerFromRegistration($reg);
+                }
 
-            AuditHelper::log('Edit Registration History', 'Farmers',
-                "Updated registration #{$reg->id} for {$reg->name} — Status: {$oldStatus} → {$newStatus}",
-                $adminId);
+                $reg->update([
+                    'review_status' => $newStatus,
+                    'review_note'   => $request->input('review_note') ?: null,
+                    'reviewed_by'   => $adminId,
+                    'reviewed_at'   => now(),
+                ]);
+
+                AuditHelper::log('Edit Registration History', 'Farmers',
+                    "Updated registration #{$reg->id} for {$reg->name} — Status: {$oldStatus} → {$newStatus}",
+                    $adminId);
+            });
         }
 
         return redirect()->route('admin.farmers.index', ['tab' => 'history', 'msg' => 'history_updated']);

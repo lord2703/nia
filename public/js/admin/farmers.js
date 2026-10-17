@@ -43,10 +43,10 @@ function openFarmerView(f) {
     ];
     var html = '<div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">';
     fields.forEach(function (pair) {
-        html += '<div><span style="font-size:11px;font-weight:700;color:#7f8c8d;display:block;">' + pair[0] + '</span>'
+        html += '<div><span style="font-size:11px;font-weight:700;color:#566566;display:block;">' + pair[0] + '</span>'
             + '<span>' + farmersEsc(pair[1] === null || pair[1] === undefined || pair[1] === '' ? '—' : pair[1]) + '</span></div>';
     });
-    html += '<div><span style="font-size:11px;font-weight:700;color:#7f8c8d;display:block;">Status</span>'
+    html += '<div><span style="font-size:11px;font-weight:700;color:#566566;display:block;">Status</span>'
         + '<span class="status-badge ' + farmersEsc(status.toLowerCase()) + '">' + farmersEsc(status) + '</span></div>';
     document.getElementById('viewFarmerBody').innerHTML = html + '</div>';
     document.getElementById('viewFarmerModal')?.classList.add('active');
@@ -116,7 +116,7 @@ function openViewRegForm(reg) {
     var fld = function (label, val) {
         if (val === null || val === undefined || val === '') return '';
         return '<div style="margin-bottom:10px;">'
-            + '<span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;">' + label + '</span>'
+            + '<span style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;display:block;">' + label + '</span>'
             + '<span style="font-size:13px;font-weight:600;color:#1e293b;">' + farmersEsc(val) + '</span>'
             + '</div>';
     };

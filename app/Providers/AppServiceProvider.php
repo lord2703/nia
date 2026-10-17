@@ -4,10 +4,14 @@ namespace App\Providers;
 
 use App\Models\Contribution;
 use App\Observers\ContributionObserver;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
 use Symfony\Component\Mailer\Transport\Dsn;
 
@@ -18,7 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The breached-password check below asks api.pwnedpasswords.com (only the first 5 characters of
+        // the password's SHA-1 are sent). If that site is slow or down the password is accepted after
+        // 5 seconds, instead of the 30-second default holding up the form.
+        $this->app->extend(UncompromisedVerifier::class, fn ($verifier, $app) => new NotPwnedVerifier($app->make(HttpFactory::class), 5));
     }
 
     /**
@@ -28,7 +35,13 @@ class AppServiceProvider extends ServiceProvider
     {
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
+            // Links in emails (password reset) always use APP_URL, never the Host header a visitor sent.
+            URL::forceRootUrl(config('app.url'));
         }
+
+        // Used by every form that sets a staff password (Users, Profile, reset link): at least
+        // 8 characters and not in a known data breach (e.g. "password123").
+        Password::defaults(fn () => Password::min(8)->uncompromised());
 
         // @asset('js/x.js') → versioned URL from App\Helpers\AssetHelper, used for the project CSS/JS.
         Blade::directive('asset', function (string $expression) {

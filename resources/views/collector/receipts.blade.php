@@ -26,7 +26,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_amount, 0) }}</span>
                 <span class="stat-change positive"><i class="fas fa-coins"></i> All time</span>
             </div>
-            <div class="stat-icon" style="background:#f0fdf4;color:#16a34a;"><i class="fas fa-coins"></i></div>
+            <div class="stat-icon" style="background:#f0fdf4;color:#166534;"><i class="fas fa-coins"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -34,7 +34,7 @@
                 <span class="stat-value">{{ number_format($paid_receipts) }}</span>
                 <span class="stat-change positive"><i class="fas fa-check-circle"></i> Receipts</span>
             </div>
-            <div class="stat-icon" style="background:#f0fdf4;color:#16a34a;"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-icon" style="background:#f0fdf4;color:#166534;"><i class="fas fa-check-circle"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -94,17 +94,17 @@
                         <td><strong>{{ $r->receipt_no }}</strong></td>
                         <td>
                             {{ $r->farmer_name ?? $r->farmer_id }}
-                            <div style="font-size:11px;color:#7f8c8d;">{{ $r->farmer_id }}</div>
+                            <div style="font-size:11px;color:#566566;">{{ $r->farmer_id }}</div>
                         </td>
                         <td>{{ $r->irrigation_area ?? '—' }}</td>
                         <td>{{ $r->contribution_date }}</td>
                         <td>
                             @if($r->cropping_season)
-                                <span style="font-size:11px;background:#f0fdf4;color:#16a34a;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap;border:1px solid #bbf7d0;">
+                                <span style="font-size:11px;background:#f0fdf4;color:#166534;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap;border:1px solid #bbf7d0;">
                                     {{ $r->cropping_season }}
                                 </span>
                             @else
-                                <span style="color:#bdc3c7;">—</span>
+                                <span style="color:#5b6676;">—</span>
                             @endif
                         </td>
                         <td class="td-amount">&#8369;{{ number_format($r->amount, 2) }}</td>
@@ -112,9 +112,7 @@
                         <td>{{ $r->payment_method ?? '—' }}</td>
                         <td>
                             <button class="btn-icon btn-icon-receipt" title="View Receipt"
-                                onclick='receiptsOpenReceipt(@json($r))'>
-                                <i class="fas fa-receipt"></i>
-                            </button>
+                                onclick='receiptsOpenReceipt(@json($r))' aria-label="View receipt"><i class="fas fa-receipt" aria-hidden="true"></i></button>
                         </td>
                     </tr>
                 @empty
@@ -123,7 +121,7 @@
                             <i class="fas fa-inbox" style="font-size:28px;display:block;margin-bottom:8px;opacity:.3;"></i>
                             No receipts found.
                             <div style="margin-top:10px;">
-                                <a href="{{ route('collector.record.index') }}" style="color:#27ae60;font-weight:700;text-decoration:none;">
+                                <a href="{{ route('collector.record.index') }}" style="color:#166534;font-weight:700;text-decoration:none;">
                                     <i class="fas fa-plus"></i> Record a new payment
                                 </a>
                             </div>
@@ -142,13 +140,13 @@
             of {{ number_format($total) }} record(s)
         </div>
         <div class="pagination-controls">
-            <button onclick="collReceiptsGoPage(1)" class="page-btn {{ $current_page<=1?'disabled':'' }}"><i class="fas fa-angle-double-left"></i></button>
-            <button onclick="collReceiptsGoPage({{ $current_page-1 }})" class="page-btn {{ $current_page<=1?'disabled':'' }}"><i class="fas fa-angle-left"></i></button>
+            <button onclick="collReceiptsGoPage(1)" class="page-btn {{ $current_page<=1?'disabled':'' }}" aria-label="First page"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+            <button onclick="collReceiptsGoPage({{ $current_page-1 }})" class="page-btn {{ $current_page<=1?'disabled':'' }}" aria-label="Previous page"><i class="fas fa-angle-left" aria-hidden="true"></i></button>
             @for($p=max(1,$current_page-2);$p<=min($total_pages,$current_page+2);$p++)
                 <button onclick="collReceiptsGoPage({{ $p }})" class="page-btn {{ $p===$current_page?'active':'' }}">{{ $p }}</button>
             @endfor
-            <button onclick="collReceiptsGoPage({{ $current_page+1 }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}"><i class="fas fa-angle-right"></i></button>
-            <button onclick="collReceiptsGoPage({{ $total_pages }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}"><i class="fas fa-angle-double-right"></i></button>
+            <button onclick="collReceiptsGoPage({{ $current_page+1 }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}" aria-label="Next page"><i class="fas fa-angle-right" aria-hidden="true"></i></button>
+            <button onclick="collReceiptsGoPage({{ $total_pages }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}" aria-label="Last page"><i class="fas fa-angle-double-right" aria-hidden="true"></i></button>
         </div>
     </div>
     @endif
@@ -159,7 +157,7 @@
     <div class="modal-box">
         <div class="modal-head">
             <h3><i class="fas fa-receipt"></i> Official Receipt</h3>
-            <button class="btn-modal-close" onclick="receiptsCloseModal('receiptModal')"><i class="fas fa-times"></i></button>
+            <button class="btn-modal-close" onclick="receiptsCloseModal('receiptModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-body" id="receiptBody"></div>
         <div class="modal-foot">

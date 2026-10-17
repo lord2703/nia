@@ -6,6 +6,7 @@ use App\Mail\MonthlyReportReady;
 use App\Models\Contribution;
 use App\Models\Farmer;
 use App\Models\Notification;
+use App\Models\PendingRegistration;
 use App\Models\SystemSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -54,11 +55,30 @@ class AdminPagesTest extends TestCase
     {
         $this->makeFarmer();
         $all = ['Tag-iya', 'Agsador', 'Ariendador', 'Porsientador', 'Amortizing Owner'];
-        $form = ['name' => 'New Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917'];
+        $form = ['name' => 'New Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'privacy_consent' => '1'];
 
         $this->post('/farmer/register', $form + ['tenurial_status' => $all])->assertSessionHasErrors('tenurial_status');
         $this->post('/farmer/register', $form + ['tenurial_status' => ['Tag-iya', 'Agsador']])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('pending_registrations', ['name' => 'New Farmer', 'tenurial_status' => 'Tag-iya, Agsador']);
+    }
+
+    public function test_registrations_get_their_own_ids_and_approving_twice_adds_the_farmer_once(): void
+    {
+        $this->makeFarmer();
+        $form = ['irrigation_area' => 'IA-001', 'contact' => '0917', 'tenurial_status' => ['Tag-iya'], 'privacy_consent' => '1'];
+        $this->post('/farmer/register', $form + ['name' => 'First Farmer'])->assertSessionHasNoErrors();
+        $this->post('/farmer/register', $form + ['name' => 'Second Farmer'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('pending_registrations', ['name' => 'First Farmer', 'farmer_id' => 'F002']);
+        $this->assertDatabaseHas('pending_registrations', ['name' => 'Second Farmer', 'farmer_id' => 'F003']);
+
+        $this->actingAsStaff('admin');
+        $regId = PendingRegistration::where('farmer_id', 'F002')->value('id');
+        $this->post('/admin/farmers/approve', ['reg_id' => $regId])->assertRedirect();
+        $this->post('/admin/farmers/approve', ['reg_id' => $regId])->assertRedirect();
+        $this->post('/admin/farmers/reject', ['reg_id' => $regId])->assertRedirect();
+
+        $this->assertSame(1, Farmer::where('farmer_id', 'F002')->count());
+        $this->assertDatabaseHas('pending_registrations', ['id' => $regId, 'review_status' => 'approved']);
     }
 
     public function test_deleted_alerts_are_not_recreated_by_the_next_poll(): void

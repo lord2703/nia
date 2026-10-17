@@ -4,6 +4,7 @@ namespace App\Helpers;
 use App\Models\Farmer;
 use App\Models\PendingRegistration;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class FarmerHelper
 {
@@ -32,6 +33,13 @@ class FarmerHelper
         return 'F' . str_pad($max + 1, 3, '0', STR_PAD_LEFT);
     }
 
+    // Used by the admin, collector and public registration forms. The lock makes two forms
+    // submitted at the same moment wait for each other, so they never get the same F### id.
+    public static function createWithNextFarmerId(callable $create)
+    {
+        return Cache::lock('next-farmer-id', 10)->block(5, fn() => $create(self::nextFarmerId()));
+    }
+
     // Validation rules for the registration forms in admin/farmers, collector/farmers and public/index.
     public static function registrationRules(): array
     {
@@ -42,7 +50,7 @@ class FarmerHelper
             'email'               => ['nullable', 'email', 'max:100'],
             'date_of_birth'       => ['nullable', 'date', 'before:today'],
             'address'             => ['nullable', 'string'],
-            'farm_size'           => ['nullable', 'numeric', 'min:0'],
+            'farm_size'           => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'crop_type'           => ['nullable', 'in:Rice,Corn,Vegetables,Mixed'],
             'civil_status'        => ['nullable', 'string', 'max:20'],
             'occupation'          => ['nullable', 'string', 'max:100'],
@@ -62,10 +70,17 @@ class FarmerHelper
             'position_in_ia'      => ['nullable', 'string', 'max:100'],
             'owner_name'          => ['nullable', 'string', 'max:100'],
             'owner_address'       => ['nullable', 'string', 'max:200'],
-            'membership_fee_paid' => ['nullable', 'numeric', 'min:0'],
+            'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'receipt_no'          => ['nullable', 'string', 'max:50'],
             'date_of_payment'     => ['nullable', 'date'],
+            // Box from partials/privacy-consent.blade.php; RA 10173 needs consent before the data is stored.
+            'privacy_consent'     => ['accepted'],
         ];
+    }
+
+    public static function registrationMessages(): array
+    {
+        return ['privacy_consent.accepted' => 'Please tick the box to agree to the Privacy Notice before submitting.'];
     }
 
     // Maps a submitted registration form onto farmer/pending_registration columns.
@@ -82,8 +97,9 @@ class FarmerHelper
         if ($request->filled('tenurial_others')) {
             $tenurial[] = $request->input('tenurial_others');
         }
-        $data['tenurial_status'] = $tenurial ? implode(', ', $tenurial) : null;
-        $data['num_children']    = $request->filled('num_children') ? (int) $request->input('num_children') : null;
+        $data['tenurial_status']    = $tenurial ? implode(', ', $tenurial) : null;
+        $data['num_children']       = $request->filled('num_children') ? (int) $request->input('num_children') : null;
+        $data['privacy_consent_at'] = now();
 
         return $data;
     }
@@ -98,9 +114,10 @@ class FarmerHelper
         }
 
         return $data + [
-            'status'            => $reg->status ?: 'Active',
-            'membership_status' => self::membershipStatus($reg->membership_fee_paid),
-            'total_paid'        => 0,
+            'privacy_consent_at' => $reg->privacy_consent_at,
+            'status'             => $reg->status ?: 'Active',
+            'membership_status'  => self::membershipStatus($reg->membership_fee_paid),
+            'total_paid'         => 0,
         ];
     }
 

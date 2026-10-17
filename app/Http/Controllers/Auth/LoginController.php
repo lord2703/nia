@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
 use App\Models\LoginLog;
+use App\Models\Notification;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +19,12 @@ class LoginController extends Controller
     // How long an account/IP pair stays locked after reaching the "Max Login Attempts" setting.
     const LOCKOUT_SECONDS = 300;
 
+    // Failed sign-ins allowed from one IP address (any usernames) per 10 minutes.
+    const IP_MAX_FAILURES = 20;
+
+    // bcrypt hash of a random string, checked when the username doesn't exist.
+    const DUMMY_HASH = '$2y$12$8bDaRqwHu5Ph6gOJfOnJeOOL/0/KP05zH93OG/7UdiQ8M6THMhRE.';
+
     public function showLogin()
     {
         if (Session::get('admin_logged_in')) {
@@ -27,40 +35,55 @@ class LoginController extends Controller
         if (Session::pull('timed_out')) {
             return view('login')->withErrors(['login' => 'You were signed out after a period of inactivity. Please sign in again.']);
         }
+        if (Session::pull('account_changed')) {
+            return view('login')->withErrors(['login' => 'You were signed out because your account was changed (password, role or status). Please sign in again.']);
+        }
 
         return view('login');
     }
 
     public function login(Request $request)
     {
-        $username = trim((string) $request->input('username', ''));
-        $password = (string) $request->input('password', '');
+        // Anything other than plain text (e.g. username[]=x) is treated as empty instead of erroring.
+        $username = is_string($request->input('username')) ? Str::limit(trim($request->input('username')), 50, '') : '';
+        $password = is_string($request->input('password')) ? $request->input('password') : '';
 
         // Failed attempts are counted per username + IP; the limit comes from the Settings page.
+        // A second counter per IP stops one address trying a common password on many usernames.
         $throttleKey = 'login:' . Str::lower($username) . '|' . $request->ip();
+        $ipKey       = 'login-ip:' . $request->ip();
         $maxAttempts = max(1, (int) SystemSetting::get('login_attempts', 5));
 
-        if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
-            $this->logAttempt($request, null, $username, 'failed');
-            $minutes = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
-            return back()->withErrors([
-                'login' => "Too many failed login attempts. Please try again in {$minutes} minute(s).",
-            ])->withInput($request->only('username'));
+        foreach ([$throttleKey => $maxAttempts, $ipKey => self::IP_MAX_FAILURES] as $key => $max) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                $this->logAttempt($request, null, $username, 'failed');
+                $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
+                return redirect()->route('login')->withErrors([
+                    'login' => "Too many failed login attempts. Please try again in {$minutes} minute(s).",
+                ])->withInput($request->only('username'));
+            }
         }
 
         $user = AdminUser::where('username', $username)
             ->whereIn('role', ['admin', 'collector'])
             ->first();
 
-        if (!$user || !Hash::check($password, $user->password)) {
+        // An unknown username still pays for one hash check, so response time doesn't reveal which usernames exist.
+        $passwordOk = Hash::check($password, $user ? $user->password : self::DUMMY_HASH);
+
+        if (!$user || !$passwordOk) {
             RateLimiter::hit($throttleKey, self::LOCKOUT_SECONDS);
+            RateLimiter::hit($ipKey, self::LOCKOUT_SECONDS * 2);
             $this->logAttempt($request, null, $username, 'failed');
-            return back()->withErrors(['login' => 'Invalid username or password.'])->withInput($request->only('username'));
+            if (RateLimiter::attempts($throttleKey) === $maxAttempts) {
+                $this->alertAdminsOfLockout($request, $username);
+            }
+            return redirect()->route('login')->withErrors(['login' => 'Invalid username or password.'])->withInput($request->only('username'));
         }
 
         if ($user->status !== 'active') {
             $this->logAttempt($request, $user->id, $username, 'failed');
-            return back()->withErrors(['login' => 'Your account is inactive. Please contact the administrator.'])->withInput($request->only('username'));
+            return redirect()->route('login')->withErrors(['login' => 'Your account is inactive. Please contact the administrator.'])->withInput($request->only('username'));
         }
 
         RateLimiter::clear($throttleKey);
@@ -73,6 +96,7 @@ class LoginController extends Controller
         Session::put('admin_name', $user->full_name);
         Session::put('admin_role', $user->role);
         Session::put('last_activity', time());
+        Session::put('auth_hash', $user->sessionHash());
 
         $user->update(['last_login' => now()]);
         $this->logAttempt($request, $user->id, $username, 'success');
@@ -105,6 +129,22 @@ class LoginController extends Controller
             'login_status' => $status,
             'login_time'   => now(),
         ]);
+    }
+
+    // Bell notification for admins (Admin\NotificationController) the moment an account gets locked,
+    // so repeated password guessing is noticed without reading the sign-in log.
+    private function alertAdminsOfLockout(Request $request, string $username): void
+    {
+        Notification::create([
+            'type'       => 'login_lockout',
+            'title'      => 'Account Locked After Failed Sign-ins',
+            'message'    => "Too many wrong passwords for \"{$username}\" from IP {$request->ip()}. The account is locked for "
+                . (self::LOCKOUT_SECONDS / 60) . ' minutes. If this was not a staff member, check the Audit Trail.',
+            'link'       => 'admin/audit',
+            'for_role'   => 'admin',
+            'created_at' => now(),
+        ]);
+        AuditHelper::log('Account Locked', 'Security', "Sign-in locked for \"{$username}\" from {$request->ip()} after repeated failures.", null);
     }
 
     private function redirectByRole(string $role)

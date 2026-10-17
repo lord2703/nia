@@ -7,7 +7,7 @@
 
 <section class="reports-section">
     <div class="section-header">
-        <h2 class="section-title"><i class="fas fa-file-alt" style="color:#2ecc71;margin-right:10px;"></i>Reports</h2>
+        <h2 class="section-title"><i class="fas fa-file-alt" style="color:#166534;margin-right:10px;"></i>Reports</h2>
         <div class="header-actions">
             <input type="text" id="searchInput" onkeyup="filterReports()"
                    placeholder="Search reports…"
@@ -31,11 +31,11 @@
             <span class="report-badge badge-{{ $r['color'] }}">{{ $r['badge'] }}</span>
             <h3 class="report-title">{{ $r['title'] }}</h3>
             <p class="report-desc">{{ $r['description'] }}</p>
-            <p style="font-size:12px;color:#7f8c8d;margin:4px 0 8px;"><i class="fas fa-chart-bar"></i> {{ $r['stat'] }}</p>
+            <p style="font-size:12px;color:#566566;margin:4px 0 8px;"><i class="fas fa-chart-bar"></i> {{ $r['stat'] }}</p>
             <div class="report-card-footer">
                 <span class="last-gen">
                     <i class="fas fa-clock"></i> Last:
-                    @if($r['last_gen']==='—') <em style="color:#bdc3c7;">Never</em>
+                    @if($r['last_gen']==='—') <em style="color:#5b6676;">Never</em>
                     @else {{ \App\Helpers\DateHelper::local($r['last_gen'])->format('M d, Y H:i') }}
                     @endif
                 </span>
@@ -47,7 +47,7 @@
         @endforeach
     </div>
 
-    <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:#7f8c8d;">
+    <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:#566566;">
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
         <i class="fas fa-folder-open" style="font-size:50px;color:rgba(46,204,113,0.3);margin-bottom:15px;"></i>
         <p>No reports match your filter.</p>

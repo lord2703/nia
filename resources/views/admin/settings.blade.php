@@ -72,6 +72,17 @@
                     <input type="tel" id="s_contact_phone" value="{{ $settings['hotline']??'' }}">
                 </div>
             </div>
+            {{-- Shown in the contact section of the public Privacy Notice (/privacy). --}}
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s_dpo_name">Data Protection Officer</label>
+                    <input type="text" id="s_dpo_name" maxlength="100" placeholder="Name of the person handling privacy requests" value="{{ $settings['dpo_name']??'' }}">
+                </div>
+                <div class="form-group">
+                    <label for="s_dpo_email">Data Protection Officer Email</label>
+                    <input type="email" id="s_dpo_email" maxlength="100" placeholder="Uses the Contact Email if blank" value="{{ $settings['dpo_email']??'' }}">
+                </div>
+            </div>
         </div>
     </div>
 
@@ -143,6 +154,7 @@
                 ['payment_reminders',  'tog_reminders',   'Payment Reminders',             'Email farmers a weekly reminder about their overdue contributions'],
                 ['delinquency_alerts', 'tog_delinquency', 'Delinquency Alerts',            'Get notified when accounts become overdue past the grace period'],
                 ['auto_reports',       'tog_auto_reports','Auto-generate Monthly Reports', "Email last month's Monthly Collection Report (CSV) to all admins on the 1st of each month"],
+                ['backup_email',       'tog_backup_email','Email Weekly Backup',           'Every Sunday, email the encrypted database backup to all admins as an off-site copy'],
             ] as [$key, $inputId, $title, $desc])
             <div class="toggle-item">
                 <div class="toggle-info">
@@ -150,7 +162,7 @@
                     <p class="toggle-description">{{ $desc }}</p>
                 </div>
                 <label class="toggle-switch" for="{{ $inputId }}">
-                    <input type="checkbox" id="{{ $inputId }}" {{ ($settings[$key]??'0')==='1'?'checked':'' }}>
+                    <input type="checkbox" id="{{ $inputId }}" aria-label="{{ $title }}" {{ ($settings[$key]??'0')==='1'?'checked':'' }}>
                     <span class="toggle-slider"></span>
                 </label>
             </div>
@@ -171,7 +183,7 @@
                     <p class="toggle-description">Enable dark theme across all pages</p>
                 </div>
                 <label class="toggle-switch" for="darkModeToggle">
-                    <input type="checkbox" id="darkModeToggle">
+                    <input type="checkbox" id="darkModeToggle" aria-label="Dark mode">
                     <span class="toggle-slider"></span>
                 </label>
             </div>
@@ -205,7 +217,7 @@
             </div>
             <div class="area-msg" id="areaMsg"></div>
             <div id="areasList">
-                <div style="text-align:center;padding:20px;color:#7f8c8d;">
+                <div style="text-align:center;padding:20px;color:#566566;">
                     <i class="fas fa-spinner fa-spin"></i> Loading areas...
                 </div>
             </div>
@@ -222,7 +234,7 @@
             <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
                 <div id="gcashQrPreviewWrap" style="width:180px;height:180px;border:2px dashed #d1e8d9;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f8fffe;overflow:hidden;flex-shrink:0;">
                     <img id="gcashQrPreview" src="{{ $gcash_qr_image ?? '' }}" alt="GCash QR" style="width:100%;height:100%;object-fit:contain;{{ empty($gcash_qr_image) ? 'display:none;' : '' }}">
-                    <div id="gcashQrEmptyState" style="{{ !empty($gcash_qr_image) ? 'display:none;' : '' }}text-align:center;color:#94a3b8;font-size:12px;padding:10px;">
+                    <div id="gcashQrEmptyState" style="{{ !empty($gcash_qr_image) ? 'display:none;' : '' }}text-align:center;color:#5b6676;font-size:12px;padding:10px;">
                         <i class="fas fa-qrcode" style="font-size:32px;opacity:.3;display:block;margin-bottom:8px;"></i>
                         No QR code uploaded yet
                     </div>
@@ -234,13 +246,49 @@
                         <button type="button" onclick="uploadGcashQr()" id="btnUploadGcashQr" class="btn-area-add">
                             <i class="fas fa-upload"></i> Upload
                         </button>
-                        <button type="button" onclick="removeGcashQr()" id="btnRemoveGcashQr" style="padding:8px 16px;background:rgba(231,76,60,.08);color:#e74c3c;border:1px solid rgba(231,76,60,.25);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+                        <button type="button" onclick="removeGcashQr()" id="btnRemoveGcashQr" style="padding:8px 16px;background:rgba(231,76,60,.08);color:#b42a1d;border:1px solid rgba(231,76,60,.25);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
                             <i class="fas fa-trash"></i> Remove
                         </button>
                     </div>
                     <div class="area-msg" id="gcashQrMsg"></div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    {{-- Backups: made daily by "php artisan backup:run" (routes/console.php) and by Back Up Now (SettingController::backupNow). --}}
+    <div class="settings-card">
+        <div class="card-header">
+            <h3 class="card-title">Database Backups</h3>
+            <p class="card-subtitle">An encrypted backup is made every night at 1:00 AM and checked after it is written. The newest {{ config('backup.keep') }} are kept. Download one now and then and keep it somewhere other than the server.</p>
+        </div>
+        <div class="card-body">
+            @if(session('backup_msg'))
+                <div class="area-msg" style="display:block;" role="status">{{ session('backup_msg') }}</div>
+            @endif
+            <form method="POST" action="{{ route('admin.settings.backup.run') }}" style="margin-bottom:14px;">
+                @csrf
+                <button type="submit" class="btn-area-add"><i class="fas fa-database" aria-hidden="true"></i> Back Up Now</button>
+            </form>
+            @if(empty($backups))
+                <p style="color:#475569;font-size:13px;">No backups yet.</p>
+            @else
+                <div style="overflow-x:auto;position:relative;">
+                    <table class="backup-table">
+                        <thead><tr><th scope="col">File</th><th scope="col">Made</th><th scope="col">Size</th><th scope="col"><span class="sr-only">Download</span></th></tr></thead>
+                        <tbody>
+                            @foreach($backups as $b)
+                                <tr>
+                                    <td>{{ $b['name'] }}</td>
+                                    <td>{{ \App\Helpers\DateHelper::local('@' . $b['time'])->format('M d, Y g:i A') }}</td>
+                                    <td>{{ number_format($b['size'] / 1024, 1) }} KB</td>
+                                    <td><a href="{{ route('admin.settings.backup.download', $b['name']) }}" class="backup-dl"><i class="fas fa-download" aria-hidden="true"></i> Download</a></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </div>
     </div>
 

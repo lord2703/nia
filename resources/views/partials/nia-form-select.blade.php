@@ -18,8 +18,8 @@
     $sSpan    = $span     ?? null;
 @endphp
 <div style="display:flex;flex-direction:column;gap:4px;{{ $sSpan ? 'grid-column:span '.$sSpan.';' : '' }}">
-    <label for="{{ $sId }}" style="font-size:10px;font-weight:700;color:#5a8060;text-transform:uppercase;letter-spacing:.4px;">
-        {{ $label }}@if($sReq)<span style="color:#e74c3c;margin-left:2px;">*</span>@endif
+    <label for="{{ $sId }}" style="font-size:10px;font-weight:700;color:#456849;text-transform:uppercase;letter-spacing:.4px;">
+        {{ $label }}@if($sReq)<span style="color:#b42a1d;margin-left:2px;">*</span>@endif
     </label>
     <select
         id="{{ $sId }}"

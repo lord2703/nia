@@ -10,6 +10,7 @@ use App\Helpers\AuditHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -34,7 +35,7 @@ class UserController extends Controller
             'username'  => ['required', 'string', 'min:4', 'max:50', 'unique:admin_users,username'],
             'full_name' => ['required', 'string', 'max:100'],
             'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email'],
-            'password'  => ['required', 'string', 'min:8'],
+            'password'  => ['required', 'string', Password::defaults()],
             'role'      => ['required', 'in:admin,collector'],
             'status'    => ['required', 'in:active,inactive,suspended'],
             'areas'     => ['nullable', 'array'],
@@ -71,7 +72,7 @@ class UserController extends Controller
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:100'],
             'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email,' . $user->id],
-            'password'  => ['nullable', 'string', 'min:8'],
+            'password'  => ['nullable', 'string', Password::defaults()],
             'role'      => ['required', 'in:admin,collector'],
             'status'    => ['required', 'in:active,inactive,suspended'],
             'areas'     => ['nullable', 'array'],
@@ -99,6 +100,7 @@ class UserController extends Controller
 
         if ($isSelf) {
             Session::put('admin_name', $user->full_name);
+            Session::put('auth_hash', $user->sessionHash());
         }
 
         $areas = $this->syncAreas($user->id, $user->role, $data['areas'] ?? []);

@@ -9,6 +9,7 @@ use App\Models\LoginLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -55,7 +56,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'string'],
-            'new_password'     => ['required', 'string', 'min:8'],
+            'new_password'     => ['required', 'string', Password::defaults()],
             'confirm_password' => ['required', 'string', 'same:new_password'],
         ], ['confirm_password.same' => 'Passwords do not match.']);
 
@@ -67,6 +68,8 @@ class ProfileController extends Controller
         }
 
         $user->update(['password' => Hash::make($request->input('new_password'))]);
+        // Other sessions of this account are signed out by EnforcesSessionTimeout; this one stays.
+        Session::put('auth_hash', $user->sessionHash());
 
         return redirect()->route('collector.profile.index', ['msg' => 'password_changed']);
     }

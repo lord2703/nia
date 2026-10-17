@@ -4,7 +4,7 @@
 
 @section('content')
 @if(request('msg'))
-<div id="pageToast" style="position:fixed;top:80px;right:24px;background:#27ae60;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600;display:flex;align-items:center;gap:8px;">
+<div id="pageToast" style="position:fixed;top:80px;right:24px;background:#15803d;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600;display:flex;align-items:center;gap:8px;">
     <i class="fas fa-check-circle"></i> Status updated successfully.
 </div>
 <script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3000)</script>
@@ -30,7 +30,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_paid, 0) }}</span>
                 <span class="stat-change positive"><i class="fas fa-check-circle"></i> Paid</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#2ecc71,#27ae60);"><i class="fas fa-coins"></i></div>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#15803d,#166534);"><i class="fas fa-coins"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -38,7 +38,7 @@
                 <span class="stat-value">{{ number_format($total_records) }}</span>
                 <span class="stat-change"><i class="fas fa-list"></i> All entries</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#3498db,#2980b9);"><i class="fas fa-database"></i></div>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#1f5f8b,#174a6e);"><i class="fas fa-database"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -46,7 +46,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_pending, 0) }}</span>
                 <span class="stat-change warning"><i class="fas fa-hourglass-half"></i> {{ $pending_count }} records</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#f39c12,#e67e22);"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#a04a00,#8a3f00);"><i class="fas fa-hourglass-half"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -54,7 +54,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_overdue, 0) }}</span>
                 <span class="stat-change negative"><i class="fas fa-exclamation-circle"></i> {{ $overdue_count }} records</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#e74c3c,#c0392b);"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-exclamation-circle"></i></div>
         </div>
     </div>
 
@@ -121,15 +121,15 @@
                         <td><strong>{{ $c->receipt_no }}</strong></td>
                         <td>
                             {{ $c->farmer_name ?? $c->farmer_id }}
-                            <div style="font-size:12px;color:#7f8c8d;">{{ $c->farmer_id }}</div>
+                            <div style="font-size:12px;color:#566566;">{{ $c->farmer_id }}</div>
                         </td>
                         <td>
                             @if($c->cropping_season)
-                                <span style="font-size:12px;background:rgba(46,204,113,.12);color:#16a34a;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap;">
+                                <span style="font-size:12px;background:rgba(46,204,113,.12);color:#166534;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap;">
                                     {{ $c->cropping_season }}
                                 </span>
                             @else
-                                <span style="color:#bdc3c7;">—</span>
+                                <span style="color:#5b6676;">—</span>
                             @endif
                         </td>
                         <td>{{ $c->contribution_date }}</td>
@@ -139,13 +139,9 @@
                         <td>
                             <div class="action-group">
                                 <button class="btn-icon btn-icon-receipt" title="View Receipt"
-                                    onclick='collContribOpenReceipt(@json($c))'>
-                                    <i class="fas fa-receipt"></i>
-                                </button>
+                                    onclick='collContribOpenReceipt(@json($c))' aria-label="View receipt"><i class="fas fa-receipt" aria-hidden="true"></i></button>
                                 <button class="btn-icon btn-icon-edit" title="Update Status"
-                                    onclick='collContribOpenUpdateStatus(@json($c))'>
-                                    <i class="fas fa-edit"></i>
-                                </button>
+                                    onclick='collContribOpenUpdateStatus(@json($c))' aria-label="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -164,13 +160,13 @@
             of {{ number_format($total) }} record(s)
         </div>
         <div class="pagination-controls">
-            <button onclick="collContribGoPage(1)" class="page-btn {{ $current_page<=1?'disabled':'' }}"><i class="fas fa-angle-double-left"></i></button>
-            <button onclick="collContribGoPage({{ $current_page-1 }})" class="page-btn {{ $current_page<=1?'disabled':'' }}"><i class="fas fa-angle-left"></i></button>
+            <button onclick="collContribGoPage(1)" class="page-btn {{ $current_page<=1?'disabled':'' }}" aria-label="First page"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+            <button onclick="collContribGoPage({{ $current_page-1 }})" class="page-btn {{ $current_page<=1?'disabled':'' }}" aria-label="Previous page"><i class="fas fa-angle-left" aria-hidden="true"></i></button>
             @for($p=max(1,$current_page-2);$p<=min($total_pages,$current_page+2);$p++)
                 <button onclick="collContribGoPage({{ $p }})" class="page-btn {{ $p===$current_page?'active':'' }}">{{ $p }}</button>
             @endfor
-            <button onclick="collContribGoPage({{ $current_page+1 }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}"><i class="fas fa-angle-right"></i></button>
-            <button onclick="collContribGoPage({{ $total_pages }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}"><i class="fas fa-angle-double-right"></i></button>
+            <button onclick="collContribGoPage({{ $current_page+1 }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}" aria-label="Next page"><i class="fas fa-angle-right" aria-hidden="true"></i></button>
+            <button onclick="collContribGoPage({{ $total_pages }})" class="page-btn {{ $current_page>=$total_pages?'disabled':'' }}" aria-label="Last page"><i class="fas fa-angle-double-right" aria-hidden="true"></i></button>
         </div>
     </div>
     @endif
@@ -181,7 +177,7 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-receipt"></i> Official Receipt</h3>
-        <button class="btn-modal-close" onclick="collContribCloseModal('receiptModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('receiptModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div class="modal-body" id="receiptBody"></div>
     <div class="modal-foot">
@@ -196,13 +192,13 @@
 <div class="modal-box modal-sm">
     <div class="modal-head">
         <h3><i class="fas fa-edit"></i> Update Payment Status</h3>
-        <button class="btn-modal-close" onclick="collContribCloseModal('statusModal')"><i class="fas fa-times"></i></button>
+        <button class="btn-modal-close" onclick="collContribCloseModal('statusModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <form method="POST" action="{{ route('collector.contributions.updateStatus') }}">
         @csrf
         <input type="hidden" name="id" id="us_id">
         <div class="modal-body" style="padding:18px 22px;">
-            <p style="color:#5a8060;margin-bottom:14px;font-size:13px;">
+            <p style="color:#456849;margin-bottom:14px;font-size:13px;">
                 Receipt: <strong id="us_receipt" style="color:#1a2e1a;"></strong>
             </p>
             <div class="form-field">

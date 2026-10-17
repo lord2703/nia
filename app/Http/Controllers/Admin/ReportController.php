@@ -182,6 +182,19 @@ class ReportController extends Controller
         .btn-print:hover {
             background: #27ae60;
         }
+        .report-logo {
+            display: block;
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            margin: 0 auto;
+        }
+        .org {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 11px;
+            margin: 4px 0 0;
+        }
         h1 {
             text-align: center;
             color: #0a4d8c;
@@ -237,6 +250,8 @@ class ReportController extends Controller
         <button class="btn-back" onclick="window.close()">&#8592; Back to Reports</button>
         <button class="btn-print" onclick="window.print()">&#128438; Print / Save PDF</button>
     </div>
+    <img class="report-logo" src="' . asset('images/nia-logo.png') . '" alt="BFIA">
+    <p class="org">Barbaza Farmers Irrigators Association</p>
     <h1>' . htmlspecialchars($title) . '</h1>
     <div class="meta">
         Period: ' . htmlspecialchars($periodStr) . '<br>

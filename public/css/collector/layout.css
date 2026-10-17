@@ -177,7 +177,7 @@ body {
 
 .nav-item .nav-badge {
     margin-left: auto;
-    background: #ef4444;
+    background: #b91c1c;
     color: #fff;
     font-size: 10px;
     font-weight: 700;
@@ -249,7 +249,7 @@ body {
 
 .topbar-left .page-breadcrumb {
     font-size: 12px;
-    color: #7aaa82;
+    color: #456849;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -269,7 +269,7 @@ body {
 
 .topbar-date {
     font-size: 12px;
-    color: #5a8060;
+    color: #456849;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -318,13 +318,13 @@ body {
 
 .topbar-user-role {
     font-size: 11px;
-    color: var(--green-600);
+    color: var(--green-700);
     font-weight: 600;
 }
 
 .topbar-user i.fa-chevron-down {
     font-size: 10px;
-    color: #7aaa82;
+    color: #456849;
     transition: var(--transition);
 }
 
@@ -369,7 +369,7 @@ body {
 
 .topbar-dropdown a i {
     width: 16px;
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .topbar-dropdown .divider {
@@ -414,7 +414,7 @@ body {
     position: absolute;
     top: 1px;
     right: 1px;
-    background: #ef4444;
+    background: #b91c1c;
     color: #fff;
     border-radius: 50%;
     font-size: 9px;
@@ -467,12 +467,12 @@ body {
 }
 
 .notif-drop-head h4 i {
-    color: var(--green-600);
+    color: var(--green-700);
 }
 
 .notif-drop-head span {
     font-size: 11px;
-    color: var(--green-600);
+    color: var(--green-700);
     cursor: pointer;
     font-weight: 600;
 }
@@ -529,7 +529,7 @@ body {
     width: 15px;
     height: 15px;
     margin-top: 3px;
-    accent-color: var(--green-600);
+    accent-color: var(--green-700);
     cursor: pointer;
     flex-shrink: 0;
 }
@@ -559,7 +559,7 @@ body {
 }
 
 #notifDeleteBar button {
-    background: #e74c3c;
+    background: #b42a1d;
     color: #fff;
     border: none;
     border-radius: 6px;
@@ -617,7 +617,7 @@ body {
 
 .notif-time-a {
     font-size: 10.5px;
-    color: var(--green-600);
+    color: var(--green-700);
     margin-top: 4px;
     display: flex;
     align-items: center;
@@ -631,7 +631,7 @@ body {
 .notif-empty {
     padding: 28px 16px;
     text-align: center;
-    color: var(--green-600);
+    color: var(--green-700);
     font-size: 13px;
 }
 
@@ -643,7 +643,7 @@ body {
 }
 
 .notif-empty p {
-    color: #7aaa82;
+    color: #456849;
 }
 
 .notif-drop-foot {
@@ -756,5 +756,45 @@ body {
     .collector-bg,
     .collector-overlay {
         display: none !important;
+    }
+}
+
+/* ── Keyboard focus ring and "Skip to main content" link (accessibility) ── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 3px solid #f59e0b !important;
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 12px;
+    z-index: 100000;
+    padding: 10px 16px;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }
