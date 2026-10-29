@@ -120,7 +120,7 @@ class NotificationController extends Controller
         $query = Notification::whereIn('for_role', ['admin', 'all']);
 
         if ($request->input('ids') !== 'all') {
-            $ids = array_filter(array_map('intval', explode(',', (string) $request->input('ids', ''))));
+            $ids = $this->idList($request->input('ids'));
             if (empty($ids)) {
                 return response()->json(['success' => false, 'message' => 'No notifications selected.']);
             }

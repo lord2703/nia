@@ -18,7 +18,7 @@ class AuditController extends Controller
     {
         $pending_reg_count = PendingRegistration::where('review_status', 'pending')->count();
         $per_page          = 10;
-        $current_page      = max(1, (int) $request->input('page', 1));
+        $current_page      = max(1, $this->intInput($request, 'page', 1));
         $type              = (string) $request->input('type', 'all');
 
         $filtered = function () use ($type) {
@@ -74,8 +74,8 @@ class AuditController extends Controller
         foreach (explode(',', $ids) as $raw) {
             $raw = trim($raw);
             if ($raw === '') continue;
-            if ($raw[0] === 'a') $auditIds[] = (int) substr($raw, 1);
-            elseif ($raw[0] === 'l') $loginIds[] = (int) substr($raw, 1);
+            if ($raw[0] === 'a') $auditIds[] = self::toInt(substr($raw, 1));
+            elseif ($raw[0] === 'l') $loginIds[] = self::toInt(substr($raw, 1));
         }
 
         $deleted = 0;

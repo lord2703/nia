@@ -64,7 +64,7 @@ class UserController extends Controller
     public function update(Request $request)
     {
         $adminId = (int) Session::get('admin_id');
-        $user    = AdminUser::find((int) $request->input('id'));
+        $user    = AdminUser::find($this->intInput($request, 'id'));
         if (!$user) {
             return redirect()->route('admin.users.index');
         }
@@ -117,7 +117,7 @@ class UserController extends Controller
     public function destroy(Request $request)
     {
         $adminId = (int) Session::get('admin_id');
-        $delId   = (int) $request->input('id');
+        $delId   = $this->intInput($request, 'id');
 
         if ($delId !== $adminId) {
             $user = AdminUser::find($delId);

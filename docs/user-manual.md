@@ -113,4 +113,4 @@ Every page works on a phone. Tap the **☰** button to open the menu.
 
 ## Getting help
 
-Report problems to the BFIA admin with the page name, what you clicked and the time it happened. The admin forwards technical problems to the system maintainer (see [handover.md](handover.md#8-support-process)).
+Report problems to the BFIA admin with the page name, what you clicked and the time it happened. The admin forwards technical problems to the system maintainer (see [operations.md](operations.md#5-getting-support)).

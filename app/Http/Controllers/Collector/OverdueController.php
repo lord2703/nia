@@ -70,7 +70,7 @@ class OverdueController extends Controller
     {
         $request->validate(['payment_method' => ['nullable', 'in:Cash,GCash']]);
 
-        $contrib = Contribution::where('id', (int) $request->input('id'))
+        $contrib = Contribution::where('id', $this->intInput($request, 'id'))
             ->where('status', 'Overdue')
             ->first();
 
@@ -92,7 +92,7 @@ class OverdueController extends Controller
 
     public function markPending(Request $request)
     {
-        $contrib = Contribution::where('id', (int) $request->input('id'))
+        $contrib = Contribution::where('id', $this->intInput($request, 'id'))
             ->where('status', 'Overdue')
             ->first();
 
@@ -107,7 +107,7 @@ class OverdueController extends Controller
 
     public function destroy(Request $request)
     {
-        $contrib = Contribution::where('id', (int) $request->input('id'))
+        $contrib = Contribution::where('id', $this->intInput($request, 'id'))
             ->where('status', 'Overdue')
             ->first();
 

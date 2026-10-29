@@ -1616,6 +1616,8 @@ html.dark-mode .form-input {
 }
 
 .import-dialog {
+    /* the page-wide "* { margin: 0 }" reset would pin the dialog to the top-left corner */
+    margin: auto;
     width: min(560px, calc(100vw - 32px));
     padding: 22px 24px;
     border: none;
@@ -1835,16 +1837,26 @@ html.dark-mode [style*="color:#5b6676"]:not([style*="background"]),
 html.dark-mode [style*="color: #475569"]:not([style*="background"]),
 html.dark-mode [style*="color:#475569"]:not([style*="background"]),
 html.dark-mode [style*="color: #4a5568"]:not([style*="background"]),
-html.dark-mode [style*="color:#4a5568"]:not([style*="background"]) {
+html.dark-mode [style*="color:#4a5568"]:not([style*="background"]),
+html.dark-mode .modal-content .form-group label,
+html.dark-mode .area-cb-lbl {
     color: #c3ccd4 !important;
 }
 
-html.dark-mode [style*="color: #2c3e50"],
-html.dark-mode [style*="color:#2c3e50"],
-html.dark-mode [style*="color: #1a2e1a"],
-html.dark-mode [style*="color:#1a2e1a"],
+html.dark-mode [style*="color: #2c3e50"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#2c3e50"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #1a2e1a"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#1a2e1a"]:not([style*="background: #"]):not([style*="background:#"]),
 html.dark-mode .chart-card-title,
-html.dark-mode .delinquent-card-title {
+html.dark-mode .delinquent-card-title,
+html.dark-mode .form-doc-title,
+html.dark-mode .rpt-header h3,
+html.dark-mode [style*="color: #1e293b"]:not([style*="background"]),
+html.dark-mode [style*="color:#1e293b"]:not([style*="background"]),
+html.dark-mode [style*="color: #0f172a"]:not([style*="background"]),
+html.dark-mode [style*="color:#0f172a"]:not([style*="background"]),
+html.dark-mode [style*="color: #334155"]:not([style*="background"]),
+html.dark-mode [style*="color:#334155"]:not([style*="background"]) {
     color: #ecf0f1 !important;
 }
 
@@ -1858,13 +1870,16 @@ html.dark-mode .status-badge.paid,
 html.dark-mode .role-badge.collector,
 html.dark-mode .badge-green,
 html.dark-mode .action-create,
+html.dark-mode .live-tag,
 html.dark-mode .area-code-badge.active,
 html.dark-mode .area-status-chip.active,
 html.dark-mode .btn-area-toggle.activate,
-html.dark-mode [style*="color: #166534"],
-html.dark-mode [style*="color:#166534"],
-html.dark-mode [style*="color: #456849"],
-html.dark-mode [style*="color:#456849"] {
+html.dark-mode [style*="color: #15803d"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#15803d"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #166534"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#166534"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #456849"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#456849"]:not([style*="background: #"]):not([style*="background:#"]) {
     color: #6fdc9c !important;
 }
 
@@ -1879,8 +1894,8 @@ html.dark-mode .action-delete,
 html.dark-mode .action-failedlogin,
 html.dark-mode .btn-clear-date,
 html.dark-mode #btnRemoveGcashQr,
-html.dark-mode [style*="color: #b42a1d"],
-html.dark-mode [style*="color:#b42a1d"] {
+html.dark-mode [style*="color: #b42a1d"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#b42a1d"]:not([style*="background: #"]):not([style*="background:#"]) {
     color: #f5a59c !important;
 }
 
@@ -1890,10 +1905,10 @@ html.dark-mode .role-badge.admin,
 html.dark-mode .badge-blue,
 html.dark-mode .action-login,
 html.dark-mode .action-update,
-html.dark-mode [style*="color: #1f5f8b"],
-html.dark-mode [style*="color:#1f5f8b"],
-html.dark-mode [style*="color: #0a4d8c"],
-html.dark-mode [style*="color:#0a4d8c"] {
+html.dark-mode [style*="color: #1f5f8b"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#1f5f8b"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #0a4d8c"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#0a4d8c"]:not([style*="background: #"]):not([style*="background:#"]) {
     color: #93c5ea !important;
 }
 
@@ -1903,12 +1918,12 @@ html.dark-mode .badge-orange,
 html.dark-mode .action-export,
 html.dark-mode .btn-area-toggle.deactivate,
 html.dark-mode .status-badge.pending,
-html.dark-mode [style*="color: #9c4a07"],
-html.dark-mode [style*="color:#9c4a07"],
-html.dark-mode [style*="color: #8a5300"],
-html.dark-mode [style*="color:#8a5300"],
-html.dark-mode [style*="color: #e67e22"],
-html.dark-mode [style*="color:#e67e22"] {
+html.dark-mode [style*="color: #9c4a07"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#9c4a07"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #8a5300"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#8a5300"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #e67e22"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#e67e22"]:not([style*="background: #"]):not([style*="background:#"]) {
     color: #f7c07a !important;
 }
 
@@ -1919,6 +1934,13 @@ html.dark-mode .badge-purple {
 
 html.dark-mode .badge-teal {
     color: #7fd8cc !important;
+}
+
+/* Printed-form panels (membership agreement, live receipt preview) turn dark so the light dark-mode text reads. */
+html.dark-mode .paper {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
 }
 
 html.dark-mode #gcashQrPreviewWrap {

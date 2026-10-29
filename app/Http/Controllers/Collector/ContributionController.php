@@ -23,7 +23,7 @@ class ContributionController extends Controller
         $per_page     = 15;
         $total        = $query->count();
         $total_pages  = max(1, (int) ceil($total / $per_page));
-        $current_page = min(max(1, (int) $request->input('page', 1)), $total_pages);
+        $current_page = min(max(1, $this->intInput($request, 'page', 1)), $total_pages);
         $offset       = ($current_page - 1) * $per_page;
 
         $contributions = $query->orderBy('c.created_at', 'desc')
@@ -51,7 +51,7 @@ class ContributionController extends Controller
     public function updateStatus(Request $request)
     {
         $newStatus    = $request->input('status');
-        $contribution = Contribution::find((int) $request->input('id'));
+        $contribution = Contribution::find($this->intInput($request, 'id'));
 
         if ($contribution && in_array($newStatus, ['Paid', 'Pending', 'Overdue'], true)) {
             $oldStatus = $contribution->status;

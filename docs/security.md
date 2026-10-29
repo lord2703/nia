@@ -1,6 +1,6 @@
 # BFIA Portal: Security Requirements and Controls
 
-This lists what the system must protect, how each requirement is met, what the people running it must do, and what to do in an incident. It is for the developer and the client's IT contact. The full audit, item by item, is in [`security-audit-checklist.md`](../security-audit-checklist.md). The attack tests are in `tests/Feature/SecurityTest.php`.
+This lists what the system must protect, how each requirement is met, what the people running it must do, and what to do in an incident. It is for the developer and the client's IT contact. The attack tests that check these controls are in `tests/Feature/SecurityTest.php`.
 
 ## What needs protecting
 
@@ -51,7 +51,7 @@ This lists what the system must protect, how each requirement is met, what the p
 
 Use this when a password, key or account may be compromised, or when personal data may have leaked. For personal data, also follow the breach procedure in [privacy-and-data-protection.md](privacy-and-data-protection.md#7-personal-data-breach-procedure). It has a 72-hour duty to notify the NPC.
 
-**Who to call:** the maintainer (see [handover.md](handover.md#8-support-process)) and BFIA's Data Protection Officer.
+**Who to call:** the maintainer (see [operations.md](operations.md#5-getting-support)) and BFIA's Data Protection Officer.
 
 1. **Stop the damage**
    * One account: set it to **Inactive** in Users. Its sessions end on the next click.

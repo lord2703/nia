@@ -238,7 +238,7 @@ class FarmerController extends Controller
             AuditHelper::log('Delete All Registration History', 'Farmers',
                 "Deleted all {$count} registration history record(s).", $adminId);
         } else {
-            $ids = array_filter(array_map('intval', explode(',', $request->input('ids', ''))));
+            $ids = $this->idList($request->input('ids'));
             if (!empty($ids)) {
                 $deleted = PendingRegistration::whereIn('id', $ids)->delete();
                 AuditHelper::log('Delete Registration History', 'Farmers',

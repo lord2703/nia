@@ -296,7 +296,7 @@
         <div id="niaAdminStep1" style="flex: 1; overflow-y: auto; padding: 18px 24px;">
 
             <div style="text-align: center; margin-bottom: 10px;">
-                <div style="font-size: 13px; font-weight: 900; letter-spacing: 1px; color: #1e293b; text-transform: uppercase;">Aplikasyon sa Pagpamiembro</div>
+                <div class="form-doc-title" style="font-size: 13px; font-weight: 900; letter-spacing: 1px; color: #1e293b; text-transform: uppercase;">Aplikasyon sa Pagpamiembro</div>
                 <div style="font-size: 11px; color: #475569;">Irrigators' Association, Inc.</div>
             </div>
 
@@ -409,7 +409,7 @@
         </div>
 
         <div id="niaAdminStep2" style="display: none; flex: 1; overflow-y: auto; padding: 18px 24px;">
-            <div style="font-family: Georgia, serif; font-size: 13px; line-height: 1.9; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 28px; background: #fafffe;">
+            <div class="paper" style="font-family: Georgia, serif; font-size: 13px; line-height: 1.9; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 28px; background: #fafffe;">
                 <h3 style="text-align: center; font-size: 15px; font-weight: 800; color: #0a4d8c; letter-spacing: 1px; margin-bottom: 4px;">KASUGTANAN SA PAGPAMIEMBRO</h3>
                 <p style="text-align: center; font-size: 12px; color: #475569; margin-bottom: 16px;">Barbaza Farmers Irrigators Association</p>
                 <p>Ako, si <strong id="ag2_name">_______________</strong>, nga naga-estar sa <strong id="ag2_addr">_______________</strong>, nagahimo sini nga sugtanan bilang miyembro sang Irrigation Association sa <strong id="ag2_area">_______________</strong>.</p>
@@ -465,7 +465,7 @@
         <h3><i class="fas fa-eye"></i> Farmer Details</h3>
         <button class="btn-close" onclick="farmersCloseModal('viewFarmerModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
-    <div class="modal-body" id="viewFarmerBody"></div>
+    <div class="modal-body" id="viewFarmerBody" tabindex="0" role="region" aria-label="Farmer details"></div>
     <div class="modal-footer">
         <button class="btn-cancel" onclick="farmersCloseModal('viewFarmerModal')"><i class="fas fa-times"></i> Close</button>
     </div>

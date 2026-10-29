@@ -40,7 +40,7 @@ class DashboardController extends Controller
     public function updateStatus(Request $request)
     {
         $newStatus    = $request->input('status');
-        $contribution = Contribution::find((int) $request->input('id'));
+        $contribution = Contribution::find($this->intInput($request, 'id'));
 
         if (!$contribution || !in_array($newStatus, ['Paid', 'Pending', 'Overdue'], true)) {
             return redirect()->route('collector.dashboard');

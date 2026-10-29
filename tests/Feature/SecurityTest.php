@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-// Attack tests from security-audit-checklist.md Part E. Each test tries an attack and passes when it is blocked.
+// Attack tests: each test tries an attack (access control, logins, injection, XSS, uploads, tampering) and passes when it is blocked.
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;

@@ -274,12 +274,12 @@
                     </div>
                 </div>
 
-                <div style="background: #f8fffe; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
+                <div class="paper" style="background: #f8fffe; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
                     <div style="font-size: 11px; font-weight: 700; color: #456849; text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;">
                         <i class="fas fa-eye" style="color: #166534;"></i> Live Receipt Preview
                     </div>
 
-                    <div style="background: #fff; border: 1px solid #e2f0e8; border-radius: 12px; padding: 20px; font-family: 'Courier New', monospace; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
+                    <div class="paper" style="background: #fff; border: 1px solid #e2f0e8; border-radius: 12px; padding: 20px; font-family: 'Courier New', monospace; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px dashed #d1e8d9;">
                             <i class="fas fa-water" style="font-size: 22px; color: #166534; margin-bottom: 6px;"></i>
                             <div style="font-size: 14px; font-weight: 900; color: #166534; letter-spacing: 2px;">BFIA PORTAL</div>

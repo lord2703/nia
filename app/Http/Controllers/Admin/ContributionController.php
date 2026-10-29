@@ -21,7 +21,7 @@ class ContributionController extends Controller
     public function index(Request $request)
     {
         $per_page = 10;
-        $page     = max(1, (int) $request->input('page', 1));
+        $page     = max(1, $this->intInput($request, 'page', 1));
         $offset   = ($page - 1) * $per_page;
 
         // ?filter= is accepted too because dashboard and notification links use it.

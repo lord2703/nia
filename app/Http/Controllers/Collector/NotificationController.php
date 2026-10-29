@@ -73,7 +73,7 @@ class NotificationController extends Controller
         $query = $this->forCollector(Session::get('admin_id'));
 
         if ($request->input('ids') !== 'all') {
-            $ids = array_filter(array_map('intval', explode(',', (string) $request->input('ids', ''))));
+            $ids = $this->idList($request->input('ids'));
             if (empty($ids)) {
                 return response()->json(['success' => false, 'message' => 'No notifications selected.']);
             }

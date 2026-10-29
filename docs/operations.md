@@ -1,4 +1,4 @@
-# BFIA Portal: Monitoring and Maintenance
+# BFIA Portal: Monitoring, Maintenance and Support
 
 For the maintainer of the live system.
 
@@ -54,3 +54,23 @@ Security patches follow the same steps, but do them within a few days of the adv
 | `php artisan schedule:list` | Show the scheduled jobs and their next run |
 | `php artisan security:sign-out-everyone` | End every staff session (incident response, [security.md](security.md#incident-response)) |
 | `php artisan about` | Versions, environment, cache status |
+
+## 5. Getting support
+
+1. Staff report problems to the BFIA admin.
+2. The admin checks whether it is a usage question (see the [User Manual](user-manual.md) and [Admin Guide](admin-guide.md)) or a system problem.
+3. System problems go to the maintainer (contact details are agreed at handover). Include:
+   * what you were doing and on which page,
+   * the time it happened,
+   * a screenshot if possible,
+   * the username used (never the password).
+4. Suggested response times:
+
+| Severity | Example | Response |
+|----------|---------|----------|
+| Critical | Site down; data missing | Same day |
+| High | A main task fails (cannot record payments) | 1 working day |
+| Normal | A minor page problem | 3 working days |
+| Request | A new feature | Agreed separately |
+
+The maintainer also receives the automatic error and downtime alerts from section 1.

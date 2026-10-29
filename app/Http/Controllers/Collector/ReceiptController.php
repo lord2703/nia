@@ -18,7 +18,7 @@ class ReceiptController extends Controller
         $per_page     = 15;
         $total        = $query->count();
         $total_pages  = max(1, (int) ceil($total / $per_page));
-        $current_page = min(max(1, (int) $request->input('page', 1)), $total_pages);
+        $current_page = min(max(1, $this->intInput($request, 'page', 1)), $total_pages);
         $offset       = ($current_page - 1) * $per_page;
 
         $receipts = $query->orderBy('c.created_at', 'desc')
