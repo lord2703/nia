@@ -253,6 +253,13 @@ and layout.css are loaded after it.
     border: 1px solid #fecdd3;
 }
 
+.badge-voided {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    text-decoration: line-through;
+}
+
 .badge-active {
     background: var(--green-100);
     color: var(--green-700);

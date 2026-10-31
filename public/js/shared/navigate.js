@@ -129,6 +129,8 @@
     };
 
     window.addEventListener('popstate', function (e) {
+        // Step 1/step 2 of a registration form on the page now (shared/register-form.js handles those).
+        if (e.state && e.state.regForm && document.getElementById(e.state.regForm)) return;
         var url = (e.state && e.state.url) ? e.state.url : window.location.href;
         window.navigate(url, false);
     });

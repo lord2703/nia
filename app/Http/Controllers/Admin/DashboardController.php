@@ -14,7 +14,7 @@ class DashboardController extends Controller
     {
         $total_contributions = Contribution::where('status', 'Paid')->sum('amount');
         $active_farmers      = Farmer::where('status', 'Active')->count();
-        $total_records       = Contribution::count();
+        $total_records       = Contribution::notVoided()->count();
         $paid_count          = Contribution::where('status', 'Paid')->count();
         $collection_rate     = $total_records > 0 ? round(($paid_count / $total_records) * 100, 1) : 0;
 

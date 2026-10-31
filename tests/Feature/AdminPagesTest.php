@@ -21,17 +21,18 @@ class AdminPagesTest extends TestCase
     {
         $this->makeFarmer();
         $this->actingAsStaff('admin');
-        foreach (['dashboard', 'farmers', 'contributions', 'reports', 'audit', 'users', 'settings', 'profile'] as $page) {
+        foreach (['dashboard', 'farmers', 'farmers/register', 'contributions', 'reports', 'audit', 'users', 'settings', 'profile'] as $page) {
             $this->get("/admin/{$page}")->assertOk();
         }
 
         $this->actingAsStaff('collector');
-        foreach (['dashboard', 'record', 'contributions', 'overdue', 'receipts', 'farmers', 'profile'] as $page) {
+        foreach (['dashboard', 'record', 'contributions', 'overdue', 'receipts', 'farmers', 'farmers/register', 'profile'] as $page) {
             $this->get("/collector/{$page}")->assertOk();
         }
 
         $this->get('/')->assertOk();
-        $this->get('/farmer')->assertRedirect('/');
+        $this->get('/farmer/register')->assertOk();
+        $this->get('/farmer')->assertRedirect('/farmer/register');
     }
 
     public function test_editing_a_farmer_keeps_fields_the_modal_does_not_show(): void

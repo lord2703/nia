@@ -95,12 +95,14 @@ function saveSettings() {
         contact_phone: document.getElementById('s_contact_phone').value,
         dpo_name: document.getElementById('s_dpo_name').value,
         dpo_email: document.getElementById('s_dpo_email').value,
+        data_location: document.getElementById('s_data_location').value,
         default_rate: document.getElementById('s_default_rate').value,
         grace_period: document.getElementById('s_grace_period').value,
         late_penalty: document.getElementById('s_late_penalty').value,
         fiscal_year: document.getElementById('s_fiscal_year').value,
         login_attempts: document.getElementById('s_login_attempts').value,
         session_timeout: document.getElementById('s_session_timeout').value,
+        public_lookup: document.getElementById('s_public_lookup').value,
         email_notifications: document.getElementById('tog_email').checked ? '1' : '0',
         payment_reminders: document.getElementById('tog_reminders').checked ? '1' : '0',
         delinquency_alerts: document.getElementById('tog_delinquency').checked ? '1' : '0',
@@ -201,7 +203,7 @@ function showAreaMsg(msg, type) {
     el.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + msg;
     el.style.display = 'block';
     el.style.background = type === 'success' ? 'rgba(46,204,113,0.12)' : 'rgba(231,76,60,0.10)';
-    el.style.color = type === 'success' ? '#16a34a' : '#e74c3c';
+    el.style.color = type === 'success' ? '#166534' : '#b42a1d';
     el.style.border = '1px solid ' + (type === 'success' ? 'rgba(46,204,113,0.30)' : 'rgba(231,76,60,0.25)');
     setTimeout(function () { el.style.display = 'none'; }, 3500);
 }
@@ -282,7 +284,7 @@ function showGcashQrMsg(msg, type) {
     el.style.display = 'block';
     el.style.marginTop = '4px';
     el.style.fontSize = '12px';
-    el.style.color = type === 'success' ? '#16a34a' : '#e74c3c';
+    el.style.color = type === 'success' ? '#166534' : '#b42a1d';
     setTimeout(function () { el.style.display = 'none'; }, 3500);
 }
 

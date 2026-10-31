@@ -26,7 +26,7 @@ class ReceiptController extends Controller
             ->limit($per_page)
             ->get();
 
-        $total_receipts = Contribution::count();
+        $total_receipts = Contribution::notVoided()->count();
         $paid_receipts  = Contribution::where('status', 'Paid')->count();
         $total_amount   = Contribution::where('status', 'Paid')->sum('amount');
         $overdue_count  = Contribution::where('status', 'Overdue')->count();

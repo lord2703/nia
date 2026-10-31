@@ -57,10 +57,17 @@ function overdueMarkPending(id) {
     document.getElementById('pendingForm').submit();
 }
 
-function overdueConfirmDelete(id, receipt) {
-    if (!confirm('Delete receipt ' + receipt + '? This cannot be undone.')) return;
-    document.getElementById('df_id').value = id;
-    document.getElementById('deleteForm').submit();
+// Void button: the receipt stays on record marked "Voided" (Collector\OverdueController::void); a reason is required.
+function overdueConfirmVoid(id, receipt) {
+    var reason = prompt('Void receipt ' + receipt + '?\nIt stays on record but no longer counts. Reason:');
+    if (reason === null) return;
+    if (!reason.trim()) {
+        alert('Please give a reason for voiding this receipt.');
+        return;
+    }
+    document.getElementById('vf_id').value = id;
+    document.getElementById('vf_reason').value = reason.trim().slice(0, 500);
+    document.getElementById('voidForm').submit();
 }
 
 document.addEventListener('click', function (e) {

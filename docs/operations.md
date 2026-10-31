@@ -24,6 +24,7 @@ For the maintainer of the live system.
 | Monthly | Check for vulnerable packages | `composer audit` |
 | Monthly | Apply bug-fix and security updates (see 3) | `composer update`, test, deploy |
 | Every 3 months | Restore test | [backup-and-recovery.md](backup-and-recovery.md#8-restore-testing) |
+| Every 3 months | Access review | [Section 6](#6-access-review) |
 | Yearly | Retention review, delete expired records | [privacy-and-data-protection.md](privacy-and-data-protection.md#4-retention-policy) |
 | Yearly | Renew the domain; check the hosting plan and costs | Registrar / host |
 | Yearly | Plan the PHP and Laravel upgrade when the current versions approach end of support | <https://www.php.net/supported-versions.php>, <https://laravel.com/docs/releases> |
@@ -74,3 +75,17 @@ Security patches follow the same steps, but do them within a few days of the adv
 | Request | A new feature | Agreed separately |
 
 The maintainer also receives the automatic error and downtime alerts from section 1.
+
+## 6. Access review
+
+Every 3 months (and whenever someone leaves or changes role), an admin checks who can get in. It takes about 15 minutes.
+
+1. **Admin → Users:** for each account, check that:
+   * the person still works for BFIA and still needs access, otherwise set the account to **Inactive**;
+   * the role is right (only people who manage the system are Admin);
+   * collectors are assigned only to the irrigation areas they cover;
+   * there are no shared or generic accounts (such as the seeded `collector1`/`collector2`);
+   * each account has a working email (needed for Forgot password).
+2. **Audit Trail:** filter by sign-ins and look for accounts used at odd hours, from unusual places, or with many failed sign-ins.
+3. **Outside the portal:** check who has access to the hosting account, the domain registrar, Brevo, GitHub, the password manager and the shared backup folder. Remove people who no longer need it, and check that two-factor sign-in is on for each.
+4. **Record it:** date, who reviewed, changes made. A line in the board minutes or the log from [privacy-and-data-protection.md](privacy-and-data-protection.md#5-requests-from-members-data-subject-rights) is enough.

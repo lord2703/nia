@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use App\Helpers\FarmerHelper;
 use Illuminate\Database\Eloquent\Model;
 
 class Farmer extends Model
@@ -9,7 +10,11 @@ class Farmer extends Model
     protected $primaryKey = 'farmer_id';
     public $incrementing = false;
     protected $keyType = 'string';
-    protected $guarded = [];
+    // Only these columns can be filled from create()/update(); anything else is refused.
+    protected $fillable = [
+        ...FarmerHelper::PROFILE_FIELDS,
+        'farmer_id', 'status', 'membership_status', 'total_paid', 'privacy_consent_at',
+    ];
 
     public function contributions()
     {

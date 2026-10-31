@@ -36,7 +36,7 @@ class ContributionController extends Controller
         $total_paid    = Contribution::where('status', 'Paid')->sum('amount');
         $total_pending = Contribution::where('status', 'Pending')->sum('amount');
         $total_overdue = Contribution::where('status', 'Overdue')->sum('amount');
-        $total_records = Contribution::count();
+        $total_records = Contribution::notVoided()->count();
 
         $seasons = ['Wet Season', 'Dry Season'];
 
@@ -53,7 +53,7 @@ class ContributionController extends Controller
         $newStatus    = $request->input('status');
         $contribution = Contribution::find($this->intInput($request, 'id'));
 
-        if ($contribution && in_array($newStatus, ['Paid', 'Pending', 'Overdue'], true)) {
+        if ($contribution && $contribution->status !== Contribution::VOIDED && in_array($newStatus, ['Paid', 'Pending', 'Overdue'], true)) {
             $oldStatus = $contribution->status;
             $contribution->update(['status' => $newStatus, 'updated_by' => Session::get('admin_id')]);
 

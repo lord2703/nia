@@ -29,6 +29,7 @@ Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middl
 // ── Farmer Registration (public form only — no farmer login/portal) ──
 Route::prefix('farmer')->name('farmer.')->group(function () {
     Route::get('/', [FarmerRegistrationController::class, 'showForm'])->name('login');
+    Route::get('/register', [FarmerRegistrationController::class, 'create'])->name('registration');
     Route::post('/register', [FarmerRegistrationController::class, 'register'])->middleware('throttle:20,60')->name('register');
 });
 
@@ -41,12 +42,16 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/ajax/mark-notifications-read', [Admin\NotificationController::class, 'markRead'])->name('notifications.markRead');
     Route::post('/ajax/delete-notifications',    [Admin\NotificationController::class, 'destroy'])->name('notifications.destroy');
 
+    // Topbar search dropdown
+    Route::get('/ajax/search', [Admin\SearchController::class, 'index'])->name('search');
+
     // Import CSV on the Farmers and Contributions pages ({type} = farmers | contributions)
     Route::post('/import/{type}',          [Admin\ImportController::class, 'store'])->whereIn('type', ['farmers', 'contributions'])->name('import.store');
     Route::get('/import/{type}/template',  [Admin\ImportController::class, 'template'])->whereIn('type', ['farmers', 'contributions'])->name('import.template');
 
     // Farmers
     Route::get('/farmers',              [Admin\FarmerController::class, 'index'])->name('farmers.index');
+    Route::get('/farmers/register',     [Admin\FarmerController::class, 'create'])->name('farmers.create');
     Route::post('/farmers/add',         [Admin\FarmerController::class, 'store'])->name('farmers.store');
     Route::post('/farmers/edit',        [Admin\FarmerController::class, 'update'])->name('farmers.update');
     Route::post('/farmers/delete',      [Admin\FarmerController::class, 'destroy'])->name('farmers.destroy');
@@ -60,7 +65,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/contributions',        [Admin\ContributionController::class, 'index'])->name('contributions.index');
     Route::post('/contributions/add',   [Admin\ContributionController::class, 'store'])->name('contributions.store');
     Route::post('/contributions/edit',  [Admin\ContributionController::class, 'update'])->name('contributions.update');
-    Route::post('/contributions/delete',[Admin\ContributionController::class, 'destroy'])->name('contributions.destroy');
+    Route::post('/contributions/void',  [Admin\ContributionController::class, 'void'])->name('contributions.void');
 
     // Reports
     Route::get('/reports',              [Admin\ReportController::class, 'index'])->name('reports.index');
@@ -106,6 +111,9 @@ Route::prefix('collector')->name('collector.')->middleware('collector')->group(f
     Route::post('/ajax/mark-notifications-read', [Collector\NotificationController::class, 'markRead'])->name('notifications.markRead');
     Route::post('/ajax/delete-notifications',    [Collector\NotificationController::class, 'destroy'])->name('notifications.destroy');
 
+    // Topbar search dropdown
+    Route::get('/ajax/search', [Collector\SearchController::class, 'index'])->name('search');
+
     // Contributions
     Route::get('/contributions',               [Collector\ContributionController::class, 'index'])->name('contributions.index');
     Route::post('/contributions/update-status',[Collector\ContributionController::class, 'updateStatus'])->name('contributions.updateStatus');
@@ -119,13 +127,14 @@ Route::prefix('collector')->name('collector.')->middleware('collector')->group(f
     Route::get('/overdue',               [Collector\OverdueController::class, 'index'])->name('overdue.index');
     Route::post('/overdue/mark-paid',    [Collector\OverdueController::class, 'markPaid'])->name('overdue.markPaid');
     Route::post('/overdue/mark-pending', [Collector\OverdueController::class, 'markPending'])->name('overdue.markPending');
-    Route::post('/overdue/delete',       [Collector\OverdueController::class, 'destroy'])->name('overdue.destroy');
+    Route::post('/overdue/void',         [Collector\OverdueController::class, 'void'])->name('overdue.void');
 
     // Receipts
     Route::get('/receipts', [Collector\ReceiptController::class, 'index'])->name('receipts.index');
 
     // Farmers
     Route::get('/farmers',                   [Collector\FarmerController::class, 'index'])->name('farmers.index');
+    Route::get('/farmers/register',          [Collector\FarmerController::class, 'create'])->name('farmers.create');
     Route::post('/farmers/add',              [Collector\FarmerController::class, 'store'])->name('farmers.store');
     Route::post('/farmers/delete-pending',   [Collector\FarmerController::class, 'deletePending'])->name('farmers.deletePending');
     Route::post('/farmers/update-status',    [Collector\FarmerController::class, 'updateStatus'])->name('farmers.updateStatus');

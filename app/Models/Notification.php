@@ -10,7 +10,8 @@ class Notification extends Model
 
     protected $table = 'notifications';
     public $timestamps = false;
-    protected $guarded = [];
+    // Only these columns can be filled from create()/update(); anything else is refused.
+    protected $fillable = ['type', 'title', 'message', 'link', 'for_role', 'for_user_id', 'ref_id', 'is_read', 'created_at'];
 
     const CREATED_AT = 'created_at';
 }

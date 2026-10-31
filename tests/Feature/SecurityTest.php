@@ -328,7 +328,7 @@ class SecurityTest extends TestCase
     {
         $this->makeFarmer();
         $form = ['name' => 'Bot Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'privacy_consent' => '1'];
-        $this->post('/farmer/register', $form + ['website' => 'http://spam.example'])->assertRedirect('/')->assertSessionHas('success');
+        $this->post('/farmer/register', $form + ['website' => 'http://spam.example'])->assertRedirect('/farmer/register')->assertSessionHas('success');
         $this->assertDatabaseMissing('pending_registrations', ['name' => 'Bot Farmer']);
 
         foreach (range(1, 20) as $i) {

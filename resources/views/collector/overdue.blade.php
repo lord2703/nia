@@ -6,7 +6,7 @@
 @if(request('msg'))
 <div id="pageToast" style="position:fixed;top:80px;right:24px;background:#15803d;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600;display:flex;align-items:center;gap:8px;">
     <i class="fas fa-check-circle"></i>
-    @php $msgs=['paid'=>'Marked as Paid successfully.','pending'=>'Moved to Pending.','deleted'=>'Record deleted.']; @endphp
+    @php $msgs=['paid'=>'Marked as Paid successfully.','pending'=>'Moved to Pending.','voided'=>'Receipt voided. It stays on record but no longer counts.']; @endphp
     {{ $msgs[request('msg')] ?? 'Action completed.' }}
     @if(request('paid_receipt'))
         Receipt <strong>{{ request('paid_receipt') }}</strong> cleared.
@@ -128,8 +128,8 @@
                                     onclick='overdueMarkPending({{ $r->id }})' style="color:#8a5300;">
                                     <i class="fas fa-clock"></i>
                                 </button>
-                                <button class="btn-icon btn-icon-delete" title="Delete"
-                                    onclick='overdueConfirmDelete({{ $r->id }}, @json($r->receipt_no))' aria-label="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                <button class="btn-icon btn-icon-delete" title="Void"
+                                    onclick='overdueConfirmVoid({{ $r->id }}, @json($r->receipt_no))' aria-label="Void"><i class="fas fa-ban" aria-hidden="true"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -187,8 +187,9 @@
 </form>
 
 <!-- DELETE FORM -->
-<form method="POST" action="{{ route('collector.overdue.destroy') }}" id="deleteForm" style="display:none;">
+<form method="POST" action="{{ route('collector.overdue.void') }}" id="voidForm" style="display:none;">
     @csrf
-    <input type="hidden" name="id" id="df_id">
+    <input type="hidden" name="id" id="vf_id">
+    <input type="hidden" name="reason" id="vf_reason">
 </form>
 @endsection

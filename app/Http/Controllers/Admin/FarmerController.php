@@ -37,13 +37,20 @@ class FarmerController extends Controller
             ->orderBy('submitted_at', 'desc')
             ->get();
 
-        $next_farmer_id = FarmerHelper::nextFarmerId();
-        $next_receipt   = ReceiptHelper::peekNext();
-
         return view('admin.farmers', compact(
-            'farmers', 'areas', 'pending_reg_count', 'pending_registrations',
-            'all_registrations', 'next_farmer_id', 'next_receipt'
+            'farmers', 'areas', 'pending_reg_count', 'pending_registrations', 'all_registrations'
         ));
+    }
+
+    // Register New Farmer page (admin/farmer-register.blade.php), opened from Farmers → Register Farmer.
+    public function create()
+    {
+        return view('admin.farmer-register', [
+            'areas'             => IrrigationArea::where('status', 'active')->orderBy('area_code')->get(['area_code', 'area_name', 'location']),
+            'pending_reg_count' => PendingRegistration::where('review_status', 'pending')->count(),
+            'next_farmer_id'    => FarmerHelper::nextFarmerId(),
+            'next_receipt'      => ReceiptHelper::peekNext(),
+        ]);
     }
 
     public function store(Request $request)
@@ -117,10 +124,12 @@ class FarmerController extends Controller
             ReceiptHelper::retire($request->input('receipt_no'));
         }
 
-        Farmer::where('farmer_id', $request->input('farmer_id'))->update($updateData);
+        $farmer = Farmer::find($request->input('farmer_id'));
+        $before = $farmer->only(array_keys($updateData));
+        $farmer->update($updateData);
 
         AuditHelper::log('Edit Farmer', 'Farmers',
-            "Updated farmer: {$request->input('name')} (ID: {$request->input('farmer_id')}, Status: {$request->input('status')})",
+            "Updated farmer {$farmer->farmer_id} ({$farmer->name}) — " . AuditHelper::changes($before, $updateData),
             $adminId);
 
         return redirect()->route('admin.farmers.index', ['msg' => 'updated']);

@@ -42,6 +42,7 @@ function openView(c) {
         + fld('Status', c.status)
         + fld('Payment Method', c.payment_method)
         + fld('Remarks', c.remarks)
+        + (c.status === 'Voided' ? fld('Void Reason', c.void_reason) + fld('Voided On', (c.voided_at || '').slice(0, 10)) : '')
         + '</div>';
     contributionsOpenModal('viewContributionModal');
 }
@@ -67,10 +68,14 @@ function buildPrintableReceiptHtml(data) {
         '.hd .inv { font-size: 8.5px; color: #5b6676; margin-top: 1px; letter-spacing: .5px; }',
         '.total { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #d1e8d9; font-size: 13px; font-weight: 900; }',
         '.total .amt { color: #166534; }',
+        '.void { margin-bottom: 8px; padding: 6px; border: 2px solid #b42a1d; color: #b42a1d; font-size: 14px; font-weight: 900; text-align: center; letter-spacing: 3px; }',
     ].join('\n');
 
     return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ' + contributionsEsc(data.receipt_no) + '</title>'
-        + '<style>' + css + '</style></head><body><div class="wrap"><div class="col">'
+        + '<style>' + css + '</style></head><body>'
+        // A voided receipt can still be reprinted for the record, clearly marked so it isn't mistaken for a valid one.
+        + (data.status === 'Voided' ? '<div class="void">VOIDED' + (data.void_reason ? ' — ' + contributionsEsc(data.void_reason) : '') + '</div>' : '')
+        + '<div class="wrap"><div class="col">'
         + '<div class="hd"><img src="' + printLogoUrl() + '" alt="BFIA"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p>'
         + '<div class="rcpt">' + contributionsEsc(data.receipt_no) + '</div>'
         + (data.invoice_no ? '<div class="inv">Invoice No. ' + contributionsEsc(data.invoice_no) + '</div>' : '')
@@ -133,10 +138,12 @@ function openEdit(c) {
     contributionsOpenModal('editContributionModal');
 }
 
-function contributionsConfirmDelete(id, receipt) {
-    document.getElementById('del_id').value = id;
-    document.getElementById('del_receipt').textContent = receipt;
-    contributionsOpenModal('deleteContributionModal');
+// "Void" button in the contributions table (voidContributionModal, posts to Admin\ContributionController::void).
+function contributionsConfirmVoid(id, receipt) {
+    document.getElementById('void_id').value = id;
+    document.getElementById('void_receipt').textContent = receipt;
+    document.getElementById('void_reason').value = '';
+    contributionsOpenModal('voidContributionModal');
 }
 
 // ── Filters ───────────────────────────────────────────────────
@@ -340,7 +347,7 @@ function toggleGcashQr(methodSelectId, wrapId) {
 
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-        ['addContributionModal', 'editContributionModal', 'deleteContributionModal', 'viewContributionModal']
+        ['addContributionModal', 'editContributionModal', 'voidContributionModal', 'viewContributionModal']
             .forEach(contributionsCloseModal);
     }
 });

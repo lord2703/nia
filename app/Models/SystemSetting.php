@@ -7,7 +7,8 @@ class SystemSetting extends Model
 {
     protected $table = 'system_settings';
     public $timestamps = false;
-    protected $guarded = [];
+    // Only these columns can be filled from create()/update(); anything else is refused.
+    protected $fillable = ['setting_key', 'setting_value', 'description'];
 
     public static function get(string $key, $default = null)
     {

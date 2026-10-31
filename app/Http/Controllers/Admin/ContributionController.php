@@ -54,7 +54,7 @@ class ContributionController extends Controller
                            ->orderBy('c.id', 'desc')
                            ->skip($offset)->take($per_page)->get();
 
-        $total_records = Contribution::count();
+        $total_records = Contribution::notVoided()->count();
         $total_paid    = Contribution::where('status', 'Paid')->sum('amount');
         $total_pending = Contribution::where('status', 'Pending')->sum('amount');
         $total_overdue = Contribution::where('status', 'Overdue')->sum('amount');
@@ -122,37 +122,45 @@ class ContributionController extends Controller
         ]);
 
         $contribution = Contribution::find($data['id']);
-        $old_status   = $contribution->status;
-        $old_amount   = (float) $contribution->amount;
-
-        $contribution->update([
+        if ($contribution->status === Contribution::VOIDED) {
+            return redirect()->route('admin.contributions.index')->withErrors(['id' => 'A voided receipt cannot be edited.']);
+        }
+        $changes = [
             'contribution_date' => $data['contribution_date'],
             'amount'            => $data['amount'],
             'status'            => $data['status'],
             'payment_method'    => $data['payment_method'] ?? null,
             'cropping_season'   => $data['cropping_season'] ?? null,
             'remarks'           => $data['remarks'] ?? null,
-            'updated_by'        => $adminId,
-        ]);
+        ];
+        $before = $contribution->only(array_keys($changes));
+        $contribution->update($changes + ['updated_by' => $adminId]);
 
         AuditHelper::log('Update Contribution', 'Contributions',
-            "Updated contribution ID {$contribution->id} for farmer {$contribution->farmer_id} — status: {$old_status} to {$data['status']}, "
-                . "amount: ₱{$old_amount} to ₱{$data['amount']}",
+            "Updated receipt {$contribution->receipt_no} for farmer {$contribution->farmer_id} — " . AuditHelper::changes($before, $changes),
             $adminId);
 
         return redirect()->route('admin.contributions.index', ['msg' => 'updated']);
     }
 
-    public function destroy(Request $request)
+    // "Void" in the contributions table. The receipt is kept (status Voided, with who/when/why) instead of
+    // deleted, so every issued receipt number stays on record; it drops out of every total.
+    public function void(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $contrib = Contribution::find($request->input('id'));
-        if ($contrib) {
-            $contrib->delete();
-            AuditHelper::log('Delete Contribution', 'Contributions',
-                "Deleted contribution receipt {$contrib->receipt_no} for farmer {$contrib->farmer_id}",
+        $data = $request->validate([
+            'id'     => ['required', 'integer'],
+            'reason' => ['required', 'string', 'max:500'],
+        ], ['reason.required' => 'Please give a reason for voiding this receipt.']);
+
+        $contrib = Contribution::find($data['id']);
+        if ($contrib && $contrib->status !== Contribution::VOIDED) {
+            $contrib->void($data['reason'], $adminId);
+            AuditHelper::log('Void Contribution', 'Contributions',
+                "Voided receipt {$contrib->receipt_no} for farmer {$contrib->farmer_id} (₱{$contrib->amount}) — Reason: {$data['reason']}",
                 $adminId);
         }
-        return redirect()->route('admin.contributions.index', ['msg' => 'deleted']);
+
+        return redirect()->route('admin.contributions.index', ['msg' => 'voided']);
     }
 }

@@ -1,5 +1,4 @@
-// Admin Farmers page (resources/views/admin/farmers.blade.php): tabs, filters,
-// Register Farmer modal (posts to Admin\FarmerController::store) and the view/edit modals.
+// Admin Farmers page (resources/views/admin/farmers.blade.php): tabs, filters and the view/edit modals.
 
 function farmersEsc(str) {
     return String(str ?? '').replace(/[&<>"']/g, function (c) {
@@ -159,176 +158,6 @@ function farmersConfirmHistoryChange() {
     return true;
 }
 
-// ── Register Farmer draft ─────────────────────────────────────
-// The form is saved to sessionStorage as it is typed, so a page refresh doesn't lose it.
-// sessionStorage is cleared when the browser closes.
-var ADD_FARMER_DRAFT_KEY = 'nia_add_farmer_draft';
-
-function saveAddFarmerDraft() {
-    var form = document.getElementById('addFarmerForm');
-    if (!form) return;
-    var data = {};
-    Array.prototype.forEach.call(form.elements, function (el) {
-        if (!el.name || el.name === 'farmer_id' || el.name === '_token' || el.name === 'receipt_no') return;
-        if (el.type === 'checkbox') {
-            if (el.name.slice(-2) === '[]') {
-                data[el.name] = data[el.name] || [];
-                if (el.checked) data[el.name].push(el.value);
-            } else {
-                data[el.name] = el.checked;
-            }
-        } else {
-            data[el.name] = el.value;
-        }
-    });
-    try {
-        sessionStorage.setItem(ADD_FARMER_DRAFT_KEY, JSON.stringify(data));
-    } catch (e) {}
-}
-
-function restoreAddFarmerDraft() {
-    var form = document.getElementById('addFarmerForm');
-    var data = null;
-    try {
-        data = JSON.parse(sessionStorage.getItem(ADD_FARMER_DRAFT_KEY) || 'null');
-    } catch (e) {}
-    if (!form || !data) return false;
-
-    var restored = false;
-    Array.prototype.forEach.call(form.elements, function (el) {
-        if (!el.name || !(el.name in data)) return;
-        if (el.type === 'checkbox') {
-            el.checked = el.name.slice(-2) === '[]'
-                ? Array.isArray(data[el.name]) && data[el.name].indexOf(el.value) !== -1
-                : !!data[el.name];
-            if (el.checked) restored = true;
-        } else {
-            el.value = data[el.name] || '';
-            if (el.value && el.tagName !== 'SELECT') restored = true;
-        }
-    });
-    applySpouseFieldState('civil_status', 'spouse_name');
-    return restored;
-}
-
-function clearAddFarmerDraft() {
-    try {
-        sessionStorage.removeItem(ADD_FARMER_DRAFT_KEY);
-    } catch (e) {}
-}
-
-function initAddFarmerForm() {
-    var form = document.getElementById('addFarmerForm');
-    if (!form || form.dataset.bound) return;
-    form.dataset.bound = '1';
-
-    form.addEventListener('input', saveAddFarmerDraft);
-    form.addEventListener('change', saveAddFarmerDraft);
-    form.addEventListener('submit', clearAddFarmerDraft);
-
-    document.getElementById('admin_reg_dob')?.addEventListener('change', function () {
-        calcAgeFromDob('admin_reg_dob', 'admin_reg_age');
-    });
-    document.getElementById('admin_reg_area')?.addEventListener('change', function () {
-        var area = this.value || '_______________';
-        document.getElementById('admin_reg_pledge_area').textContent = area;
-        document.getElementById('admin_reg_approval_area').textContent = area;
-    });
-
-    if (restoreAddFarmerDraft()) {
-        document.getElementById('addFarmerModal')?.classList.add('active');
-    }
-}
-
-// ── Register Farmer modal ─────────────────────────────────────
-function openAddFarmerModal() {
-    // Reopening keeps what was typed; only an empty form is reset.
-    var form = document.getElementById('addFarmerForm');
-    if (form && !hasUnsavedFarmerData()) {
-        form.reset();
-        clearAddFarmerDraft();
-    }
-    niaAdminGoStep1();
-    document.getElementById('addFarmerModal')?.classList.add('active');
-}
-
-function hasUnsavedFarmerData() {
-    var form = document.getElementById('addFarmerForm');
-    if (!form) return false;
-    var fields = form.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], input[type="email"], input[type="tel"], textarea, select');
-    for (var i = 0; i < fields.length; i++) {
-        var f = fields[i];
-        if (f.readOnly || f.name === 'status') continue;
-        if (f.tagName === 'SELECT' ? (f.selectedIndex > 0 && f.value) : f.value.trim() !== '') return true;
-    }
-    return form.querySelectorAll('input[type="checkbox"]:checked').length > 0;
-}
-
-function closeAddFarmerModal() {
-    if (hasUnsavedFarmerData()) {
-        if (!confirm('You have unsaved entries. Close this form anyway?')) return;
-        document.getElementById('addFarmerForm')?.reset();
-        clearAddFarmerDraft();
-    }
-    farmersCloseModal('addFarmerModal');
-}
-
-function niaAdminGoStep1() {
-    document.getElementById('niaAdminStep1').style.display = 'block';
-    document.getElementById('niaAdminStep2').style.display = 'none';
-    document.getElementById('niaAdminStep1Btns').style.display = 'flex';
-    document.getElementById('niaAdminStep2Btns').style.display = 'none';
-}
-
-function niaAdminGoStep2() {
-    var labels = {
-        admin_reg_name: 'Full Name',
-        admin_reg_address: 'Address',
-        admin_reg_contact: 'Contact Number',
-        admin_reg_dob: 'Date of Birth',
-        admin_reg_birthplace: 'Birthplace',
-        admin_reg_area: 'Irrigation Area',
-    };
-    var missing = Object.keys(labels).filter(function (id) {
-        var el = document.getElementById(id);
-        return !el || !el.value.trim();
-    });
-    if (missing.length > 0) {
-        alert('Please fill in: ' + missing.map(function (id) { return labels[id]; }).join(', '));
-        return;
-    }
-
-    calcAgeFromDob('admin_reg_dob', 'admin_reg_age');
-
-    var name = document.getElementById('admin_reg_name').value.trim();
-    var address = document.getElementById('admin_reg_address').value.trim();
-    var area = document.getElementById('admin_reg_area').value;
-    var set = function (id, val) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = val;
-    };
-    set('ag2_name', name);
-    set('ag2_addr', address);
-    set('ag2_area', area);
-    set('ag2_area2', area);
-    set('ag2_sig', name);
-    set('admin_reg_pledge_area', area);
-    set('admin_reg_approval_area', area);
-
-    document.getElementById('niaAdminStep1').style.display = 'none';
-    document.getElementById('niaAdminStep2').style.display = 'block';
-    document.getElementById('niaAdminStep1Btns').style.display = 'none';
-    document.getElementById('niaAdminStep2Btns').style.display = 'flex';
-}
-
-function calcAgeFromDob(dobId, ageId) {
-    var dobEl = document.getElementById(dobId);
-    var ageEl = document.getElementById(ageId);
-    if (!dobEl || !ageEl || !dobEl.value) return;
-    var age = Math.floor((Date.now() - new Date(dobEl.value)) / (365.25 * 24 * 3600 * 1000));
-    if (age > 0) ageEl.value = age;
-}
-
 // "Single" (or blank) civil status disables the Spouse Name field; No. of Children stays editable.
 function applySpouseFieldState(statusId, spouseId) {
     var statusEl = document.getElementById(statusId);
@@ -431,8 +260,6 @@ function prepareHistoryDelete() {
 // ── Page init (first load and after navigate.js swaps) ────────
 function initFarmersPage() {
     if (!document.getElementById('farmersTable')) return;
-    initAddFarmerForm();
-    initSpouseFieldToggle('civil_status', 'spouse_name');
     initSpouseFieldToggle('ef_civil_status', 'ef_spouse');
     farmersStatusFilter = 'all';
     // Links such as the dashboard's "Farmer" button arrive with ?search=F001.
@@ -444,9 +271,5 @@ document.addEventListener('page:loaded', initFarmersPage);
 
 document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (document.getElementById('addFarmerModal')?.classList.contains('active')) {
-        closeAddFarmerModal();
-        return;
-    }
     ['viewFarmerModal', 'editFarmerModal', 'editHistoryModal', 'viewRegFormModal'].forEach(farmersCloseModal);
 });

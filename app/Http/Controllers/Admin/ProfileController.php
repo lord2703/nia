@@ -31,13 +31,14 @@ class ProfileController extends Controller
             'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email,' . $selfId],
         ]);
 
+        $before = $user->only(array_keys($validated));
         $user->update($validated);
 
         // Sidebar and topbar read the display name from the session.
         Session::put('admin_name', $validated['full_name']);
 
         AuditHelper::log('Update Profile', 'Users',
-            "Admin ID {$selfId} updated their profile — name: {$validated['full_name']}, email: {$validated['email']}",
+            "{$user->username} updated their profile — " . AuditHelper::changes($before, $validated),
             $selfId);
 
         return redirect()->route('admin.profile.index', ['msg' => 'updated']);

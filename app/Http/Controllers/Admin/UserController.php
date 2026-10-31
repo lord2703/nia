@@ -96,6 +96,7 @@ class UserController extends Controller
         if (!empty($data['password'])) {
             $update['password'] = Hash::make($data['password']);
         }
+        $before = $user->only(array_keys($update));
         $user->update($update);
 
         if ($isSelf) {
@@ -106,9 +107,8 @@ class UserController extends Controller
         $areas = $this->syncAreas($user->id, $user->role, $data['areas'] ?? []);
 
         AuditHelper::log('Edit User', 'Users',
-            "Updated user ID {$user->id}: {$user->full_name} ({$user->role}, status: {$user->status}"
-                . ($user->role === 'collector' ? ', areas: ' . ($areas ? implode(', ', $areas) : 'none') : '')
-                . (!empty($data['password']) ? ', password changed' : '') . ')',
+            "Updated user {$user->username} — " . AuditHelper::changes($before, $update)
+                . ($user->role === 'collector' ? '; areas now: ' . ($areas ? implode(', ', $areas) : 'none') : ''),
             $adminId);
 
         return redirect()->route('admin.users.index', ['msg' => 'updated']);

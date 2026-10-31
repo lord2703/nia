@@ -26,7 +26,9 @@ For BFIA officers and the Data Protection Officer (DPO). It describes what perso
 | Username, name, email, sign-in times, IP address | Staff | Accounts, security | Admins |
 | Audit trail | Staff actions | Accountability | Admins |
 
-The public lookup is deliberate: members check their payments without an account. **DECIDE:** keep it as is (the Privacy Notice tells members about it), or ask the maintainer to require the Farmer ID plus the last 4 digits of the contact number before showing records.
+The public lookup is deliberate: members check their payments without an account. **DECIDE:** choose the mode in **Settings → Security → Public "Check Status" lookup**:
+* *By name or Farmer ID* (default): anyone can search names and see who is a member and their payments. The Privacy Notice tells members about it.
+* *Farmer ID + last 4 digits of contact number*: no name search; a visitor must know both the ID and the digits. Members without a contact number on file can't use the lookup until one is added.
 
 ## 3. Lawful basis and consent
 
@@ -42,7 +44,7 @@ The public lookup is deliberate: members check their payments without an account
 |--------|-------------------|---------------|
 | Active member profile | While the person is a member | (n/a) |
 | Former member profile | Until the financial-record period below ends, then delete | Farmers → Delete |
-| Contributions and receipts | At least 10 years after the year they were recorded | Contributions → Delete |
+| Contributions and receipts | At least 10 years after the year they were recorded | There is no delete button (mistakes are voided and kept). Ask the maintainer to remove expired years after a backup. |
 | Rejected applications | 1 year after the decision | Farmers → Registration History → Delete |
 | Approved application history | 1 year after approval (the farmer record keeps the data) | Registration History → Delete |
 | Audit trail and sign-in log | 2 years | Audit Trail → Delete selected |
@@ -92,3 +94,18 @@ Because the portal processes sensitive personal information, do a short PIA befo
 4. Controls already in place (section 6)
 5. Remaining risks and actions, owner, due date
 6. Approval by the DPO and the board
+
+## 10. Secure disposal
+
+When records, files or devices are no longer needed (section 4), dispose of them so the data can't be recovered:
+
+| What | How |
+|------|-----|
+| Records in the system | Delete them in the portal (section 4). They disappear from the live database at once, and from the nightly backups after 14 days as old backups are replaced. |
+| Downloaded backups and exports (CSV, PDF reports, personal data records) | Delete the file, then empty the Recycle Bin / Trash. On a shared Google Drive, also empty its trash. |
+| Emails with backups or reports attached | Delete them and empty the mailbox's deleted-items folder. |
+| USB drives, old computers, phones | Before giving away, selling or throwing away: use the device's full reset with "clean the drive" (Windows: *Reset this PC → Remove everything → Clean the drive*), or physically destroy the drive. A normal delete or quick format is not enough. |
+| Paper (membership forms, printed reports, receipts past retention) | Shred (cross-cut) or burn. Don't throw whole pages in the trash. |
+| Hosting at the end of the service | Download a final backup for BFIA, then delete the database, the volume and the service in the host's dashboard. The maintainer confirms in writing that their copies are deleted ([data processing agreement](templates/data-processing-agreement.md) §9). |
+
+Write each disposal in the log from section 5 (date, what, how, who).

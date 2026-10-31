@@ -11,37 +11,32 @@
 </head>
 <body>
 
-<canvas id="particleCanvas" aria-hidden="true"></canvas>
-<div class="blob b1" aria-hidden="true"></div>
-<div class="blob b2" aria-hidden="true"></div>
+<main class="auth">
+    <aside class="auth-side">
+        <a href="{{ route('home') }}" class="auth-home"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to homepage</a>
 
-<main class="wrap">
-    <div class="card">
-
-        {{-- Brand --}}
         <div class="brand">
-            <div class="logo-wrap">
-                <div class="logo-ring"></div>
-                <div class="logo-circle">
-                    <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA logo"
-                        onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-water\' style=\'font-size:40px;color:#00c853;\'></i>'">
-                </div>
+            <div class="logo-circle">
+                <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA logo">
             </div>
-            <div class="brand-name">BFIA PORTAL</div>
+            <div class="brand-name">BFIA Portal</div>
             <div class="brand-sub">Barbaza Farmers Irrigators Association</div>
-            <div class="brand-badge"><span class="pulse"></span> STAFF ACCESS PORTAL</div>
+            <div class="brand-badge"><i class="fas fa-shield-alt" aria-hidden="true"></i> Staff Access Portal</div>
         </div>
 
-        <div class="divider"></div>
+        <div class="auth-copy">&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. All rights reserved.</div>
+    </aside>
 
-        @yield('content')
+    <section class="auth-panel">
+        <div class="auth-card">
+            @yield('content')
 
-        <div class="footer-note">
-            <i class="fas fa-shield-alt" aria-hidden="true"></i>
-            Access is restricted to authorized BFIA staff only.
+            <div class="footer-note">
+                <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                <span>Access is restricted to authorized BFIA staff only.</span>
+            </div>
         </div>
-
-    </div>
+    </section>
 </main>
 
 <script src="@asset('js/login.js')"></script>

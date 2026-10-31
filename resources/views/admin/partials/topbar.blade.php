@@ -1,13 +1,16 @@
 <header class="top-bar">
     <h1 class="page-title">@yield('page_title', 'BFIA Portal')</h1>
     <div class="user-section">
-        <div class="notif-bell-wrap" id="notifBellAdmin" role="button" tabindex="0" aria-label="Notifications" aria-haspopup="true">
-            <i class="fas fa-bell" aria-hidden="true"></i>
-            <span class="notif-badge" id="adminNotifCount" style="display:none;">0</span>
+        @include('partials.topbar-search', ['searchUrl' => route('admin.search')])
+        <div class="notif-bell-wrap" id="notifBellAdmin">
+            <button type="button" class="notif-bell-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-bell" aria-hidden="true"></i>
+                <span class="notif-badge" id="adminNotifCount" style="display:none;">0</span>
+            </button>
             <div class="notif-dropdown">
                 <div class="notif-drop-head">
                     <h4><i class="fas fa-bell"></i> Notifications</h4>
-                    <div style="display:flex;align-items:center;gap:12px;">
+                    <div class="notif-head-actions">
                         <span role="button" tabindex="0" onclick="deleteAllNotifs()" style="color:#b42a1d;"><i class="fas fa-trash-alt"></i> Delete all</span>
                         <span role="button" tabindex="0" onclick="adminMarkAllRead()">Mark all read</span>
                     </div>
@@ -17,7 +20,7 @@
                     <button onclick="deleteSelectedNotifs()"><i class="fas fa-trash"></i> Delete</button>
                 </div>
                 <div class="notif-list" id="adminNotifList">
-                    <div class="notif-empty"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div>
+                    <div class="notif-empty"><span class="notif-empty-icon"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span><p class="notif-empty-title">Loading…</p></div>
                 </div>
             </div>
         </div>

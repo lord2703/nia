@@ -21,13 +21,20 @@ function getBellEl()  { return document.getElementById('notifBellAdmin') || docu
 function getCountEl() { return document.getElementById('adminNotifCount') || document.getElementById('notifCount'); }
 function getListEl()  { return document.getElementById('adminNotifList') || document.getElementById('notifList'); }
 
-function setNotifList(html) {
+// The dropdown gets .is-empty when there is nothing listed, which hides "Delete all / Mark all read".
+function setNotifList(html, empty) {
     const el = getListEl();
-    if (el) el.innerHTML = html;
+    if (!el) return;
+    el.innerHTML = html;
+    el.closest('.notif-dropdown')?.classList.toggle('is-empty', !!empty);
 }
 
-function notifEmpty(icon, text) {
-    return '<div class="notif-empty"><i class="fas fa-' + icon + '"></i><p>' + text + '</p></div>';
+function notifEmpty(icon, title, sub) {
+    return '<div class="notif-empty">'
+        + '<span class="notif-empty-icon"><i class="fas fa-' + icon + '" aria-hidden="true"></i></span>'
+        + '<p class="notif-empty-title">' + title + '</p>'
+        + (sub ? '<p class="notif-empty-sub">' + sub + '</p>' : '')
+        + '</div>';
 }
 
 function notifPost(action, body) {
@@ -46,11 +53,17 @@ function initAdminNotifications() {
     if (!bell || bell.dataset.notifBound) return;
     bell.dataset.notifBound = '1';
 
-    bell.addEventListener('click', function (e) {
+    // The bell <button> opens the dropdown next to it; Escape closes it and returns focus to the bell.
+    const btn = bell.querySelector('.notif-bell-btn') || bell;
+    btn.addEventListener('click', function (e) {
         e.stopPropagation();
-        const wasOpen = bell.classList.contains('open');
-        bell.classList.toggle('open');
-        if (!wasOpen) fetchAdminNotifications();
+        setNotifOpen(!bell.classList.contains('open'));
+    });
+    bell.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && bell.classList.contains('open')) {
+            setNotifOpen(false);
+            btn.focus();
+        }
     });
 
     bell.querySelector('.notif-dropdown')?.addEventListener('click', function (e) {
@@ -70,9 +83,37 @@ window.addEventListener('online', function () {
     if (getBellEl()) fetchAdminNotifications();
 });
 
+// Phones: a topbar dropdown (this one and the search panel in search.js) spans the screen just under its button.
+// It is position: fixed in the CSS, but the admin topbar's backdrop-filter makes "fixed" relative to the topbar,
+// so the panel's real position is measured and corrected. Desktop: the stylesheet places it.
+const DROPDOWN_PHONE = window.matchMedia('(max-width: 768px)');
+
+function placeUnderButton(panel, btn) {
+    if (!panel || !btn) return;
+    panel.style.top = panel.style.left = panel.style.right = panel.style.width = '';
+    if (!DROPDOWN_PHONE.matches) return;
+    panel.style.top = '0px';
+    panel.style.left = '0px';
+    panel.style.right = 'auto';
+    panel.style.width = (document.documentElement.clientWidth - 24) + 'px';
+    const origin = panel.getBoundingClientRect();
+    panel.style.top = (btn.getBoundingClientRect().bottom + 8 - origin.top) + 'px';
+    panel.style.left = (12 - origin.left) + 'px';
+}
+
+function setNotifOpen(open) {
+    const bell = getBellEl();
+    if (!bell) return;
+    const btn = bell.querySelector('.notif-bell-btn');
+    bell.classList.toggle('open', open);
+    if (open) placeUnderButton(bell.querySelector('.notif-dropdown'), btn || bell);
+    btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) fetchAdminNotifications();
+}
+
 document.addEventListener('click', function (e) {
     const bell = getBellEl();
-    if (bell && !bell.contains(e.target)) bell.classList.remove('open');
+    if (bell && bell.classList.contains('open') && !bell.contains(e.target)) setNotifOpen(false);
 });
 
 function fetchAdminNotifications() {
@@ -96,14 +137,14 @@ function fetchAdminNotifications() {
         .then(function (data) {
             if (!data) return;
             if (!data.success) {
-                setNotifList(notifEmpty('exclamation-circle', 'Could not load notifications.'));
+                setNotifList(notifEmpty('exclamation-circle', 'Could not load notifications', 'Please try again in a moment.'), true);
                 return;
             }
             renderAdminNotifications(data.notifications, data.unread_count);
         })
         .catch(function (err) {
             console.warn('Notification fetch error:', err);
-            setNotifList(notifEmpty('wifi', 'Could not reach server.'));
+            setNotifList(notifEmpty('wifi', 'Could not reach the server', 'Check the internet connection.'), true);
         });
 }
 
@@ -118,7 +159,7 @@ function renderAdminNotifications(notifications, unreadCount) {
     updateNotifDeleteBar();
 
     if (!notifications || notifications.length === 0) {
-        setNotifList(notifEmpty('check-circle', 'No notifications yet.'));
+        setNotifList(notifEmpty('bell-slash', "You're all caught up", 'Registration updates and payment alerts will show up here.'), true);
         return;
     }
 

@@ -8,7 +8,7 @@
 @if(request('msg'))
 <div id="pageToast" style="position: fixed; top: 80px; right: 24px; background: #15803d; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
     <i class="fas fa-check-circle"></i>
-    @php $msgs = ['added' => 'Contribution added.', 'updated' => 'Contribution updated.', 'deleted' => 'Contribution deleted.']; @endphp
+    @php $msgs = ['added' => 'Contribution added.', 'updated' => 'Contribution updated.', 'voided' => 'Receipt voided. It stays on record but no longer counts in any total.']; @endphp
     {{ $msgs[request('msg')] ?? '' }}
 </div>
 <script>setTimeout(() => document.getElementById('pageToast')?.remove(), 3500)</script>
@@ -68,6 +68,7 @@
                 <button class="filter-chip {{ $filter_status === 'Paid' ? 'active' : '' }}" onclick="setStatus('Paid', this)">Paid</button>
                 <button class="filter-chip {{ $filter_status === 'Pending' ? 'active' : '' }}" onclick="setStatus('Pending', this)">Pending</button>
                 <button class="filter-chip {{ $filter_status === 'Overdue' ? 'active' : '' }}" onclick="setStatus('Overdue', this)">Overdue</button>
+                <button class="filter-chip {{ $filter_status === 'Voided' ? 'active' : '' }}" onclick="setStatus('Voided', this)">Voided</button>
             </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -129,8 +130,11 @@
                         <td>
                             <div class="action-buttons">
                                 <button class="btn-action btn-view" onclick='openView(@json($c))' aria-label="View" title="View"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                                {{-- Voided receipts are kept for the record but can't be edited or voided again. --}}
+                                @if($c->status !== 'Voided')
                                 <button class="btn-action btn-edit" onclick='openEdit(@json($c))' aria-label="Edit" title="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
-                                <button class="btn-action btn-delete" onclick='contributionsConfirmDelete({{ $c->id }}, @json($c->receipt_no))' aria-label="Delete" title="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                <button class="btn-action btn-delete" onclick='contributionsConfirmVoid({{ $c->id }}, @json($c->receipt_no))' aria-label="Void" title="Void"><i class="fas fa-ban" aria-hidden="true"></i></button>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -427,24 +431,29 @@
     </div>
 </div>
 
-<div class="modal-overlay" id="deleteContributionModal" onclick="if(event.target === this) contributionsCloseModal('deleteContributionModal')">
+<div class="modal-overlay" id="voidContributionModal" onclick="if(event.target === this) contributionsCloseModal('voidContributionModal')">
     <div class="modal-content modal-sm">
         <div class="modal-header">
-            <h3><i class="fas fa-trash"></i> Delete Contribution</h3>
-            <button class="btn-close" onclick="contributionsCloseModal('deleteContributionModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+            <h3><i class="fas fa-ban"></i> Void Receipt</h3>
+            <button class="btn-close" onclick="contributionsCloseModal('voidContributionModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-body">
-            <form method="POST" action="{{ route('admin.contributions.destroy') }}">
+            <form method="POST" action="{{ route('admin.contributions.void') }}">
                 @csrf
-                <input type="hidden" name="id" id="del_id">
-                <p style="font-size: 15px; color: #2c3e50; margin: 0 0 8px;">Delete receipt <strong id="del_receipt" style="color: #b42a1d;"></strong>?</p>
-                <p style="font-size: 13px; color: #566566; margin: 0 0 20px;">This action cannot be undone.</p>
+                <input type="hidden" name="id" id="void_id">
+                <p style="font-size: 15px; color: #2c3e50; margin: 0 0 8px;">Void receipt <strong id="void_receipt" style="color: #b42a1d;"></strong>?</p>
+                <p style="font-size: 13px; color: #566566; margin: 0 0 14px;">The receipt stays on record marked "Voided" and no longer counts in any total. Its number is never reused.</p>
+                <div class="form-group">
+                    <label for="void_reason">Reason *</label>
+                    <textarea id="void_reason" name="reason" rows="2" maxlength="500" required placeholder="e.g. Wrong amount entered; replaced by C015"></textarea>
+                </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn-cancel" onclick="contributionsCloseModal('deleteContributionModal')"><i class="fas fa-times"></i> Cancel</button>
-                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #c0392b, #a93226); box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3);"><i class="fas fa-trash"></i> Yes, Delete</button>
+                    <button type="button" class="btn-cancel" onclick="contributionsCloseModal('voidContributionModal')"><i class="fas fa-times"></i> Cancel</button>
+                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #c0392b, #a93226); box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3);"><i class="fas fa-ban"></i> Void Receipt</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
 @endsection

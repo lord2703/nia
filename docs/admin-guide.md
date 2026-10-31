@@ -21,12 +21,20 @@ The screenshots use sample data.
 
 Totals for contributions, active farmers, collection rate and delinquent accounts, with trend, seasonal and delinquency charts. Click a card to open the matching list.
 
+## Search
+
+Click the **magnifying glass** at the top of any page (or press **/**) and type at least 2 letters of a farmer's name, a Farmer ID (`F012`) or a receipt number (`C015`).
+* **Farmers** open the Farmers list filtered to that person; **Payments** opens their contributions.
+* **Pending registrations** open the Pending Registrations tab, where you can review them.
+* **Receipts** open Contributions filtered to that receipt.
+* Use the arrow keys to move through the results, Enter to open one, and Esc to close.
+
 ## Farmers
 
 ![Farmers](screenshots/admin-farmers.jpg)
 
 * **All Farmers**: search, filter, view, edit and delete members. The icons in each row are **View**, **Edit**, **Personal data record** (see [Privacy requests](#privacy-requests)) and **Delete**.
-* **Add Farmer**: the same two-step membership form as the public site. Tick the consent box to confirm the farmer signed the paper form.
+* **Register Farmer**: opens the two-step membership form on its own page (the same form as the public site). Tick the consent box to confirm the farmer signed the paper form. What you type is kept if the page is refreshed, the browser's Back button returns from step 2 to step 1, and **Cancel** asks before clearing the form.
 * **Pending Registrations**: applications from the public site and from collectors. Click **Show Form** to read the full application, add an optional note, then **Approve** or **Reject**. The farmer is emailed (if they gave an email) and the collector is notified. If two admins click at the same time, the farmer is still created only once.
 
 ![Pending registrations](screenshots/admin-pending.jpg)
@@ -52,7 +60,11 @@ Tips for cleaning the data first: check for misspelled names, the same person en
 
 ![Contributions](screenshots/admin-contributions.jpg)
 
-Add, view, edit, delete and print contributions. Receipt numbers are filled in automatically and never reused, even after a record is deleted.
+Add, view, edit, void and print contributions. Receipt numbers are filled in automatically and never reused.
+
+**Correcting a mistake:** contributions are never deleted. Click **Void** (the ban icon), type the reason (for example "Wrong amount; replaced by C105") and confirm. The receipt stays in the list with the status **Voided**, the reason and who voided it. It no longer counts in the farmer's total or in reports, and its number is not reused. Then record the correct payment as a new entry. A voided receipt can't be edited, and the **Voided** filter shows them all.
+
+Every edit is logged in the Audit Trail with the old and new values (for example `amount: 500.00 → 750`).
 
 ## Reports
 
@@ -69,7 +81,7 @@ With **Settings → Auto-generate Monthly Reports** on, last month's collection 
 
 ![Audit trail](screenshots/admin-audit.jpg)
 
-Every sign-in (including failed ones) and every change: who, what, when and from which IP address. Check it weekly. Repeated failed sign-ins for one username may mean someone is guessing passwords.
+Every sign-in (including failed ones) and every change: who, what, when and from which IP address. Edits show each changed field with its old and new value; passwords show only as "changed". Check it weekly. Repeated failed sign-ins for one username may mean someone is guessing passwords.
 
 ## Users
 
@@ -87,9 +99,9 @@ Everyone has their own account. Never share the admin login; create a second adm
 
 | Section | What it controls |
 |---------|------------------|
-| Organisation Details | Contact email and phone, Data Protection Officer (shown on the Privacy Notice) |
+| Organisation Details | Contact email and phone, Data Protection Officer and Data Storage Location (the hosting region; all shown on the Privacy Notice) |
 | Contribution Settings | Default rate per hectare, grace period, late penalty, fiscal year |
-| Security | Max login attempts, idle sign-out time |
+| Security | Max login attempts, idle sign-out time, **Public "Check Status" lookup**: *by name or Farmer ID* (anyone can search the member list), or *Farmer ID + last 4 digits of contact number* (more private; members must know both) |
 | Notifications | Email Notifications (all farmer emails), Payment Reminders (weekly overdue email), Delinquency Alerts, Auto-generate Monthly Reports, Email Weekly Backup |
 | Appearance | Dark mode (per browser) |
 | Irrigation Areas | Add, deactivate and remove areas |

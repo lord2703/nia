@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Collector;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\AuditHelper;
 use App\Models\AdminUser;
 use App\Models\Contribution;
 use App\Models\Farmer;
@@ -25,7 +26,7 @@ class ProfileController extends Controller
             ->whereMonth('contribution_date', now()->month)
             ->whereYear('contribution_date', now()->year)
             ->sum('amount');
-        $total_records   = Contribution::count();
+        $total_records   = Contribution::notVoided()->count();
         $logs            = LoginLog::where('user_id', $adminId)->orderBy('login_time', 'desc')->limit(8)->get();
 
         return view('collector.profile', compact(
@@ -43,7 +44,11 @@ class ProfileController extends Controller
             'email'     => ['required', 'email', 'max:100', 'unique:admin_users,email,' . $adminId],
         ]);
 
-        AdminUser::where('id', $adminId)->update($validated);
+        $user   = AdminUser::findOrFail($adminId);
+        $before = $user->only(array_keys($validated));
+        $user->update($validated);
+        AuditHelper::log('Update Profile', 'Users',
+            "{$user->username} updated their profile — " . AuditHelper::changes($before, $validated), $adminId);
 
         // Topbar reads the display name from the session.
         Session::put('admin_name', $validated['full_name']);

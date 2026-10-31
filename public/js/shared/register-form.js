@@ -1,0 +1,280 @@
+// Two-step farmer registration form (partials/registration/form.blade.php), used by public/register,
+// admin/farmer-register and collector/farmer-register. The page root's data-step shows one step
+// (css/shared/registration.css). This file also:
+//   - checks step 1's required fields, marking them next to the field, before moving on;
+//   - fills the farmer's details into the pledge, agreement and side panel ([data-fill]);
+//   - works out the age from the date of birth and turns the Spouse field off for Single;
+//   - keeps a draft in sessionStorage, so a refresh or an accidental tap away loses nothing
+//     (sessionStorage is cleared when the browser closes, so nothing stays on a shared computer);
+//   - makes the browser/phone Back button go from step 2 to step 1 instead of leaving the page;
+//   - makes Cancel ask before it throws typed data away.
+// The buttons call RegisterForm.next(), RegisterForm.back() and RegisterForm.cancel(url).
+var RegisterForm = (function () {
+    var active = null; // { form, root, key }
+    var BLANK = '_______________';
+    var MONTHS = ['Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre'];
+
+    // ── Draft ──
+    // Never stored: the CSRF token, read-only numbers (Farmer ID, receipt), the spam trap and the consent box,
+    // which must be ticked again on purpose.
+    function skipped(el) {
+        return el.type === 'hidden' || el.type === 'password' || el.type === 'submit' || el.readOnly
+            || el.name === 'website' || el.name === 'privacy_consent';
+    }
+
+    function fields() {
+        return Array.prototype.filter.call(active.form.querySelectorAll('input[name], select[name], textarea[name]'), function (el) {
+            return !skipped(el);
+        });
+    }
+
+    function save() {
+        var data = {};
+        fields().forEach(function (el) {
+            if (el.type === 'checkbox') {
+                if (el.name.slice(-2) === '[]') {
+                    data[el.name] = data[el.name] || [];
+                    if (el.checked) data[el.name].push(el.value);
+                } else {
+                    data[el.name] = el.checked;
+                }
+            } else {
+                data[el.name] = el.value;
+            }
+        });
+        try { sessionStorage.setItem(active.key, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function restore() {
+        var data = null;
+        try { data = JSON.parse(sessionStorage.getItem(active.key) || 'null'); } catch (e) {}
+        if (!data) return;
+        fields().forEach(function (el) {
+            if (!(el.name in data)) return;
+            if (el.type === 'checkbox') {
+                el.checked = Array.isArray(data[el.name]) ? data[el.name].indexOf(el.value) !== -1 : !!data[el.name];
+            } else {
+                el.value = data[el.name] || '';
+            }
+        });
+    }
+
+    function clearDraft() {
+        try { sessionStorage.removeItem(active.key); } catch (e) {}
+    }
+
+    function hasData() {
+        return fields().some(function (el) {
+            if (el.type === 'checkbox') return el.checked;
+            if (el.tagName === 'SELECT') return el.name !== 'status' && el.selectedIndex > 0 && !!el.value;
+            return el.value.trim() !== '';
+        });
+    }
+
+    // ── Details shown elsewhere on the page ──
+    function value(name) {
+        var el = active.form.elements[name];
+        return el && el.value ? el.value.trim() : '';
+    }
+
+    function refreshDetails() {
+        var area = value('irrigation_area');
+        var today = new Date();
+        var details = {
+            name: value('name'),
+            address: value('address'),
+            area: area,
+            area_ia: area ? area + " Irrigators' Association, Inc." : '',
+            date: today.getDate() + ' sang ' + MONTHS[today.getMonth()] + ', ' + today.getFullYear(),
+        };
+        active.root.querySelectorAll('[data-fill]').forEach(function (el) {
+            var empty = el.dataset.fillEmpty !== undefined ? el.dataset.fillEmpty : BLANK;
+            el.textContent = details[el.dataset.fill] || empty;
+        });
+    }
+
+    function calcAge() {
+        var dob = active.form.elements.date_of_birth;
+        var age = active.form.elements.age;
+        if (!dob || !age || !dob.value) return;
+        var years = Math.floor((Date.now() - new Date(dob.value)) / (365.25 * 24 * 3600 * 1000));
+        if (years > 0) age.value = years;
+    }
+
+    // "Single" (or blank) civil status turns the Spouse Name field off.
+    function applySpouseState() {
+        var status = active.form.elements.civil_status;
+        var spouse = active.form.elements.spouse_name;
+        if (!status || !spouse) return;
+        var single = status.value === 'Single' || status.value === '';
+        spouse.disabled = single;
+        if (single) spouse.value = '';
+        spouse.placeholder = single ? 'N/A — not applicable for Single' : 'Spouse full name';
+    }
+
+    // ── Errors next to the fields ──
+    function setError(el, message) {
+        var wrap = el.closest('.rg-field, .rg-consent');
+        if (!wrap) return;
+        wrap.classList.toggle('is-invalid', !!message);
+        if (message) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+        var text = wrap.querySelector('.rg-field-error');
+        if (text) text.textContent = message || '';
+    }
+
+    function setSummary(text) {
+        var box = active.root.querySelector('[data-reg-summary]');
+        if (!box) return;
+        box.textContent = text;
+        box.hidden = !text;
+    }
+
+    function step1IsComplete() {
+        var missing = [];
+        active.root.querySelectorAll('[data-reg-step="1"] input[required], [data-reg-step="1"] select[required]').forEach(function (el) {
+            if (el.readOnly || el.disabled) return;
+            var empty = !el.value.trim();
+            setError(el, empty ? 'Please fill in this field.' : '');
+            if (empty) missing.push(el);
+        });
+        if (!missing.length) {
+            setSummary('');
+            return true;
+        }
+        setSummary('Please fill in: ' + missing.map(function (el) {
+            return el.closest('.rg-field').dataset.label;
+        }).join(', '));
+        var box = active.root.querySelector('[data-reg-summary]');
+        missing[0].focus({ preventScroll: true });
+        if (missing[0].getBoundingClientRect().bottom - box.getBoundingClientRect().top < window.innerHeight - 200) {
+            box.scrollIntoView({ block: 'start' });
+        } else {
+            missing[0].scrollIntoView({ block: 'center' });
+        }
+        return false;
+    }
+
+    function clearErrorWhenFilled(e) {
+        var el = e.target;
+        if (el.closest('.is-invalid') && (el.type === 'checkbox' ? el.checked : el.value.trim())) setError(el, '');
+        if (!active.root.querySelector('[data-reg-step="1"] .is-invalid')) setSummary('');
+    }
+
+    // ── Steps ──
+    function show(step) {
+        active.root.dataset.step = String(step);
+        active.root.querySelectorAll('[data-step-index]').forEach(function (li) {
+            if (li.dataset.stepIndex === String(step)) li.setAttribute('aria-current', 'step');
+            else li.removeAttribute('aria-current');
+        });
+    }
+
+    function goStep2() {
+        if (!step1IsComplete()) return false;
+        calcAge();
+        refreshDetails();
+        show(2);
+        return true;
+    }
+
+    function onStep2() {
+        return !!(history.state && history.state.regForm === active.form.id && history.state.regStep === 2);
+    }
+
+    function toTop() {
+        active.root.querySelector('.rg-steps').scrollIntoView({ block: 'start' });
+    }
+
+    function next() {
+        if (!active || !goStep2()) return;
+        if (!onStep2()) history.pushState(Object.assign({}, history.state, { regForm: active.form.id, regStep: 2 }), '');
+        toTop();
+    }
+
+    function back() {
+        if (!active) return;
+        if (onStep2()) {
+            history.back(); // the popstate handler below shows step 1
+        } else {
+            show(1);
+            toTop();
+        }
+    }
+
+    function cancel(url) {
+        if (active) {
+            if (hasData() && !confirm('Leave this form? What you typed will be cleared.')) return;
+            clearDraft();
+        }
+        window.location.href = url;
+    }
+
+    function onSubmit(e) {
+        // Enter in a step 1 field means Next, not submit.
+        if (active.root.dataset.step !== '2') {
+            e.preventDefault();
+            next();
+            return;
+        }
+        var consent = active.form.elements.privacy_consent;
+        if (consent && !consent.checked) {
+            e.preventDefault(); // submit-once.js leaves a cancelled submit alone
+            setError(consent, 'Please tick this box to continue.');
+            consent.focus({ preventScroll: true });
+            consent.scrollIntoView({ block: 'center' });
+            return;
+        }
+        clearDraft();
+    }
+
+    window.addEventListener('popstate', function (e) {
+        if (!active || !document.body.contains(active.form)) return;
+        var s = e.state;
+        if (!s || s.regForm !== active.form.id) return;
+        if (s.regStep === 2) {
+            // Forward again: only allowed while step 1 is still complete.
+            if (!goStep2()) history.back();
+        } else {
+            show(1);
+        }
+        toTop();
+    });
+
+    // Runs on load and after navigate.js swaps a staff page.
+    function init() {
+        var form = document.querySelector('form[data-register-form]');
+        if (!form || form.dataset.regBound) return;
+        form.dataset.regBound = '1';
+        active = { form: form, root: form.closest('[data-register-page]'), key: form.dataset.draftKey };
+
+        // After a failed submit the server refills the form (old input), which wins over the draft.
+        if (form.dataset.hasErrors !== '1') restore();
+        applySpouseState();
+        refreshDetails();
+
+        form.addEventListener('input', function (e) {
+            refreshDetails();
+            clearErrorWhenFilled(e);
+            save();
+        });
+        form.addEventListener('change', function (e) {
+            if (e.target.name === 'date_of_birth') calcAge();
+            if (e.target.name === 'civil_status') applySpouseState();
+            refreshDetails();
+            clearErrorWhenFilled(e);
+            save();
+        });
+        form.addEventListener('submit', onSubmit);
+
+        // navigate.js leaves history entries marked with regForm to this file.
+        history.replaceState(Object.assign({}, history.state, { regForm: form.id, regStep: 1 }), '');
+        show(1);
+        if (form.dataset.hasErrors === '1' && form.dataset.errorStep === '2') next();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('page:loaded', init);
+
+    return { next: next, back: back, cancel: cancel };
+})();

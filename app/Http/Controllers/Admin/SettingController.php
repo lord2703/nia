@@ -32,6 +32,8 @@ class SettingController extends Controller
         'delinquency_alerts'  => '1',
         'auto_reports'        => '0',
         'backup_email'        => '0',
+        // How the public "Check Status" finds a member (PublicController): by name/ID, or Farmer ID + contact digits.
+        'public_lookup'       => 'name',
     ];
 
     public function index()
@@ -82,18 +84,21 @@ class SettingController extends Controller
             'contact_phone' => 'nullable|string|max:30',
             'dpo_name'      => 'nullable|string|max:100',
             'dpo_email'     => 'nullable|email|max:100',
+            'data_location' => 'nullable|string|max:100',
             'default_rate'  => 'required|numeric|min:0|max:99999999.99',
             'grace_period'  => 'required|integer|min:0|max:3650',
             'late_penalty'  => 'required|numeric|min:0|max:100',
             'fiscal_year'   => 'required|integer|min:2000|max:2100',
             'login_attempts'  => 'required|integer|min:1|max:20',
             'session_timeout' => 'required|integer|min:5|max:1440',
+            'public_lookup'   => 'nullable|in:name,id_contact',
         ], [], [
             'org_name'      => 'Organisation Name',
             'contact_email' => 'Contact Email',
             'contact_phone' => 'Contact Phone',
             'dpo_name'      => 'Data Protection Officer',
             'dpo_email'     => 'Data Protection Officer Email',
+            'data_location' => 'Data Storage Location',
             'default_rate'  => 'Default Rate',
             'grace_period'  => 'Grace Period',
             'late_penalty'  => 'Late Payment Penalty',
@@ -108,6 +113,7 @@ class SettingController extends Controller
             'hotline'             => $validated['contact_phone'] ?? '',
             'dpo_name'            => $validated['dpo_name'] ?? '',
             'dpo_email'           => $validated['dpo_email'] ?? '',
+            'data_location'       => $validated['data_location'] ?? '',
             'default_rate'        => $validated['default_rate'],
             'grace_period'        => $validated['grace_period'],
             'late_penalty'        => $validated['late_penalty'],
@@ -120,15 +126,15 @@ class SettingController extends Controller
             'delinquency_alerts'  => $request->delinquency_alerts  === '1' ? '1' : '0',
             'auto_reports'        => $request->auto_reports        === '1' ? '1' : '0',
             'backup_email'        => $request->backup_email        === '1' ? '1' : '0',
+            'public_lookup'       => $validated['public_lookup'] ?? SystemSetting::get('public_lookup', 'name'),
         ];
 
+        $before = SystemSetting::whereIn('setting_key', array_keys($map))->pluck('setting_value', 'setting_key')->toArray();
         foreach ($map as $k => $v) {
             SystemSetting::updateOrCreate(['setting_key' => $k], ['setting_value' => $v]);
         }
 
-        AuditHelper::log('Update Settings', 'Settings',
-            "Updated system settings — Org: {$map['site_name']}, Rate: ₱{$map['default_rate']}/ha, Grace: {$map['grace_period']}d, FY: {$map['fiscal_year']}",
-            $adminId);
+        AuditHelper::log('Update Settings', 'Settings', 'Updated system settings — ' . AuditHelper::changes($before, $map), $adminId);
 
         // saveSettings() in settings.js posts via fetch and expects JSON.
         if ($request->ajax() || $request->wantsJson()) {

@@ -20,7 +20,7 @@ function collectorEsc(str) {
 
 // Receipt body for the "Official Receipt" modal on Dashboard, Contributions (contribution.js) and Receipts (receipts.js).
 function collectorReceiptHtml(c) {
-    var statusColor = c.status === 'Paid' ? '#27ae60' : (c.status === 'Overdue' ? '#e74c3c' : '#e67e22');
+    var statusColor = { Paid: '#166534', Overdue: '#b42a1d', Pending: '#9c4a07', Voided: '#5b6676' }[c.status] || '#1e293b';
     var row = function (label, val) {
         return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(0,0,0,0.04);">'
             + '<span style="color:#566566;font-weight:600;">' + label + '</span>'
@@ -29,6 +29,7 @@ function collectorReceiptHtml(c) {
     };
 
     return '<div style="padding:20px 24px;font-family:inherit;">'
+        + (c.status === 'Voided' ? '<div style="margin-bottom:12px;padding:6px;border:2px solid #b42a1d;color:#b42a1d;font-weight:900;text-align:center;letter-spacing:3px;">VOIDED</div>' : '')
         + '<div style="display:flex;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">'
         + '<div><div style="font-size:11px;font-weight:700;color:#566566;text-transform:uppercase;">Receipt #</div>'
         + '<div style="font-size:18px;font-weight:800;color:#1e293b;">' + collectorEsc(c.receipt_no) + '</div>'
@@ -44,6 +45,7 @@ function collectorReceiptHtml(c) {
         + row('Season', c.cropping_season)
         + row('Payment Method', c.payment_method)
         + row('Remarks', c.remarks)
+        + (c.status === 'Voided' ? row('Void Reason', c.void_reason) : '')
         + '<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:14px 0;">'
         + '<div style="display:flex;justify-content:space-between;align-items:center;">'
         + '<span style="font-size:13px;font-weight:700;color:#566566;text-transform:uppercase;">Amount</span>'

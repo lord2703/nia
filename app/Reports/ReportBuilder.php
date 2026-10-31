@@ -166,7 +166,7 @@ class ReportBuilder
                     ->select(
                         'c.receipt_no', 'c.farmer_id', 'f.name as farmer_name',
                         'f.irrigation_area', 'c.contribution_date', 'c.cropping_season',
-                        'c.amount', 'c.status', 'c.payment_method', 'c.remarks'
+                        'c.amount', 'c.status', 'c.payment_method', 'c.remarks', 'c.void_reason'
                     )
                     ->whereBetween('c.contribution_date', [$from, $to]);
                 if ($area)   $q->where('f.irrigation_area', $area);
@@ -182,7 +182,8 @@ class ReportBuilder
                         number_format($r->amount, 2),
                         $r->status,
                         $r->payment_method ?? '—',
-                        $r->remarks ?? '—',
+                        // Voided receipts stay in the history (every issued number is accounted for) with the reason.
+                        $r->status === 'Voided' ? 'Voided: ' . $r->void_reason : ($r->remarks ?? '—'),
                     ])->toArray();
                 return [$rows, $columns, 'Payment History Report'];
 

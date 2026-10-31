@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="@asset('css/collector/profile.css')">
     <link rel="stylesheet" href="@asset('css/collector/receipts.css')">
     <link rel="stylesheet" href="@asset('css/collector/record.css')">
+    <link rel="stylesheet" href="@asset('css/shared/topbar-search.css')">
     <link rel="stylesheet" href="@asset('css/collector/layout.css')">
 </head>
 <body data-role="collector" data-base-url="{{ url('/') }}" data-notif-url="{{ url('collector/ajax') }}" data-nav-target=".page-body">
@@ -48,7 +49,9 @@
 <script src="@asset('js/collector/receipts.js')"></script>
 <script src="@asset('js/collector/record.js')"></script>
 <script src="@asset('js/shared/print.js')"></script>
+<script src="@asset('js/shared/register-form.js')"></script>
 <script src="@asset('js/shared/notification.js')"></script>
+<script src="@asset('js/shared/search.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
 <script src="@asset('js/shared/keyboard.js')"></script>
 <script src="@asset('js/shared/navigate.js')"></script>

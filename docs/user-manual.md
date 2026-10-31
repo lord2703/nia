@@ -11,8 +11,9 @@ The screenshots use sample data.
 ### Check your contribution status
 
 1. Open the BFIA Portal homepage.
-2. In **Check Your Contribution Status**, type your name or Farmer ID (for example `F012`).
-3. Pick your name from the list. Your payments appear with the date, receipt number, amount and status:
+2. In **Check Your Contribution Status**, type your name or Farmer ID (for example `F012`) and pick your name from the list.
+   If BFIA has turned on the private lookup, the box asks instead for your **Farmer ID** and the **last 4 digits of your contact number** (the number BFIA has on file).
+3. Your payments appear with the date, receipt number, amount and status:
    * **Paid**: received by BFIA.
    * **Pending**: recorded but not yet settled.
    * **Overdue**: not paid after the grace period. Please see your collector.
@@ -25,11 +26,13 @@ The **Kinaray-a** button at the top switches the page language.
 
 ### Register as a member
 
-1. Click **Register** at the top of the homepage.
+1. Click **Register** at the top of the homepage, or open the registration page directly (`/farmer/register`, a link BFIA can share).
 2. Step 1: fill in your details. Fields marked with **\*** are required. Choose your Irrigation Area.
-3. Click **Next**. Read the membership agreement (*Kasugtanan sa Pagpamiembro*).
+3. Click **Next**. Anything required that is still empty is marked in red. Read the membership agreement (*Kasugtanan sa Pagpamiembro*). The phone's **Back** button (or **Back** on the page) returns to step 1.
 4. Read the **Privacy Notice** (link in the box) and tick **I have read the Privacy Notice and agree**. You cannot submit without it.
-5. Click **Submit Registration**. Click only once; the button locks while it sends.
+5. Click **Submit Registration**. Click only once; the button locks while it sends. A thank-you message confirms it was sent.
+
+What you type is kept if the page is refreshed by accident, until the browser is closed.
 
 ![Registration form](screenshots/public-register.jpg)
 
@@ -60,6 +63,13 @@ Shows today's and this month's collections, recent payments and quick links.
 
 ![Collector dashboard](screenshots/collector-dashboard.jpg)
 
+### Search
+
+Click the **magnifying glass** at the top (or press **/**) and type at least 2 letters of a farmer's name, a Farmer ID (`F012`) or a receipt number (`C015`).
+* Click a farmer to see their payments, or **Record** to open the payment form with that farmer already picked.
+* Click a receipt to open it in Contributions.
+* Use the arrow keys to move through the results, Enter to open one, and Esc to close.
+
 The **bell** shows notifications, for example when a registration you submitted is approved or rejected. Click a notification to open it. Use **Mark all read** or **Delete all** to clear them.
 
 ### Record a payment
@@ -82,12 +92,14 @@ The **bell** shows notifications, for example when a registration you submitted 
 
 **Overdue** lists unpaid contributions past the grace period, with the late-payment penalty if the admin has set one. When the farmer pays, click **Mark as Paid**.
 
+If an overdue entry was a mistake (for example, recorded twice), click **Void** and type the reason. The entry stays on record marked **Voided**, no longer counts as owed, and its receipt number is not used again. Voided entries can't be changed back. Ask the admin if you voided the wrong one.
+
 ![Overdue](screenshots/collector-overdue.jpg)
 
 ### Register a farmer
 
-1. Open **Farmers → Register Farmer**.
-2. Copy the details from the farmer's signed paper form.
+1. Open **Farmers → Register Farmer**. The form opens on its own page.
+2. Copy the details from the farmer's signed paper form. What you type is kept if the page is refreshed; **Cancel** asks before clearing it.
 3. On step 2, tick the box confirming the farmer signed the paper form, which includes agreeing to the Privacy Notice.
 4. Click **Submit for Review**. It appears under **My Submissions** until an admin approves or rejects it.
 

@@ -110,9 +110,12 @@ erDiagram
         string farmer_id FK
         date contribution_date
         decimal amount
-        enum status "Paid | Pending | Overdue"
+        enum status "Paid | Pending | Overdue | Voided"
         string payment_method "Cash | GCash"
         string cropping_season
+        text void_reason
+        bigint voided_by FK
+        timestamp voided_at
     }
     IRRIGATION_AREAS {
         string area_code UK "IA-001"
@@ -300,7 +303,11 @@ flowchart TD
 | Rule | Where |
 |------|-------|
 | Farmer IDs `F###` count up across farmers and pending registrations. A cache lock stops two forms getting the same ID. | `FarmerHelper::nextFarmerId`, `createWithNextFarmerId` |
-| Receipt `C###` and invoice numbers are never reused, even after a record is deleted (stored floor). | `ReceiptHelper`, `InvoiceHelper` |
+| Receipt `C###` and invoice numbers are never reused (stored floor; voided numbers count as used). | `ReceiptHelper`, `InvoiceHelper` |
+| Contributions are voided with a reason, never deleted. Voided rows are left out of totals, counts, reports and the public lookup, and can't be edited. | `Contribution::void`, `scopeNotVoided`, `ContributionObserver` |
+| Edits log only the changed fields as `field: old → new` | `AuditHelper::changes` |
+| Models list their writable columns (`$fillable`); outside production, an unlisted column throws instead of being silently dropped | Models, `AppServiceProvider` |
+| Public lookup mode (`public_lookup` setting): `name` searches by name/ID; `id_contact` needs the Farmer ID plus the last 4 contact digits, with the same error for a wrong ID or wrong digits | `PublicController` |
 | `total_paid` = membership fee + sum of Paid contributions | `ContributionObserver`, `FarmerHelper::applyMembershipFee` |
 | Membership turns Overdue after the grace period (Settings) with no fee | `CheckMembershipOverdue` |
 | Approve, reject and edit history lock the registration row | `Admin\FarmerController` (`DB::transaction` + `lockForUpdate`) |
@@ -312,4 +319,6 @@ flowchart TD
 
 ## 9. Tests
 
-`php artisan test` runs the feature tests against a separate `nia_test` database. They cover pages rendering, registration, approval, imports, contributions and totals, login lockout and timeout, password reset, backups and restore, error alerts, notifications and the monthly report.
+`php artisan test` runs the feature tests against a separate `nia_test` database. They cover pages rendering, registration, approval, imports, contributions and totals, voiding, audit old/new values, the private public lookup, login lockout and timeout, password reset, backups and restore, error alerts, notifications and the monthly report.
+
+For development and demos, `php artisan db:seed --class=SampleDataSeeder` fills an **empty** database with made-up farmers and payments. It refuses to run in production or when farmers already exist, so real member data never needs to be copied to a development computer.

@@ -89,7 +89,8 @@
                         <i class="fas fa-user"></i> Farmer
                     </label>
 
-                    @php $oldFarmer = $farmers->firstWhere('farmer_id', old('farmer_id')); @endphp
+                    {{-- ?farmer_id= comes from the topbar search ("Record payment" on a farmer result). --}}
+                    @php $oldFarmer = $farmers->firstWhere('farmer_id', old('farmer_id', request()->query('farmer_id'))); @endphp
                     <input type="hidden" id="farmer_id" name="farmer_id" value="{{ $oldFarmer?->farmer_id }}">
 
                     <div style="position:relative;">

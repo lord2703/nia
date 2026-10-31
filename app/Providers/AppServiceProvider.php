@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Contribution;
 use App\Observers\ContributionObserver;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
@@ -47,6 +48,10 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('asset', function (string $expression) {
             return "<?php echo e(\\App\\Helpers\\AssetHelper::url({$expression})); ?>";
         });
+
+        // Outside production, saving a column that isn't in a model's $fillable throws instead of being
+        // silently dropped, so a missing field shows up in testing rather than as lost data.
+        Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
 
         // Syncs farmers.total_paid and sends the Payment Received email (app/Observers/ContributionObserver.php).
         Contribution::observe(ContributionObserver::class);

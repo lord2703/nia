@@ -21,7 +21,7 @@ class DashboardController extends Controller
 
         $pending_count = Contribution::where('status', 'Pending')->count();
         $overdue_count = Contribution::where('status', 'Overdue')->count();
-        $today_count   = Contribution::whereBetween('created_at', DateHelper::todayRange())->count();
+        $today_count   = Contribution::notVoided()->whereBetween('created_at', DateHelper::todayRange())->count();
 
         $recent = DB::table('contributions as c')
             ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
@@ -42,7 +42,7 @@ class DashboardController extends Controller
         $newStatus    = $request->input('status');
         $contribution = Contribution::find($this->intInput($request, 'id'));
 
-        if (!$contribution || !in_array($newStatus, ['Paid', 'Pending', 'Overdue'], true)) {
+        if (!$contribution || $contribution->status === Contribution::VOIDED || !in_array($newStatus, ['Paid', 'Pending', 'Overdue'], true)) {
             return redirect()->route('collector.dashboard');
         }
 

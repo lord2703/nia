@@ -140,8 +140,10 @@
                             <div class="action-group">
                                 <button class="btn-icon btn-icon-receipt" title="View Receipt"
                                     onclick='collContribOpenReceipt(@json($c))' aria-label="View receipt"><i class="fas fa-receipt" aria-hidden="true"></i></button>
+                                @if($c->status !== 'Voided')
                                 <button class="btn-icon btn-icon-edit" title="Update Status"
                                     onclick='collContribOpenUpdateStatus(@json($c))' aria-label="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                                @endif
                             </div>
                         </td>
                     </tr>

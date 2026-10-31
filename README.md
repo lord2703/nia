@@ -4,8 +4,8 @@ Contribution record management system for the Barbaza Farmers Irrigators Associa
 
 ## What it does
 
-- **Public homepage** (`/`): farmers look up their contribution status by name or Farmer ID and submit a membership registration with privacy consent. No login. The Privacy Notice and Terms of Use are at `/privacy`.
-- **Admin** (`/admin`): dashboard, farmers and registration approvals, CSV import of old records, contributions, reports (PDF/CSV), audit trail, users, settings, encrypted database backups and personal data records for privacy requests.
+- **Public homepage** (`/`): farmers look up their contribution status (by name or Farmer ID, or in private mode by Farmer ID plus the last 4 contact digits) and submit a membership registration with privacy consent. No login. The Privacy Notice and Terms of Use are at `/privacy`.
+- **Admin** (`/admin`): dashboard, farmers and registration approvals, CSV import of old records, contributions (mistakes are voided with a reason, never deleted), reports (PDF/CSV), audit trail, users, settings, encrypted database backups and personal data records for privacy requests.
 - **Collector** (`/collector`): record payments, update payment status, overdue follow-up, receipts and farmer registrations for admin review.
 
 Staff sign in at `/login`. **Forgot password?** emails a reset link.
@@ -39,6 +39,8 @@ The seeder creates these accounts (change the passwords after the first login):
 
 With Laragon the site is served at `http://nia.test`; otherwise run `php artisan serve`.
 
+To try the system with made-up farmers and payments, run `php artisan db:seed --class=SampleDataSeeder` on an empty database. It refuses to run in production or when farmers already exist. Use it instead of copying real member data to a development computer.
+
 ## Scheduled jobs
 
 Defined in `routes/console.php` (times are Philippine time):
@@ -60,9 +62,11 @@ Set the `MAIL_*` values in `.env`. On hosts that block SMTP ports, set `MAIL_MAI
 
 ## Deployment
 
+Work through [docs/go-live-checklist.md](docs/go-live-checklist.md) on deployment day. It covers the accounts, region, database user, environment, live-site checks and sign-offs.
+
 `nixpacks.toml` builds and starts the app on Railway (or any Nixpacks host). It installs dependencies, runs the migrations, caches the config, routes and views, then starts the web server and the scheduler together.
 
-1. Create a MySQL database on the host and a new service from this repository.
+1. Create a MySQL database on the host (an Asia region such as Singapore, on the private network, with its own database user rather than `root`) and a new service from this repository.
 2. Set the environment variables below on the service. The build caches the config, so redeploy after changing any of them.
 3. Attach a volume at `/app/storage/app` so generated reports and uploaded files survive redeploys.
 4. Deploy, then sign in with the seeded admin account (run `php artisan db:seed --force` once if the database is empty) and change every default password.
@@ -82,7 +86,7 @@ On shared hosting or a VPS, point the web root at `public/` and run the same com
 | `APP_URL` | The public address, e.g. `https://bfia.example.com` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | From the host's MySQL service |
 | `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | `brevo` on Railway (SMTP is blocked), or `smtp` with the `MAIL_*` settings |
-| `BREVO_API_KEY` | Brevo API key when `MAIL_MAILER=brevo` |
+| `BREVO_API_KEY` | Brevo API key when `MAIL_MAILER=brevo`. Create it with sending permission only. |
 | `BACKUP_KEY` | A separate key for backup encryption (`php artisan key:generate --show`). **Backups cannot be restored without it.** Keep it in a password manager. |
 | `BACKUP_KEEP` | How many nightly backups to keep (default `14`) |
 | `ERROR_ALERT_EMAIL` | Maintainer's email for unexpected-error alerts (blank = no alerts) |
@@ -113,6 +117,7 @@ php artisan test
 | `app/Http/Controllers/Admin`, `app/Http/Controllers/Collector` | Page controllers for each role |
 | `app/Helpers` | Receipt/invoice numbering, farmer IDs, audit logging, local-time helpers |
 | `app/Http/Controllers/Auth` | Login/logout and forgot password |
+| `resources/views/partials/registration` | The two-step farmer registration form shared by the public, admin and collector pages (`public/css/shared/registration.css`, `public/js/shared/register-form.js`) |
 | `app/Imports` | CSV import of farmers and contributions (Import CSV buttons) |
 | `app/Services/DatabaseBackup.php` | Encrypted backups (`backup:run`, `backup:verify`, `backup:restore`) |
 | `app/Support/ErrorAlert.php` | Emails `ERROR_ALERT_EMAIL` about unexpected errors |

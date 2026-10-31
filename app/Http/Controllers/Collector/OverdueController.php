@@ -105,18 +105,21 @@ class OverdueController extends Controller
         return redirect()->route('collector.overdue.index', ['msg' => 'pending']);
     }
 
-    public function destroy(Request $request)
+    // Void button on the Overdue page (overdue.js asks for the reason). Same rules as Admin\ContributionController::void.
+    public function void(Request $request)
     {
-        $contrib = Contribution::where('id', $this->intInput($request, 'id'))
-            ->where('status', 'Overdue')
-            ->first();
+        $data = $request->validate([
+            'id'     => ['required', 'integer'],
+            'reason' => ['required', 'string', 'max:500'],
+        ], ['reason.required' => 'Please give a reason for voiding this receipt.']);
 
+        $contrib = Contribution::where('id', $data['id'])->where('status', 'Overdue')->first();
         if ($contrib) {
-            $contrib->delete();
-            AuditHelper::log('Delete Contribution', 'Contributions',
-                "Deleted overdue receipt {$contrib->receipt_no} for farmer {$contrib->farmer_id}", Session::get('admin_id'));
+            $contrib->void($data['reason'], Session::get('admin_id'));
+            AuditHelper::log('Void Contribution', 'Contributions',
+                "Voided overdue receipt {$contrib->receipt_no} for farmer {$contrib->farmer_id} — Reason: {$data['reason']}", Session::get('admin_id'));
         }
 
-        return redirect()->route('collector.overdue.index', ['msg' => 'deleted']);
+        return redirect()->route('collector.overdue.index', ['msg' => 'voided']);
     }
 }

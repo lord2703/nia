@@ -83,6 +83,12 @@
                     <input type="email" id="s_dpo_email" maxlength="100" placeholder="Uses the Contact Email if blank" value="{{ $settings['dpo_email']??'' }}">
                 </div>
             </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s_data_location">Data Storage Location</label>
+                    <input type="text" id="s_data_location" maxlength="100" placeholder="Hosting region, e.g. Singapore" value="{{ $settings['data_location']??'' }}">
+                </div>
+            </div>
         </div>
     </div>
 
@@ -137,6 +143,17 @@
                     <label for="s_session_timeout">Session Timeout (minutes) *</label>
                     <input type="number" id="s_session_timeout" min="5" max="1440" required value="{{ (int) round(($settings['session_timeout'] ?? 3600) / 60) }}">
                     <p class="setting-hint">Users are signed out after this long with no activity.</p>
+                </div>
+            </div>
+            {{-- Read by PublicController for the homepage "Check Status" search. --}}
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s_public_lookup">Public "Check Status" lookup</label>
+                    <select id="s_public_lookup">
+                        <option value="name" {{ ($settings['public_lookup'] ?? 'name') === 'name' ? 'selected' : '' }}>By name or Farmer ID (anyone can look up any member)</option>
+                        <option value="id_contact" {{ ($settings['public_lookup'] ?? 'name') === 'id_contact' ? 'selected' : '' }}>Farmer ID + last 4 digits of contact number (more private)</option>
+                    </select>
+                    <p class="setting-hint">The private option stops anyone from listing members by name; each member needs their own Farmer ID and phone number.</p>
                 </div>
             </div>
         </div>

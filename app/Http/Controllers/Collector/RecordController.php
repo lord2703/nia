@@ -20,7 +20,7 @@ class RecordController extends Controller
         $pending_count = Contribution::where('status', 'Pending')->count();
         $overdue_count = Contribution::where('status', 'Overdue')->count();
 
-        $today_count  = Contribution::whereBetween('created_at', DateHelper::todayRange())->count();
+        $today_count  = Contribution::notVoided()->whereBetween('created_at', DateHelper::todayRange())->count();
         $today_amount = Contribution::whereBetween('created_at', DateHelper::todayRange())->where('status', 'Paid')->sum('amount');
 
         // Same persistent sequences used by admin Contributions and farmer registration.

@@ -390,19 +390,41 @@ body {
     background: #fff5f5;
 }
 
+/* Same square button as .topbar-search-btn next to it. */
 .notif-bell-wrap {
     position: relative;
     cursor: pointer;
+    width: 40px;
+    height: 40px;
     display: inline-flex;
     align-items: center;
-    padding: 6px 8px;
-    border-radius: 8px;
-    transition: background 0.2s;
+    justify-content: center;
+    border: 1.5px solid var(--green-200);
+    border-radius: 10px;
+    background: var(--green-50);
+    transition: var(--transition);
     margin-right: 4px;
 }
 
-.notif-bell-wrap:hover {
-    background: rgba(0, 0, 0, 0.05);
+.notif-bell-wrap:hover,
+.notif-bell-wrap.open {
+    background: var(--green-100);
+    border-color: var(--green-300);
+}
+
+/* The bell itself (a <button>) fills the wrapper; the dropdown sits beside it, not inside it. */
+.notif-bell-btn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
 }
 
 .notif-bell-wrap .fa-bell {
@@ -412,8 +434,8 @@ body {
 
 .notif-badge {
     position: absolute;
-    top: 1px;
-    right: 1px;
+    top: -6px;
+    right: -6px;
     background: #b91c1c;
     color: #fff;
     border-radius: 50%;
@@ -628,22 +650,53 @@ body {
     font-size: 9px;
 }
 
+.notif-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Nothing to delete or mark when the list is empty (set by notification.js). */
+.notif-dropdown.is-empty .notif-head-actions {
+    display: none;
+}
+
 .notif-empty {
-    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    color: var(--green-700);
-    font-size: 13px;
+    gap: 4px;
+    padding: 30px 24px 32px;
 }
 
-.notif-empty i {
-    display: block;
-    font-size: 28px;
-    margin-bottom: 8px;
-    color: var(--green-400);
+.notif-empty-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    background: #f0fdf4;
+    color: #16a34a;
+    font-size: 22px;
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.08);
 }
 
-.notif-empty p {
-    color: #456849;
+.notif-empty-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #166534;
+    margin: 0;
+}
+
+.notif-empty-sub {
+    max-width: 240px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #566566;
+    margin: 0;
 }
 
 .notif-drop-foot {
@@ -723,13 +776,33 @@ body {
         padding: 0 16px 0 60px;
     }
 
+    .topbar-right {
+        gap: 8px;
+    }
+
+    /* Only the avatar on small screens; the name and role are in the menu's Profile page. */
+    .topbar-user {
+        padding: 4px;
+        gap: 0;
+    }
+
+    .topbar-user-text,
+    .topbar-user > i.fa-chevron-down {
+        display: none;
+    }
+
     .page-body {
         padding: 16px;
     }
 
+    /* Pinned under the topbar across the screen, since the bell sits too close to the edge for a dropdown to fit.
+       The search panel does the same in css/shared/topbar-search.css. */
     .notif-dropdown {
-        width: 290px;
-        right: -10px;
+        position: fixed;
+        top: calc(var(--topbar-h) + 8px);
+        left: 12px;
+        right: 12px;
+        width: auto;
     }
 }
 

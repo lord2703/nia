@@ -35,7 +35,7 @@ class ReportController extends Controller
             'active_farmers'   => Farmer::where('status', 'Active')->count(),
             'annual_collected' => Contribution::where('status', 'Paid')
                 ->whereYear('contribution_date', DateHelper::now()->year)->sum('amount'),
-            'total_contrib'    => Contribution::count(),
+            'total_contrib'    => Contribution::notVoided()->count(),
         ];
 
         $last_gen = [];

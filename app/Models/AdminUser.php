@@ -6,7 +6,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class AdminUser extends Authenticatable
 {
     protected $table      = 'admin_users';
-    protected $guarded    = [];
+    // Only these columns can be filled from create()/update(); anything else is refused.
+    protected $fillable = ['username', 'password', 'full_name', 'email', 'role', 'farmer_id', 'status', 'last_login'];
     protected $hidden     = ['password'];
 
     const UPDATED_AT = null;

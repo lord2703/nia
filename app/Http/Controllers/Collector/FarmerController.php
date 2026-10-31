@@ -25,21 +25,25 @@ class FarmerController extends Controller
         }
         $farmers = $query->orderBy('farmer_id')->paginate(15)->withQueryString();
 
-        $areas = IrrigationArea::where('status', 'active')
-            ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
-            ->get(['area_code', 'area_name', 'location']);
-
-        $next_farmer_id = FarmerHelper::nextFarmerId();
-        $next_receipt   = ReceiptHelper::peekNext();
-
         $my_submissions   = PendingRegistration::where('submitted_by', $collectorId)
             ->orderBy('submitted_at', 'desc')->get();
         $my_pending_count = $my_submissions->where('review_status', 'pending')->count();
 
         return view('collector.farmers', compact(
-            'farmers', 'areas', 'next_farmer_id', 'next_receipt',
-            'my_submissions', 'my_pending_count'
+            'farmers', 'my_submissions', 'my_pending_count'
         ));
+    }
+
+    // Register New Farmer page (collector/farmer-register.blade.php), opened from Farmers → Register Farmer.
+    public function create()
+    {
+        return view('collector.farmer-register', [
+            'areas'          => IrrigationArea::where('status', 'active')
+                ->orderByRaw("CAST(SUBSTRING(area_code, 4) AS UNSIGNED)")
+                ->get(['area_code', 'area_name', 'location']),
+            'next_farmer_id' => FarmerHelper::nextFarmerId(),
+            'next_receipt'   => ReceiptHelper::peekNext(),
+        ]);
     }
 
     // Collector registrations wait in pending_registrations until an admin

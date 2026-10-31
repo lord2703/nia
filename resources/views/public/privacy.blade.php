@@ -4,25 +4,45 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b3b2a">
     <meta name="description" content="How the BFIA Portal collects, uses and protects farmers' personal information.">
     <title>Privacy Notice &amp; Terms of Use | BFIA Portal</title>
+    <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="@asset('css/fonts/inter.css')">
+    <link rel="stylesheet" href="@asset('css/public.css')">
     <link rel="stylesheet" href="@asset('css/privacy.css')">
 </head>
 <body>
 
-<header class="pv-header">
-    <a href="{{ route('home') }}" class="pv-brand">
-        <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA logo">
-        <span>BFIA Portal</span>
-    </a>
-    <a href="{{ route('home') }}" class="pv-back">&larr; Back to homepage</a>
-</header>
+<a href="#pvMain" class="skip-link">Skip to the notice</a>
+@include('public.partials.header')
 
-<main class="pv-main">
-    <h1>Privacy Notice</h1>
-    <p class="pv-updated">Last updated: {{ $updated }}</p>
+<section class="pv-hero">
+    <div class="container">
+        <nav class="pv-crumbs" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}">Back to homepage</a>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Privacy Notice</span>
+        </nav>
+        <h1>Privacy Notice</h1>
+        <p class="pv-updated">Last updated: {{ $updated }}</p>
+    </div>
+</section>
 
+<div class="container pv-layout">
+<nav class="pv-toc" aria-label="On this page">
+    <div class="pv-toc-title">On this page</div>
+    <a href="#collect">1. Information we collect</a>
+    <a href="#use">2. Why we use it</a>
+    <a href="#see">3. Who can see it</a>
+    <a href="#keep">4. How we protect and keep it</a>
+    <a href="#rights">5. Your rights</a>
+    <a href="#contact">6. Contact us</a>
+    <a href="#terms">Terms of Use</a>
+</nav>
+
+<main class="pv-main" id="pvMain" tabindex="-1">
     <p>The {{ $orgName }} ("BFIA", "we") respects your privacy. This notice explains what personal information the BFIA Portal collects, why, who can see it, and your rights under the <strong>Data Privacy Act of 2012 (Republic Act No. 10173)</strong>.</p>
 
     <h2 id="collect">1. Information we collect</h2>
@@ -47,8 +67,12 @@
     <h2 id="see">3. Who can see it</h2>
     <ul>
         <li><strong>BFIA administrators and collectors</strong> can see your full record. They sign in with their own accounts, and their actions are recorded in an audit trail.</li>
+        @if($privateLookup)
+        <li><strong>Anyone who enters your Farmer ID and the last 4 digits of your contact number</strong> on the homepage "Check Status" can see your name, Farmer ID, irrigation area and contribution records (dates, receipt numbers, amounts and status). Keep these to yourself. Your address, contact details, family and farm details are <em>not</em> shown publicly.</li>
+        @else
         <li><strong>Anyone using the homepage "Check Status" search</strong> can see your name, Farmer ID, irrigation area and contribution records (dates, receipt numbers, amounts and status). This lets members check their payments without an account. Your address, contact details, family and farm details are <em>not</em> shown publicly.</li>
-        <li><strong>Service providers</strong> that run the system for BFIA: the web host that stores the database, and the email service that delivers notices. They process the data only to provide these services.</li>
+        @endif
+        <li><strong>Service providers</strong> that run the system for BFIA: the web host that stores the database{{ $dataLocation ? ' (in '.$dataLocation.')' : '' }}, and the email service that delivers notices. They process the data only to provide these services.</li>
         <li><strong>Government authorities</strong>, only when the law requires it.</li>
     </ul>
 
@@ -78,7 +102,7 @@
         <div>Or visit your local collector or the Irrigators' Association office.</div>
     </div>
 
-    <h1 id="terms" class="pv-section">Terms of Use</h1>
+    <h2 id="terms" class="pv-section">Terms of Use</h2>
     <ol>
         <li><strong>Purpose.</strong> The BFIA Portal is for BFIA members to check their contribution records and register for membership, and for authorised BFIA staff to manage those records.</li>
         <li><strong>Accurate information.</strong> Information you submit must be true and your own (or, for staff, taken from a signed membership form). Registrations are reviewed by BFIA before they are approved.</li>
@@ -89,8 +113,10 @@
         <li><strong>Changes.</strong> BFIA may update this notice and these terms. The date at the top shows the latest version.</li>
     </ol>
 </main>
+</div>
 
-<footer class="pv-footer">&copy; {{ date('Y') }} {{ $orgName }}</footer>
+@include('public.partials.footer')
 
+<script src="@asset('js/public.js')"></script>
 </body>
 </html>

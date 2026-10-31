@@ -1,4 +1,4 @@
-// Loaded by layouts/admin.blade.php, layouts/collector.blade.php and public/index.blade.php.
+// Loaded by layouts/admin.blade.php, layouts/collector.blade.php, public/index.blade.php and public/register.blade.php.
 // A double-click on Save/Submit would post the same form twice (two farmers, two payments),
 // so once a POST form is on its way any further submit of that form is ignored.
 (function () {

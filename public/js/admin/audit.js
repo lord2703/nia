@@ -94,7 +94,7 @@ function showAuditToast(msg, type) {
     t.className = 'audit-toast';
     t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;'
         + 'border-radius:8px;font-weight:600;display:flex;align-items:center;gap:8px;color:#fff;'
-        + 'background:' + (type === 'error' ? '#e74c3c' : '#27ae60');
+        + 'background:' + (type === 'error' ? '#b42a1d' : '#15803d');
     var icon = document.createElement('i');
     icon.className = 'fas fa-' + (type === 'error' ? 'exclamation-circle' : 'check-circle');
     t.appendChild(icon);
