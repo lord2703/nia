@@ -3,7 +3,7 @@ Styles for the Receipts page.
 Shared components are in base.css.
 ══════════════════════════════════════════════════════════════ */
 .stat-sub i {
-    color: var(--green-500);
+    color: var(--green-700);
     font-size: 11px;
 }
 
@@ -42,7 +42,7 @@ Shared components are in base.css.
 }
 
 .form-label i {
-    color: var(--green-500);
+    color: var(--green-700);
     font-size: 10px;
 }
 

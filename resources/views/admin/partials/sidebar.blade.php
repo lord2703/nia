@@ -56,7 +56,7 @@
                 <div class="sidebar-user-name">{{ Str::limit(session('admin_name', 'Admin'), 16) }}</div>
                 <div class="sidebar-user-role">{{ ucfirst(session('admin_role', 'admin')) }}</div>
             </div>
-            <i class="fas fa-chevron-right" style="color:rgba(255,255,255,0.30);font-size:11px;"></i>
+            <i class="fas fa-chevron-right" style="color:rgba(255,255,255,0.75);font-size:11px;"></i>
         </a>
         <a href="{{ route('logout') }}" class="nav-item-logout" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
             <i class="fas fa-sign-out-alt"></i><span>Logout</span>

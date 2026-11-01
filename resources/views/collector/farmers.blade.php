@@ -13,7 +13,7 @@
 @endif
 
 @if($errors->any())
-<div id="pageErrorToast" class="toast-success" style="background:#e74c3c;">
+<div id="pageErrorToast" class="toast-success" style="background:#b42a1d;">
     <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
 <script>setTimeout(()=>document.getElementById('pageErrorToast')?.remove(),5000)</script>

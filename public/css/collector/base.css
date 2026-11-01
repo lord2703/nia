@@ -64,6 +64,11 @@ Has to load before the page stylesheets and layout.css.
     flex-shrink: 0;
 }
 
+/* Tiles coloured in the page itself are all dark. */
+.stat-icon[style*="background"] {
+    color: #ffffff;
+}
+
 .stat-icon.green {
     background: var(--green-100);
     color: var(--green-700);
@@ -351,7 +356,8 @@ Has to load before the page stylesheets and layout.css.
     padding: 50px 20px;
 }
 
-.toast {
+.toast,
+.toast-success {
     position: fixed;
     top: 80px;
     right: 24px;

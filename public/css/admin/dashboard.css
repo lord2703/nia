@@ -1191,11 +1191,11 @@ html.dark-mode .form-input {
     right: -4px;
     background: linear-gradient(135deg, #c0392b, #a93226);
     color: white;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: 10px;
-    min-width: 18px;
+    min-width: 19px;
     text-align: center;
     display: flex;
     align-items: center;
@@ -2279,4 +2279,78 @@ html.dark-mode .chart-btn:not(.active):hover,
 html.dark-mode .btn-area-toggle.activate:hover,
 html.dark-mode .btn-area-toggle.deactivate:hover {
     color: #ffffff !important;
+}
+
+/* Dark mode: icons chosen for light cards get a lighter shade of the same colour. */
+html.dark-mode .btn-edit:not(:hover) {
+    color: #7cc4f5;
+}
+
+html.dark-mode .btn-delete:not(:hover) {
+    color: #ff9b90;
+}
+
+html.dark-mode .btn-view:not(:hover) {
+    color: #d2a8f0;
+}
+
+html.dark-mode .search-box i,
+html.dark-mode .users-search-box i {
+    color: #a9b8b4;
+}
+
+html.dark-mode .report-icon-wrap.color-green,
+html.dark-mode .last-gen i,
+html.dark-mode .ts-time i,
+html.dark-mode .impact-pill.green i {
+    color: #6fdc9c;
+}
+
+html.dark-mode .report-icon-wrap.color-blue {
+    color: #7cc4f5;
+}
+
+html.dark-mode .report-icon-wrap.color-red,
+html.dark-mode .impact-pill.red i {
+    color: #ff9b90;
+}
+
+html.dark-mode .report-icon-wrap.color-orange,
+html.dark-mode .impact-pill.orange i {
+    color: #f2b35a;
+}
+
+html.dark-mode .report-icon-wrap.color-teal {
+    color: #5fd3e3;
+}
+
+html.dark-mode .report-icon-wrap.color-purple {
+    color: #c4a6f0;
+}
+
+html.dark-mode .stat-icon.green {
+    background: #15803d;
+}
+
+html.dark-mode .stat-icon.blue {
+    background: #1f5f8b;
+}
+
+html.dark-mode .notif-icon-a,
+html.dark-mode .modal-header h3 i {
+    color: #6fdc9c;
+}
+
+html.dark-mode .notif-icon-a.new_registration {
+    color: #7cc4f5;
+}
+
+html.dark-mode .notif-icon-a.rejected,
+html.dark-mode .btn-close:not(:hover) {
+    color: #ff9b90;
+}
+
+html.dark-mode .notif-icon-a.overdue_contribution,
+html.dark-mode .notif-icon-a.pending_overdue_contribution {
+    color: #f2b35a;
 }
