@@ -8,7 +8,7 @@ function printLogoUrl() {
 function printHtmlInPopup(html, features) {
     var win = window.open('', '_blank', features);
     if (!win) {
-        alert('Please allow pop-ups to print this receipt.');
+        alert('Please allow pop-ups to print.');
         return;
     }
     win.document.write(html);
@@ -64,6 +64,32 @@ var RECEIPT_CSS = [
     '.sign { width: 2.5in; margin: 44px 0 0 auto; padding-top: 5px; border-top: 1px solid #1a2e23; font-size: 12px; text-align: center; color: #44554b; }',
     '.printed { margin-top: 18px; font-size: 10.5px; color: #5b6b62; }',
 ].join('\n');
+
+var AGREEMENT_CSS = [
+    '@page { size: portrait; margin: 0; }',
+    '* { box-sizing: border-box; }',
+    'body { margin: 0; padding: 0.65in 0.9in; background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif; font-size: 12pt; line-height: 1.5; }',
+    'p { margin: 0 0 11px; }',
+    'ol { margin: 0 0 13px; padding-left: 24px; }',
+    'li { margin-bottom: 5px; }',
+    'strong { overflow-wrap: anywhere; }',
+    '.rg-paper-head { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px solid #111; text-align: center; }',
+    '.rg-paper-title { margin: 0; font-size: 15pt; font-weight: 700; letter-spacing: 0.08em; }',
+    '.rg-paper-sub { margin: 4px 0 0; font-size: 11.5pt; }',
+    '.rg-paper-date { text-align: right; }',
+    '.rg-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 60px; break-inside: avoid; }',
+    '.rg-signature { min-width: 0; text-align: center; }',
+    '.rg-signature-line { margin-bottom: 6px; border-bottom: 1.5px solid #111; }',
+    '.rg-signature-role { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }',
+    '.rg-signature-name { font-size: 11.5pt; font-weight: 700; overflow-wrap: anywhere; }',
+].join('\n');
+
+// Prints the agreement as it stands on the page, ready for signing. Its text is already escaped, since it comes
+// from the page's own elements.
+function printAgreement(paper) {
+    printHtmlInPopup('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Kasugtanan sa Pagpamiembro</title>'
+        + '<style>' + AGREEMENT_CSS + '</style></head><body>' + paper.outerHTML + '</body></html>', 'width=820,height=900');
+}
 
 // data: receipt_no, invoice_no, farmer_name, farmer_id, irrigation_area, contribution_date, cropping_season,
 // payment_method, status, remarks, void_reason, amount. Blank ones are left out.

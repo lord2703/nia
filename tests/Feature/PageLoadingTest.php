@@ -54,6 +54,17 @@ class PageLoadingTest extends TestCase
         $this->assertHasCalendar('/collector/record');
     }
 
+    public function test_registration_forms_can_print_the_agreement(): void
+    {
+        $this->assertCanPrintAgreement('/farmer/register');
+
+        $this->actingAsStaff('admin');
+        $this->assertCanPrintAgreement('/admin/farmers/register');
+
+        $this->actingAsStaff('collector');
+        $this->assertCanPrintAgreement('/collector/farmers/register');
+    }
+
     public function test_own_password_forms_stay_a_normal_browser_submit(): void
     {
         $this->actingAsStaff('admin');
@@ -92,5 +103,10 @@ class PageLoadingTest extends TestCase
     private function assertHasCalendar(string $page): void
     {
         $this->get($page)->assertOk()->assertSee('js/shared/datepicker.js', false)->assertSee('css/shared/datepicker.css', false);
+    }
+
+    private function assertCanPrintAgreement(string $page): void
+    {
+        $this->get($page)->assertOk()->assertSee('RegisterForm.print()', false)->assertSee('js/shared/print.js', false);
     }
 }

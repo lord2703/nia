@@ -48,7 +48,7 @@ Use this once to bring the existing member list and past payments into the syste
 ![Import](screenshots/admin-import.jpg)
 
 1. **Farmers → Import CSV → Download the template.** Open it in Excel.
-2. Fill in one farmer per row. `name`, `irrigation_area` (the area code, e.g. `IA-001`) and `contact` are required. Leave `farmer_id` blank to get the next number, or fill it in (`F001`…) to keep the old IDs. Dates can be `2026-03-15` or `03/15/2026`.
+2. Fill in one farmer per row. `name`, `irrigation_area` (the area code, e.g. `IA-001`) and `contact` (numbers only) are required. Leave `farmer_id` blank to get the next number, or fill it in (`F001`…) to keep the old IDs. Dates can be `2026-03-15` or `03/15/2026`.
 3. In Excel, **File → Save As → CSV UTF-8**.
 4. Click **Check File**. The system checks every row and lists problems by row number, for example *"Row 7: … is already registered in IA-001 as F012"*. Nothing is saved yet.
 5. Fix the file and check again. When it says *"The file looks good"*, click **Import**. If any row has a problem, **no rows** are saved, so a half-imported file never happens.

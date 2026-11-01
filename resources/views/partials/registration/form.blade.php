@@ -92,7 +92,7 @@
                     @include('partials.registration.field', ['name' => 'num_children', 'label' => 'PILA ANG KABATAAN (NO. OF CHILDREN)', 'type' => 'number', 'placeholder' => '0'])
                 @endif
                 @include('partials.registration.field', ['name' => 'address', 'label' => 'PULOY-AN / ADDRESS', 'placeholder' => 'Complete address', 'required' => true, 'wide' => true, 'auto' => $autoFor('street-address')])
-                @include('partials.registration.field', ['name' => 'contact', 'label' => 'CONTACT NUMBER', 'placeholder' => '09XXXXXXXXX', 'required' => true, 'type' => 'tel', 'auto' => $autoFor('tel')])
+                @include('partials.registration.field', ['name' => 'contact', 'label' => 'CONTACT NUMBER', 'placeholder' => '09XXXXXXXXX', 'required' => true, 'type' => 'tel', 'digits' => true, 'auto' => $autoFor('tel')])
                 @include('partials.registration.field', ['name' => 'email', 'label' => 'EMAIL ADDRESS', 'type' => 'email', 'placeholder' => $staff ? 'email@example.com' : 'yourname@gmail.com', 'auto' => $autoFor('email')])
             </div>
         </section>
@@ -177,6 +177,9 @@
     {{-- ── Step 2: Kasugtanan sa Pagpamiembro ── --}}
     <div class="rg-stack" data-reg-step="2">
         <section class="rg-card rg-card-flush">
+            <div class="rg-paper-tools">
+                <button type="button" class="rg-btn rg-btn-secondary" onclick="RegisterForm.print()"><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+            </div>
             @if($staff)
                 @include('partials.registration.agreement-staff', [
                     'subtitle' => $role === 'admin' ? 'Barbaza Farmers Irrigators Association' : "Irrigators' Association, Inc.",

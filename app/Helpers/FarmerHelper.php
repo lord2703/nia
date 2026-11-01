@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Cache;
 
 class FarmerHelper
 {
+    const CONTACT_RULES = ['required', 'string', 'regex:/^[0-9]+\z/', 'max:20'];
+
     // Columns shared by the farmers and pending_registrations tables that the
     // registration forms (admin, collector and public) fill in.
     const PROFILE_FIELDS = [
@@ -47,7 +49,7 @@ class FarmerHelper
         return [
             'name'                => ['required', 'string', 'max:100'],
             'irrigation_area'     => ['required', 'string', 'exists:irrigation_areas,area_code'],
-            'contact'             => ['required', 'string', 'max:20'],
+            'contact'             => self::CONTACT_RULES,
             'email'               => ['nullable', 'email', 'max:100'],
             'date_of_birth'       => ['nullable', 'date', 'before:today'],
             'address'             => ['nullable', 'string'],
@@ -95,7 +97,10 @@ class FarmerHelper
 
     public static function registrationMessages(): array
     {
-        return ['privacy_consent.accepted' => 'Please tick the box to agree to the Privacy Notice before submitting.'];
+        return [
+            'privacy_consent.accepted' => 'Please tick the box to agree to the Privacy Notice before submitting.',
+            'contact.regex' => 'The contact number must contain numbers only.',
+        ];
     }
 
     // Maps a submitted registration form onto farmer/pending_registration columns.

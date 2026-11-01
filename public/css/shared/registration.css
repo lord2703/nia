@@ -644,6 +644,19 @@ html.dark-mode .rg {
 }
 
 /* ── Agreement (step 2) ── */
+.rg-paper-tools {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 16px 0;
+    background: var(--rg-paper);
+}
+
+.rg-paper-tools .rg-btn {
+    min-height: 38px;
+    padding: 0 16px;
+    font-size: 13.5px;
+}
+
 .rg-paper {
     padding: 40px 44px;
     background: var(--rg-paper);

@@ -83,7 +83,7 @@ class FarmerController extends Controller
             'farmer_id'           => ['required', 'exists:farmers,farmer_id'],
             'name'                => ['required', 'string', 'max:100'],
             'irrigation_area'     => ['required', 'string', 'exists:irrigation_areas,area_code'],
-            'contact'             => ['required', 'string', 'max:20'],
+            'contact'             => FarmerHelper::CONTACT_RULES,
             'email'               => ['nullable', 'email', 'max:100'],
             'date_of_birth'       => ['nullable', 'date'],
             'farm_size'           => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
@@ -95,7 +95,7 @@ class FarmerController extends Controller
             'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'receipt_no'          => ['nullable', 'string', 'max:50'],
             'date_of_payment'     => ['nullable', 'date'],
-        ]);
+        ], FarmerHelper::registrationMessages());
 
         // Only columns present in the Edit Farmer modal are written, so fields the
         // modal does not show (education, birthplace, owner details) keep their values.

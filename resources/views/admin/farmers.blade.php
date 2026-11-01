@@ -300,7 +300,7 @@
             </div>
             <div class="form-row">
                 <div class="form-group"><label for="ef_area">Irrigation Area *</label><select name="irrigation_area" id="ef_area" required>@foreach($areas as $a)<option value="{{ $a->area_code }}">{{ $a->area_code }} — {{ $a->area_name }}{{ $a->location ? ' ('.$a->location.')' : '' }}</option>@endforeach</select></div>
-                <div class="form-group"><label for="ef_contact">Contact *</label><input type="text" name="contact" id="ef_contact" required autocomplete="off"></div>
+                <div class="form-group"><label for="ef_contact">Contact *</label><input type="text" name="contact" id="ef_contact" required autocomplete="off" data-digits-only inputmode="numeric" maxlength="20"></div>
             </div>
             <div class="form-row">
                 <div class="form-group"><label for="ef_email">Email</label><input type="email" name="email" id="ef_email" autocomplete="off"></div>

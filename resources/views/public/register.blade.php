@@ -64,6 +64,7 @@
 @include('public.partials.footer')
 
 <script src="@asset('js/public.js')"></script>
+<script src="@asset('js/shared/print.js')"></script>
 <script src="@asset('js/shared/register-form.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
 <script src="@asset('js/shared/datepicker.js')"></script>

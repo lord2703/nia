@@ -22,6 +22,11 @@ abstract class CsvImport
     // Laravel validation rules for one row.
     abstract protected function rules(): array;
 
+    protected function messages(): array
+    {
+        return [];
+    }
+
     // Extra checks that need other rows or the database; return an error message or null.
     abstract protected function checkRow(array $row, int $line): ?string;
 
@@ -37,7 +42,7 @@ abstract class CsvImport
         }
 
         foreach ($rows as $line => $row) {
-            $validator = Validator::make($row, $this->rules());
+            $validator = Validator::make($row, $this->rules(), $this->messages());
             foreach ($validator->errors()->all() as $message) {
                 $this->errors[] = "Row {$line}: {$message}";
             }

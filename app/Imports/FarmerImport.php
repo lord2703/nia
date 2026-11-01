@@ -32,6 +32,11 @@ class FarmerImport extends CsvImport
         ] + $rules;
     }
 
+    protected function messages(): array
+    {
+        return FarmerHelper::registrationMessages();
+    }
+
     private array $seenIds   = [];
     private array $seenNames = [];
 

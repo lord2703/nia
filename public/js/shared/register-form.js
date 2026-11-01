@@ -43,6 +43,15 @@ var RegisterForm = (function () {
         try { sessionStorage.setItem(active.key, JSON.stringify(data)); } catch (e) {}
     }
 
+    // Whatever gets typed or pasted, only its digits stay, and the cursor stays where it was.
+    function keepDigits(el) {
+        var clean = el.value.replace(/[^0-9]/g, '');
+        if (el.value === clean) return;
+        var caret = el.value.slice(0, el.selectionStart).replace(/[^0-9]/g, '').length;
+        el.value = clean;
+        if (document.activeElement === el) el.setSelectionRange(caret, caret);
+    }
+
     function restore() {
         var data = null;
         try { data = JSON.parse(sessionStorage.getItem(active.key) || 'null'); } catch (e) {}
@@ -53,6 +62,7 @@ var RegisterForm = (function () {
                 el.checked = Array.isArray(data[el.name]) ? data[el.name].indexOf(el.value) !== -1 : !!data[el.name];
             } else {
                 el.value = data[el.name] || '';
+                if (el.hasAttribute('data-digits-only')) keepDigits(el);
             }
         });
     }
@@ -275,8 +285,18 @@ var RegisterForm = (function () {
         if (form.dataset.hasErrors === '1' && form.dataset.errorStep === '2') next();
     }
 
+    // Capture phase, so the form's own listeners (draft, side panel) only ever see the clean value.
+    document.addEventListener('input', function (e) {
+        if (e.target.matches && e.target.matches('[data-digits-only]')) keepDigits(e.target);
+    }, true);
+
     document.addEventListener('DOMContentLoaded', init);
     document.addEventListener('page:loaded', init);
 
-    return { next: next, back: back, cancel: cancel };
+    function printPaper() {
+        var paper = active && active.root.querySelector('.rg-paper');
+        if (paper) printAgreement(paper);
+    }
+
+    return { next: next, back: back, cancel: cancel, print: printPaper };
 })();
