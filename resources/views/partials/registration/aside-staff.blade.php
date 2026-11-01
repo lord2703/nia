@@ -6,7 +6,7 @@
         <h2 class="rg-side-title">Registration details</h2>
         <dl class="rg-summary">
             <div><dt>Farmer ID</dt><dd>{{ $next_farmer_id }}</dd></div>
-            <div><dt>Official receipt no.</dt><dd>{{ $next_receipt ?? 'C001' }}</dd></div>
+            <div><dt>Official receipt no.</dt><dd data-fill="receipt" data-fill-empty="—">—</dd></div>
             <div><dt>Date</dt><dd>{{ \App\Helpers\DateHelper::now()->format('M d, Y') }}</dd></div>
             <div><dt>Farmer</dt><dd data-fill="name" data-fill-empty="—">—</dd></div>
             <div><dt>Irrigation area</dt><dd data-fill="area" data-fill-empty="—">—</dd></div>

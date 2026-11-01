@@ -52,8 +52,8 @@
     <p>When you register as a member, or when BFIA staff encode your paper membership form, we collect:</p>
     <ul>
         <li><strong>Identity and contact:</strong> full name, address, contact number, email address, date and place of birth.</li>
-        <li><strong>Household:</strong> civil status, spouse's name, number of children, occupation and education.</li>
-        <li><strong>Farm:</strong> irrigation area, farm size, crop type, tenurial status, land owner's name and address, and position in the Irrigators' Association.</li>
+        <li><strong>Household:</strong> civil status, spouse's name and age, number of children, occupation, other sources of livelihood and education.</li>
+        <li><strong>Farm:</strong> irrigation area, farm size, crop type, your lots (lot, sector and turn-out numbers, sizes, and how much can be irrigated), how you farm, tenurial status, land owner's name and address, and position in the Irrigators' Association.</li>
         <li><strong>Membership and payments:</strong> membership fee, official receipt numbers, contribution dates, amounts and payment status.</li>
     </ul>
     <p>For staff accounts we also keep usernames, email addresses, sign-in times and the IP address of each sign-in.</p>

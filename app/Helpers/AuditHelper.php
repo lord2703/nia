@@ -6,17 +6,22 @@ use App\Models\AuditLog;
 class AuditHelper
 {
     // "contact: 0917 → 0918; status: Active → Inactive" for the fields that actually changed, so an Edit
-    // entry in the Audit Trail shows the old and new values. Passwords only show as "changed".
+    // entry in the Audit Trail shows the old and new values. Passwords and lists (the land table) only show as "changed".
     public static function changes(array $before, array $after, array $secret = ['password']): string
     {
         $parts = [];
         foreach ($after as $field => $new) {
             $old = $before[$field] ?? null;
-            $same = (is_numeric($old) && is_numeric($new)) ? (float) $old === (float) $new : (string) $old === (string) $new;
+            $isList = is_array($old) || is_array($new);
+            if ($isList) {
+                $same = $old == $new;
+            } else {
+                $same = (is_numeric($old) && is_numeric($new)) ? (float) $old === (float) $new : (string) $old === (string) $new;
+            }
             if ($same) {
                 continue;
             }
-            $parts[] = in_array($field, $secret, true) ? "{$field}: changed" : $field . ': ' . self::show($old) . ' → ' . self::show($new);
+            $parts[] = ($isList || in_array($field, $secret, true)) ? "{$field}: changed" : $field . ': ' . self::show($old) . ' → ' . self::show($new);
         }
 
         return $parts ? implode('; ', $parts) : 'no changes';

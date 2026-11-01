@@ -65,30 +65,89 @@ var RECEIPT_CSS = [
     '.printed { margin-top: 18px; font-size: 10.5px; color: #5b6b62; }',
 ].join('\n');
 
-var AGREEMENT_CSS = [
+var MEMBERSHIP_CSS = [
     '@page { size: portrait; margin: 0; }',
     '* { box-sizing: border-box; }',
-    'body { margin: 0; padding: 0.65in 0.9in; background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif; font-size: 12pt; line-height: 1.5; }',
-    'p { margin: 0 0 11px; }',
-    'ol { margin: 0 0 13px; padding-left: 24px; }',
-    'li { margin-bottom: 5px; }',
-    'strong { overflow-wrap: anywhere; }',
-    '.rg-paper-head { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px solid #111; text-align: center; }',
-    '.rg-paper-title { margin: 0; font-size: 15pt; font-weight: 700; letter-spacing: 0.08em; }',
-    '.rg-paper-sub { margin: 4px 0 0; font-size: 11.5pt; }',
-    '.rg-paper-date { text-align: right; }',
-    '.rg-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 60px; break-inside: avoid; }',
+    'body { margin: 0; background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif; }',
+    '.page { padding: 0.45in 0.7in 0.25in; font-size: 10pt; line-height: 1.32; break-after: page; }',
+    '.page:last-child { break-after: auto; }',
+    '.title { margin: 0 0 12px; font-size: 12.5pt; font-weight: 700; text-align: center; }',
+    '.pledge { margin: 0; text-indent: 36px; }',
+    '.sign { width: 3in; margin: 20px 0 8px auto; border-top: 1px solid #111; padding-top: 3px; text-align: center; }',
+    '.ln { display: flex; gap: 12px; margin-top: 5px; }',
+    '.f { display: flex; flex: 1; gap: 5px; min-width: 0; align-items: flex-end; }',
+    '.f b { flex: none; font-weight: 400; }',
+    '.f span { flex: 1; min-width: 12px; min-height: 16px; padding: 0 3px; border-bottom: 1px solid #111; font-weight: 700; overflow-wrap: anywhere; }',
+    '.f.short { flex: 0 0 26%; }',
+    'table { width: 100%; margin-top: 3px; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; line-height: 1.2; }',
+    'th:last-child { width: 24%; }',
+    '.tcap { margin-top: 8px; }',
+    'th, td { height: 19px; padding: 1px 3px; border: 1px solid #111; font-weight: 400; text-align: center; overflow-wrap: anywhere; }',
+    '.boxes { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; margin-top: 7px; }',
+    '.boxes b { flex: 0 0 1.45in; font-weight: 400; }',
+    '.box { display: inline-block; width: 13px; height: 13px; margin-right: 5px; border: 1px solid #111; font: 700 11px/12px Arial, sans-serif; text-align: center; vertical-align: -2px; }',
+    '.head { margin-top: 8px; font-weight: 700; }',
+    '.approve { margin: 12px 0 0; text-indent: 36px; font-weight: 700; }',
+    '.role { width: 4.6in; margin: 20px auto 0; border-top: 1px solid #111; padding-top: 3px; font-weight: 700; text-align: center; }',
+    '.rg-paper { font-size: 10.5pt; line-height: 1.38; }',
+    '.rg-paper p { margin: 0 0 9px; }',
+    '.rg-paper ol { margin: 0 0 11px; padding-left: 24px; }',
+    '.rg-paper li { margin-bottom: 4px; }',
+    '.rg-paper strong { overflow-wrap: anywhere; }',
+    '.rg-paper-head { margin-bottom: 8px; text-align: center; }',
+    '.rg-paper-title { margin: 0; font-size: 12.5pt; font-weight: 700; }',
+    '.rg-paper-date { width: 2in; margin: 0 0 10px auto; text-align: center; }',
+    '.rg-paper-date-line { display: block; height: 20px; border-bottom: 1px solid #111; }',
+    '.rg-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 22px; break-inside: avoid; }',
     '.rg-signature { min-width: 0; text-align: center; }',
-    '.rg-signature-line { margin-bottom: 6px; border-bottom: 1.5px solid #111; }',
-    '.rg-signature-role { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }',
-    '.rg-signature-name { font-size: 11.5pt; font-weight: 700; overflow-wrap: anywhere; }',
+    '.rg-signature-line { margin-bottom: 4px; border-bottom: 1px solid #111; }',
+    '.rg-paper .rg-paper-consent { margin: 16px 0 0; }',
 ].join('\n');
 
-// Prints the agreement as it stands on the page, ready for signing. Its text is already escaped, since it comes
-// from the page's own elements.
-function printAgreement(paper) {
-    printHtmlInPopup('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Kasugtanan sa Pagpamiembro</title>'
-        + '<style>' + AGREEMENT_CSS + '</style></head><body>' + paper.outerHTML + '</body></html>', 'width=820,height=900');
+// Both pages of the paper membership form, filled in with what has been typed so far, ready for signing.
+// paper is the agreement already on the page; its text comes from the page's own elements, so it is already escaped.
+function printMembershipForm(d, paper) {
+    var f = function (label, value, cls) {
+        return '<div class="f' + (cls ? ' ' + cls : '') + '"><b>' + label + '</b><span>' + printEsc(value) + '</span></div>';
+    };
+    var box = function (on, label) {
+        return '<span><span class="box">' + (on ? '&#10003;' : '') + '</span>' + label + '</span>';
+    };
+    var total = function (key) {
+        var sum = d.land.reduce(function (all, row) { return all + (parseFloat(row[key]) || 0); }, 0);
+        return sum ? String(Math.round(sum * 100) / 100) : '';
+    };
+    var rows = d.land.map(function (row) {
+        return '<tr>' + ['ia_name', 'sector_no', 'turnout_no', 'lot_no', 'area', 'irrigated', 'not_irrigated', 'reason'].map(function (key) {
+            return '<td>' + printEsc(row[key]) + '</td>';
+        }).join('') + '</tr>';
+    }).join('');
+    var tenurial = ['Tag-iya', 'Agsador', 'Ariendador', 'Porsientador', 'Amortizing Owner'];
+    var application = '<section class="page"><h1 class="title">APLIKASYON SA PAGPAMIEMBRO</h1>'
+        + '<p class="pledge">Ako buot magpasakop bilang katapo sang <strong>' + (printEsc(d.ia_name) || '_______________') + '</strong> Irrigators&rsquo; Association, Inc nagapasugot nga magtuman sing hugot sa mga regulasyon/polisa, Kasugtanan sa Pagpamiembro, Artikulo sang Pag-ulolupod, Kasuguan (By laws) kag mga pamat-od nga ginkasugtan sang bug-os nga katapo sang asosasyon</p>'
+        + '<div class="sign">Pirma sang Aplikante/Mangunguma</div>'
+        + '<div class="ln">' + f('Ngalan sang Mangunguma:', d.name) + '</div>'
+        + '<div class="ln">' + f('Posisyon sa IA:', d.position_in_ia) + '</div>'
+        + '<div class="ln">' + f('Puloy-an (Address):', d.address) + '</div>'
+        + '<div class="ln">' + f('Duog nga Natawhan:', d.birthplace) + f('Petsa:', d.date_of_birth) + '</div>'
+        + '<div class="ln">' + f('Edad:', d.age, 'short') + f('Estado:', d.civil_status) + f('Trabaho:', d.occupation) + '</div>'
+        + '<div class="ln">' + f('Edukasyon:', d.education) + '</div>'
+        + '<div class="ln">' + f('Ngalan sang Asawa:', d.spouse_name) + f('Edad:', d.spouse_age, 'short') + f('Pila ang Kabataan:', d.num_children, 'short') + '</div>'
+        + '<div class="ln">' + f('Palangitan-an magluwas sa pagpanguma:', d.other_livelihood) + '</div>'
+        + '<div class="tcap">Listahan sang duta nga gina-uma:</div><table><thead><tr><th>Ngalan sang IA</th><th>TSAG/ Sector No.</th><th>Turn-out No. nga Ginakuhaan sang Tubig</th><th>Lot No.</th><th>Kalaparon sang lote</th><th>Kalaparon sang lote nga mairigahan</th><th>Kalaparon sang lote nga indi mairigahan</th><th>Rason ngaa indi mairigahan</th></tr></thead>'
+        + '<tbody>' + rows + '<tr><td colspan="4" style="text-align:left">Total</td><td>' + total('area') + '</td><td>' + total('irrigated') + '</td><td>' + total('not_irrigated') + '</td><td></td></tr></tbody></table>'
+        + '<div class="boxes"><b>Sahi sang Pagpanguma:</b>' + box(d.sahi_aktwal, 'Aktwal nga nagapanguma') + box(d.sahi_ginasuhulan, 'May ginasuhulan') + '</div>'
+        + '<div class="boxes"><b>Tenurial Status:</b>' + tenurial.map(function (t) { return box(d.tenurial.indexOf(t) !== -1, t); }).join('') + '</div>'
+        + '<div class="ln">' + f('Others (specify):', d.tenurial_others) + '</div>'
+        + '<div class="ln">' + f('Ngalan sang tag-iya:', d.owner_name) + f('Address:', d.owner_address) + '</div>'
+        + '<div class="head">Membership Fee Payment</div>'
+        + '<div class="ln" style="margin-top:2px">' + f('Amount Paid:', d.membership_fee_paid) + f('Official Receipt No.:', d.receipt_no) + f('Date of Payment:', d.date_of_payment) + '</div>'
+        + '<div class="head">Ginrekomenda ni:</div><div class="role">Chairman, Membership, Education and Training Committee</div>'
+        + '<p class="approve">Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang <strong>' + (printEsc(d.ia_name) || '_______________') + '</strong> Irrigators&rsquo; Association, Inc. sa ila miting nga ginhiwat sang _______________, 20____.</p>'
+        + '</section>';
+    printHtmlInPopup('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Aplikasyon kag Kasugtanan sa Pagpamiembro</title>'
+        + '<style>' + MEMBERSHIP_CSS + '</style></head><body>' + application
+        + '<section class="page">' + paper.outerHTML + '</section></body></html>', 'width=840,height=920');
 }
 
 // data: receipt_no, invoice_no, farmer_name, farmer_id, irrigation_area, contribution_date, cropping_season,

@@ -16,7 +16,7 @@ class FarmerImport extends CsvImport
     // name, irrigation_area and contact are required; the rest may be left blank.
     public static function columns(): array
     {
-        return array_merge(['farmer_id'], FarmerHelper::PROFILE_FIELDS, ['status']);
+        return array_merge(['farmer_id'], array_values(array_diff(FarmerHelper::PROFILE_FIELDS, ['land_parcels'])), ['status']);
     }
 
     protected function rules(): array

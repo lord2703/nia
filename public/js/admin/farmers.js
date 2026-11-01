@@ -18,6 +18,24 @@ function switchTab(tabId, btn) {
 }
 
 // ── View / edit modals ────────────────────────────────────────
+function farmersSahi(f) {
+    return [f.sahi_aktwal ? 'Aktwal nga nagapanguma' : '', f.sahi_ginasuhulan ? 'May ginasuhulan' : ''].filter(Boolean).join(', ');
+}
+
+function farmersLandHtml(rows) {
+    if (!rows || !rows.length) return '';
+    var head = ['Ngalan sang IA', 'TSAG/ Sector No.', 'Turn-out No.', 'Lot No.', 'Kalaparon sang lote', 'Mairigahan', 'Indi mairigahan', 'Rason'];
+    var keys = ['ia_name', 'sector_no', 'turnout_no', 'lot_no', 'area', 'irrigated', 'not_irrigated', 'reason'];
+    return '<div style="padding:0 24px 20px;overflow-x:auto;"><div style="font-size:11px;font-weight:700;color:#566566;margin-bottom:6px;">Listahan sang duta nga gina-uma</div>'
+        + '<table style="width:100%;min-width:620px;border-collapse:collapse;font-size:12px;"><thead><tr>'
+        + head.map(function (h) { return '<th style="padding:6px;border:1px solid rgba(120,140,130,.45);text-align:left;">' + h + '</th>'; }).join('')
+        + '</tr></thead><tbody>'
+        + rows.map(function (row) {
+            return '<tr>' + keys.map(function (k) { return '<td style="padding:6px;border:1px solid rgba(120,140,130,.45);">' + farmersEsc(row[k] || '') + '</td>'; }).join('') + '</tr>';
+        }).join('')
+        + '</tbody></table></div>';
+}
+
 function openFarmerView(f) {
     var status = f.status || '—';
     var fields = [
@@ -35,7 +53,11 @@ function openFarmerView(f) {
         ['Birthplace', f.birthplace],
         ['Address', f.address],
         ['Spouse', f.spouse_name],
+        ['Edad (Asawa)', f.spouse_age],
         ['No. of Children', f.num_children],
+        ['Posisyon sa IA', f.position_in_ia],
+        ['Palangitan-an magluwas sa pagpanguma', f.other_livelihood],
+        ['Sahi sang Pagpanguma', farmersSahi(f)],
         ['Tenurial Status', f.tenurial_status],
         ['Membership', f.membership_status],
         ['Total Paid', '₱' + Number(f.total_paid || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })],
@@ -47,7 +69,7 @@ function openFarmerView(f) {
     });
     html += '<div><span style="font-size:11px;font-weight:700;color:#566566;display:block;">Status</span>'
         + '<span class="status-badge ' + farmersEsc(status.toLowerCase()) + '">' + farmersEsc(status) + '</span></div>';
-    document.getElementById('viewFarmerBody').innerHTML = html + '</div>';
+    document.getElementById('viewFarmerBody').innerHTML = html + '</div>' + farmersLandHtml(f.land_parcels);
     document.getElementById('viewFarmerModal')?.classList.add('active');
 }
 
@@ -75,6 +97,18 @@ function openFarmerEdit(f) {
     set('ef_crop_type', f.crop_type);
     set('ef_status', f.status);
     set('ef_civil_status', f.civil_status);
+    set('ef_position', f.position_in_ia);
+    set('ef_spouse_age', f.spouse_age);
+    set('ef_livelihood', f.other_livelihood);
+    document.getElementById('ef_sahi_aktwal').checked = !!f.sahi_aktwal;
+    document.getElementById('ef_sahi_ginasuhulan').checked = !!f.sahi_ginasuhulan;
+
+    var landRows = f.land_parcels || [];
+    document.querySelectorAll('#ef_land input').forEach(function (input) {
+        var match = /land_parcels\[(\d+)\]\[(\w+)\]/.exec(input.name);
+        input.value = (landRows[match[1]] && landRows[match[1]][match[2]]) || '';
+    });
+    RegisterForm.landTotals(document.querySelector('#ef_land [data-land-table]'));
 
     // The area list only holds active areas; a farmer in a deactivated area keeps theirs.
     var area = document.getElementById('ef_area');
@@ -131,7 +165,11 @@ function openViewRegForm(reg) {
         + fld('Occupation', reg.occupation)
         + fld('Education', reg.education)
         + fld('Spouse', reg.spouse_name)
+        + fld('Edad (Asawa)', reg.spouse_age)
         + fld('No. of Children', reg.num_children)
+        + fld('Posisyon sa IA', reg.position_in_ia)
+        + fld('Palangitan-an magluwas sa pagpanguma', reg.other_livelihood)
+        + fld('Sahi sang Pagpanguma', farmersSahi(reg))
         + fld('Address', reg.address)
         + fld('Irrigation Area', reg.irrigation_area)
         + fld('Farm Size', reg.farm_size ? reg.farm_size + ' ha' : null)
@@ -143,7 +181,7 @@ function openViewRegForm(reg) {
         + fld('Receipt No.', reg.receipt_no)
         + fld('Date of Payment', reg.date_of_payment)
         + fld('Review Note', reg.review_note)
-        + '</div></div>';
+        + '</div>' + farmersLandHtml(reg.land_parcels) + '</div>';
     document.getElementById('viewRegFormModal')?.classList.add('active');
 }
 

@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 // so it is refused here with 400 instead of reaching code that expects text.
 class RejectUnexpectedArrays
 {
-    // Checkbox groups: tenurial status on the registration forms, collector areas on Users.
-    const ARRAY_FIELDS = ['tenurial_status', 'areas'];
+    // Checkbox groups: tenurial status on the registration forms, collector areas on Users. The land table is
+    // the one list of rows.
+    const ARRAY_FIELDS = ['tenurial_status', 'areas', 'land_parcels'];
+    const ROW_FIELDS = ['land_parcels'];
 
     public function handle(Request $request, Closure $next)
     {
@@ -21,7 +23,7 @@ class RejectUnexpectedArrays
                     ? response()->json(['success' => false, 'message' => 'Invalid request.'], 400)
                     : response('Invalid request.', 400);
             }
-            if (is_array($value) && array_filter($value, 'is_array')) {
+            if (is_array($value) && !in_array($key, self::ROW_FIELDS, true) && array_filter($value, 'is_array')) {
                 return response('Invalid request.', 400);
             }
         }

@@ -59,15 +59,18 @@ class FarmerController extends Controller
             'status' => ['nullable', 'in:Active,Inactive'],
         ], FarmerHelper::registrationMessages());
 
-        $profile = FarmerHelper::profileFromRequest($request);
-        $farmer  = FarmerHelper::createWithNextFarmerId(fn($id) => Farmer::create($profile + [
-            'farmer_id'         => $id,
-            'status'            => $request->input('status') ?: 'Active',
-            'membership_status' => FarmerHelper::membershipStatus($profile['membership_fee_paid']),
-            'total_paid'        => 0,
-        ]));
+        $farmer = FarmerHelper::createWithNextFarmerId(function ($id) use ($request) {
+            $profile = FarmerHelper::profileFromRequest($request);
 
-        FarmerHelper::applyMembershipFee($farmer->farmer_id, $profile['membership_fee_paid'], $profile['receipt_no']);
+            return Farmer::create($profile + [
+                'farmer_id'         => $id,
+                'status'            => $request->input('status') ?: 'Active',
+                'membership_status' => FarmerHelper::membershipStatus($profile['membership_fee_paid']),
+                'total_paid'        => 0,
+            ]);
+        });
+
+        FarmerHelper::applyMembershipFee($farmer->farmer_id, $farmer->membership_fee_paid, $farmer->receipt_no);
 
         AuditHelper::log('Add Farmer', 'Farmers',
             "Registered new farmer: {$farmer->name} (ID: {$farmer->farmer_id}, Area: {$farmer->irrigation_area})",
@@ -95,6 +98,12 @@ class FarmerController extends Controller
             'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'receipt_no'          => ['nullable', 'string', 'max:50'],
             'date_of_payment'     => ['nullable', 'date'],
+            'position_in_ia'      => ['nullable', 'string', 'max:100'],
+            'spouse_age'          => ['nullable', 'integer', 'min:0', 'max:150'],
+            'other_livelihood'    => ['nullable', 'string', 'max:150'],
+            'sahi_aktwal'         => ['nullable', 'boolean'],
+            'sahi_ginasuhulan'    => ['nullable', 'boolean'],
+            ...FarmerHelper::landRules(),
         ], FarmerHelper::registrationMessages());
 
         // Only columns present in the Edit Farmer modal are written, so fields the
@@ -103,6 +112,7 @@ class FarmerController extends Controller
             'name', 'irrigation_area', 'contact', 'email', 'date_of_birth', 'address', 'farm_size',
             'crop_type', 'status', 'total_paid', 'notes', 'civil_status', 'occupation', 'spouse_name',
             'num_children', 'tenurial_status', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
+            'position_in_ia', 'spouse_age', 'other_livelihood',
         ];
         $updateData = [];
         foreach ($editable as $field) {
@@ -111,10 +121,14 @@ class FarmerController extends Controller
             }
         }
         $updateData['total_paid'] = $updateData['total_paid'] ?? 0;
+        $updateData['sahi_aktwal'] = $request->boolean('sahi_aktwal');
+        $updateData['sahi_ginasuhulan'] = $request->boolean('sahi_ginasuhulan');
+        $updateData['land_parcels'] = FarmerHelper::landParcels($request->input('land_parcels'));
 
         // The Spouse field is disabled (and not submitted) when civil status is Single.
         if (in_array($request->input('civil_status'), [null, '', 'Single'], true)) {
             $updateData['spouse_name'] = null;
+            $updateData['spouse_age'] = null;
         }
 
         // Entering a fee marks the membership Paid; leaving it blank keeps the current status.

@@ -4,8 +4,8 @@
     $labels = [
         'farmer_id' => 'Farmer ID', 'name' => 'Full name', 'irrigation_area' => 'Irrigation area', 'contact' => 'Contact number',
         'email' => 'Email', 'date_of_birth' => 'Date of birth', 'birthplace' => 'Place of birth', 'address' => 'Address',
-        'civil_status' => 'Civil status', 'spouse_name' => 'Spouse', 'num_children' => 'Number of children',
-        'occupation' => 'Occupation', 'education' => 'Education', 'farm_size' => 'Farm size (ha)', 'crop_type' => 'Crop type',
+        'civil_status' => 'Civil status', 'spouse_name' => 'Spouse', 'spouse_age' => "Spouse's age", 'num_children' => 'Number of children',
+        'occupation' => 'Occupation', 'other_livelihood' => 'Palangitan-an magluwas sa pagpanguma', 'education' => 'Education', 'farm_size' => 'Farm size (ha)', 'crop_type' => 'Crop type',
         'tenurial_status' => 'Tenurial status', 'position_in_ia' => 'Position in IA', 'owner_name' => 'Land owner',
         'owner_address' => "Land owner's address", 'membership_fee_paid' => 'Membership fee paid', 'receipt_no' => 'Membership receipt no.',
         'date_of_payment' => 'Membership fee date', 'membership_status' => 'Membership status', 'status' => 'Account status',
@@ -133,6 +133,10 @@
     <table class="fields">
         @foreach($labels as $column => $label)
             <tr><th scope="row">{{ $label }}</th><td>{{ $farmer->{$column} ?? '—' }}</td></tr>
+        @endforeach
+        <tr><th scope="row">Sahi sang Pagpanguma</th><td>{{ collect([$farmer->sahi_aktwal ? 'Aktwal nga nagapanguma' : null, $farmer->sahi_ginasuhulan ? 'May ginasuhulan' : null])->filter()->implode(', ') ?: '—' }}</td></tr>
+        @foreach($farmer->land_parcels ?? [] as $parcel)
+            <tr><th scope="row">Land {{ $loop->iteration }}</th><td>{{ collect(['IA' => $parcel['ia_name'] ?? null, 'TSAG/Sector' => $parcel['sector_no'] ?? null, 'Turn-out' => $parcel['turnout_no'] ?? null, 'Lot' => $parcel['lot_no'] ?? null, 'Size' => $parcel['area'] ?? null, 'Irrigated' => $parcel['irrigated'] ?? null, 'Not irrigated' => $parcel['not_irrigated'] ?? null, 'Reason' => $parcel['reason'] ?? null])->filter()->map(fn ($value, $label) => "$label: $value")->implode('; ') }}</td></tr>
         @endforeach
         <tr><th scope="row">Registered</th><td>{{ DateHelper::local($farmer->created_at)?->format('F d, Y') ?? '—' }}</td></tr>
         <tr><th scope="row">Privacy consent</th><td>{{ $farmer->privacy_consent_at ? 'Given online on ' . DateHelper::local($farmer->privacy_consent_at)->format('F d, Y g:i A') : 'On the signed paper membership form' }}</td></tr>

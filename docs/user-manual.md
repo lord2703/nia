@@ -100,7 +100,7 @@ If an overdue entry was a mistake (for example, recorded twice), click **Void** 
 
 1. Open **Farmers → Register Farmer**. The form opens on its own page.
 2. Copy the details from the farmer's signed paper form. What you type is kept if the page is refreshed; **Cancel** asks before clearing it.
-3. On step 2, click **Print** if the farmer still needs to sign the agreement. Then tick the box confirming the farmer signed the paper form, which includes agreeing to the Privacy Notice.
+3. On step 2, click **Print** if the farmer still needs to sign. It prints both pages of the membership form, filled in with what you typed. Then tick the box confirming the farmer signed the paper form, which includes agreeing to the Privacy Notice.
 4. Click **Submit for Review**. It appears under **My Submissions** until an admin approves or rejects it.
 
 ![Farmers](screenshots/collector-farmers.jpg)

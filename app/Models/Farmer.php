@@ -16,6 +16,12 @@ class Farmer extends Model
         'farmer_id', 'status', 'membership_status', 'total_paid', 'privacy_consent_at',
     ];
 
+    protected $casts = [
+        'land_parcels'     => 'array',
+        'sahi_aktwal'      => 'boolean',
+        'sahi_ginasuhulan' => 'boolean',
+    ];
+
     public function contributions()
     {
         return $this->hasMany(Contribution::class, 'farmer_id', 'farmer_id');

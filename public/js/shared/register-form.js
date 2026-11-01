@@ -10,7 +10,6 @@
 var RegisterForm = (function () {
     var active = null; // { form, root, key }
     var BLANK = '_______________';
-    var MONTHS = ['Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre'];
 
     // ── Draft ──
     // Never stored: the CSRF token, read-only numbers (Farmer ID, receipt), the spam trap and the consent box,
@@ -85,15 +84,30 @@ var RegisterForm = (function () {
         return el && el.value ? el.value.trim() : '';
     }
 
+    function areaName(code) {
+        try {
+            return JSON.parse(active.form.dataset.areaNames || '{}')[code] || code;
+        } catch (e) {
+            return code;
+        }
+    }
+
+    // The next number shows only once a fee is entered; the server decides the real one when saving.
+    function receiptPreview() {
+        var preview = parseFloat(value('membership_fee_paid')) > 0 ? active.form.dataset.nextReceipt || '' : '';
+        var field = active.form.elements.receipt_no;
+        if (field) field.value = preview;
+        return preview;
+    }
+
     function refreshDetails() {
         var area = value('irrigation_area');
-        var today = new Date();
         var details = {
             name: value('name'),
             address: value('address'),
             area: area,
-            area_ia: area ? area + " Irrigators' Association, Inc." : '',
-            date: today.getDate() + ' sang ' + MONTHS[today.getMonth()] + ', ' + today.getFullYear(),
+            ia_name: areaName(area),
+            receipt: receiptPreview(),
         };
         active.root.querySelectorAll('[data-fill]').forEach(function (el) {
             var empty = el.dataset.fillEmpty !== undefined ? el.dataset.fillEmpty : BLANK;
@@ -113,10 +127,15 @@ var RegisterForm = (function () {
     function applySpouseState() {
         var status = active.form.elements.civil_status;
         var spouse = active.form.elements.spouse_name;
+        var spouseAge = active.form.elements.spouse_age;
         if (!status || !spouse) return;
         var single = status.value === 'Single' || status.value === '';
         spouse.disabled = single;
         if (single) spouse.value = '';
+        if (spouseAge) {
+            spouseAge.disabled = single;
+            if (single) spouseAge.value = '';
+        }
         spouse.placeholder = single ? 'N/A — not applicable for Single' : 'Spouse full name';
     }
 
@@ -264,6 +283,7 @@ var RegisterForm = (function () {
         if (form.dataset.hasErrors !== '1') restore();
         applySpouseState();
         refreshDetails();
+        active.root.querySelectorAll('[data-land-table]').forEach(landTotals);
 
         form.addEventListener('input', function (e) {
             refreshDetails();
@@ -295,8 +315,53 @@ var RegisterForm = (function () {
 
     function printPaper() {
         var paper = active && active.root.querySelector('.rg-paper');
-        if (paper) printAgreement(paper);
+        if (!paper) return;
+        var form = active.form;
+        var checked = function (name) { return !!(form.elements[name] && form.elements[name].checked); };
+        var land = [];
+        form.querySelectorAll('[data-land-table] tbody tr').forEach(function (row) {
+            var cells = {};
+            row.querySelectorAll('input').forEach(function (input) {
+                cells[input.name.replace(/^.*\[(\w+)\]$/, '$1')] = input.value.trim();
+            });
+            land.push(cells);
+        });
+        var details = {
+            ia_name: areaName(value('irrigation_area')), land: land,
+            sahi_aktwal: checked('sahi_aktwal'), sahi_ginasuhulan: checked('sahi_ginasuhulan'),
+            tenurial: Array.prototype.filter.call(form.querySelectorAll('input[name="tenurial_status[]"]:checked'), Boolean)
+                .map(function (el) { return el.value; }),
+        };
+        ['name', 'position_in_ia', 'address', 'birthplace', 'date_of_birth', 'age', 'civil_status', 'occupation', 'education',
+            'spouse_name', 'spouse_age', 'num_children', 'other_livelihood', 'tenurial_others', 'owner_name', 'owner_address',
+            'membership_fee_paid', 'receipt_no', 'date_of_payment'].forEach(function (name) { details[name] = value(name); });
+        printMembershipForm(details, paper);
     }
 
-    return { next: next, back: back, cancel: cancel, print: printPaper };
+    // Adds up a land table's size columns, and fills an empty Farm Size from the first of them.
+    function landTotals(table) {
+        var totals = {};
+        table.querySelectorAll('[data-land-size]').forEach(function (input) {
+            var key = input.dataset.landSize;
+            totals[key] = (totals[key] || 0) + (parseFloat(input.value) || 0);
+        });
+        table.querySelectorAll('[data-land-total]').forEach(function (cell) {
+            var total = totals[cell.dataset.landTotal];
+            cell.textContent = total ? String(Math.round(total * 100) / 100) : '';
+        });
+        var farmSize = table.closest('form') && table.closest('form').elements.farm_size;
+        if (farmSize && table.closest('[data-register-form]') && (!farmSize.value || farmSize.dataset.fromLand)) {
+            farmSize.value = totals.area ? String(Math.round(totals.area * 100) / 100) : '';
+            farmSize.dataset.fromLand = '1';
+        }
+    }
+
+    document.addEventListener('input', function (e) {
+        if (!e.target.closest) return;
+        if (e.target.name === 'farm_size') delete e.target.dataset.fromLand;
+        var table = e.target.closest('[data-land-table]');
+        if (table) landTotals(table);
+    }, true);
+
+    return { next: next, back: back, cancel: cancel, print: printPaper, landTotals: landTotals };
 })();

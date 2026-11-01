@@ -332,6 +332,25 @@
                 <div class="form-group"><label for="ef_date_pay">Date of Payment</label><input type="date" name="date_of_payment" id="ef_date_pay" autocomplete="off"></div>
             </div>
             <div class="form-row">
+                <div class="form-group"><label for="ef_position">Posisyon sa IA</label><input type="text" name="position_in_ia" id="ef_position" maxlength="100" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_spouse_age">Edad (Asawa)</label><input type="number" name="spouse_age" id="ef_spouse_age" min="0" max="150" autocomplete="off"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group full-width"><label for="ef_livelihood">Palangitan-an magluwas sa pagpanguma</label><input type="text" name="other_livelihood" id="ef_livelihood" maxlength="150" autocomplete="off"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label>Sahi sang Pagpanguma</label>
+                    <div style="display:flex;gap:18px;flex-wrap:wrap;">
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;"><input type="checkbox" name="sahi_aktwal" id="ef_sahi_aktwal" value="1" style="width:auto;"> Aktwal nga nagapanguma</label>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;"><input type="checkbox" name="sahi_ginasuhulan" id="ef_sahi_ginasuhulan" value="1" style="width:auto;"> May ginasuhulan</label>
+                    </div>
+                </div>
+            </div>
+            <div id="ef_land" style="margin-bottom:16px;">
+                @include('partials.registration.land-table')
+            </div>
+            <div class="form-row">
                 <div class="form-group full-width"><label for="ef_notes">Notes</label><textarea name="notes" id="ef_notes" rows="2"></textarea></div>
             </div>
             <div class="modal-footer">

@@ -20,8 +20,8 @@ For BFIA officers and the Data Protection Officer (DPO). It describes what perso
 | Name, Farmer ID, irrigation area | Farmers | Membership, contribution records | Staff; **public "Check Status" search** |
 | Contribution dates, receipt numbers, amounts, status | Farmers | Payment records | Staff; **public "Check Status" search** |
 | Address, contact number, email | Farmers | Contact, notices | Staff only |
-| Date and place of birth, civil status, spouse, children, education, occupation | Farmers | Membership form | Staff only. *Age, marital status and education count as **sensitive personal information** under RA 10173 Sec. 3(l).* |
-| Farm size, crop, tenurial status, land owner name and address | Farmers | Rates and membership | Staff only |
+| Date and place of birth, civil status, spouse and spouse's age, children, education, occupation, other livelihood | Farmers | Membership form | Staff only. *Age, marital status and education count as **sensitive personal information** under RA 10173 Sec. 3(l).* |
+| Farm size, crop, land table (lots, sizes, irrigation), how the farmer farms, tenurial status, land owner name and address, position in the IA | Farmers | Rates and membership | Staff only |
 | Consent date (`privacy_consent_at`) | Farmers | Proof of consent | Staff (shown on the Personal data record) |
 | Username, name, email, sign-in times, IP address | Staff | Accounts, security | Admins |
 | Audit trail | Staff actions | Accountability | Admins |

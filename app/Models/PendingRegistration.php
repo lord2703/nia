@@ -15,6 +15,12 @@ class PendingRegistration extends Model
         'reviewed_by', 'reviewed_at', 'review_status', 'review_note',
     ];
 
+    protected $casts = [
+        'land_parcels'     => 'array',
+        'sahi_aktwal'      => 'boolean',
+        'sahi_ginasuhulan' => 'boolean',
+    ];
+
     public function submittedBy()
     {
         return $this->belongsTo(AdminUser::class, 'submitted_by');
