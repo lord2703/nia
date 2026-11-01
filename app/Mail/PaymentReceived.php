@@ -7,7 +7,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Sent by App\Observers\ContributionObserver; body in resources/views/emails/payment-received.blade.php.
 class PaymentReceived extends Mailable
 {
     use Queueable, SerializesModels;

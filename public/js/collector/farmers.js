@@ -1,4 +1,4 @@
-// Collector Farmers page (collector/farmers.blade.php): All Farmers / My Submissions tabs.
+// Collector Farmers page: All Farmers / My Submissions tabs.
 
 function collFarmersCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');

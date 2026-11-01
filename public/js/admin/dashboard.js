@@ -1,4 +1,4 @@
-// Admin dashboard charts and delinquent table (resources/views/admin/dashboard.blade.php).
+// Admin dashboard charts and delinquent table.
 // Chart data is JSON in #dashboardPageData, built by Admin\DashboardController::index();
 // it is re-read on "page:loaded" after navigate.js swaps the page in.
 function initDashboardPageData() {

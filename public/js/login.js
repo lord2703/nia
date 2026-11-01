@@ -1,4 +1,4 @@
-// Staff sign-in pages (resources/views/auth/layout.blade.php): login, forgot password, reset password.
+// Staff sign-in pages: login, forgot password, reset password.
 
 // Show/hide toggle next to each password field.
 document.querySelectorAll('.pw-toggle').forEach(function (btn) {

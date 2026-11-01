@@ -1,6 +1,3 @@
-// Loaded by layouts/admin.blade.php and layouts/collector.blade.php for the printable receipt
-// (admin/contributions.js printViewContribution and printAddPreview, collector/layout.js collectorPrintReceipt).
-
 // Logo for printed headers, from the same public/images file the sidebar uses.
 function printLogoUrl() {
     return document.body.dataset.baseUrl.replace(/\/+$/, '') + '/images/nia-logo.png';

@@ -1,4 +1,4 @@
-// Topbar notification bell for both layouts (layouts/admin.blade.php and layouts/collector.blade.php).
+// Topbar notification bell for both layouts.
 // Endpoints come from <body data-notif-url> (Admin\NotificationController or Collector\NotificationController),
 // built with url() so they also work when the site is hosted in a subfolder.
 

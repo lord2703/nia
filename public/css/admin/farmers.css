@@ -645,7 +645,7 @@ html.dark-mode .btn-filter {
     border-color: #5dade2;
 }
 
-/* Card wrapper for the Farmers tab bar and table (admin/farmers.blade.php) */
+/* Card wrapper for the Farmers tab bar and table */
 .farmers-card {
     background: rgba(255, 255, 255, 0.97);
     border-radius: 14px;

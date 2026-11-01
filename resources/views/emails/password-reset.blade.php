@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\PasswordResetLink from Auth\PasswordResetController::sendLink. --}}
 @extends('emails.layout', ['theme' => 'green', 'badge' => 'Password Reset'])
 
 @section('content')

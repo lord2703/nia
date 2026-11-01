@@ -1,5 +1,3 @@
-// public/js/admin/users.js
-
 // ── Tab switching ─────────────────────────────────────────────
 function switchUsersTab(paneId, btn) {
     document.querySelectorAll('.users-tab-pane').forEach(function (p) { p.classList.remove('active'); });

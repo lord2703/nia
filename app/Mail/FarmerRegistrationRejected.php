@@ -7,7 +7,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Sent by Admin\FarmerController::reject(); body in resources/views/emails/farmer-registration-rejected.blade.php.
 class FarmerRegistrationRejected extends Mailable
 {
     use Queueable, SerializesModels;

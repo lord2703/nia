@@ -153,7 +153,7 @@
         </div>
     </div>
 
-    {{-- GCash QR Code: uploaded by uploadGcashQr() in settings.js, shown in admin Contributions and collector Record Payment --}}
+    {{-- GCash QR Code --}}
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">GCash Payment QR Code</h3>
@@ -187,7 +187,7 @@
     </div>
 
     <div class="settings-pane" id="settingsPane-areas" role="tabpanel" aria-labelledby="settingsTab-areas" tabindex="0" @if($activeTab !== 'areas') hidden @endif>
-    {{-- Irrigation Areas: listed and edited through the settings.areas.* routes by settings.js --}}
+    {{-- Irrigation Areas --}}
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">Irrigation Areas</h3>
@@ -221,7 +221,7 @@
     </div>
 
     <div class="settings-pane" id="settingsPane-security" role="tabpanel" aria-labelledby="settingsTab-security" tabindex="0" @if($activeTab !== 'security') hidden @endif>
-    {{-- Security: used by LoginController (attempt limit) and EnforcesSessionTimeout (idle sign-out) --}}
+    {{-- Security --}}
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">Security</h3>

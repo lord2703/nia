@@ -1,4 +1,4 @@
-{{-- Printable personal data record; opened in a new tab by Admin\FarmerController::dataRecord(). --}}
+{{-- Printable personal data record. --}}
 @php
     use App\Helpers\DateHelper;
     $labels = [

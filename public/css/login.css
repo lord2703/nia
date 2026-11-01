@@ -1,7 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/login.css
-
-Staff sign-in pages (auth/layout.blade.php): login, forgot password,
+Staff sign-in pages: login, forgot password,
 reset password. The farm photo on one side, the form on the other; on
 phones the photo becomes a band on top. The photo is only darkened where
 text sits, so the sun and the sky stay clear.

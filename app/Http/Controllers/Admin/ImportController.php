@@ -10,7 +10,7 @@ use App\Imports\FarmerImport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
-// "Import CSV" on the admin Farmers and Contributions pages (partials/import-dialog.blade.php).
+// "Import CSV" on the admin Farmers and Contributions pages.
 // "Check File" only validates; "Import" saves when every row is valid.
 class ImportController extends Controller
 {

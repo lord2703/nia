@@ -1,7 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/collector/farmers.css
-
-Styles for the Farmers page (collector/farmers.blade.php).
+Styles for the Farmers page.
 Shared components are in base.css.
 ══════════════════════════════════════════════════════════════ */
 .notif-item {
@@ -817,7 +815,7 @@ Shared components are in base.css.
     outline-offset: 2px;
 }
 
-/* Farmers page: action buttons, status badge and toolbar (collector/farmers.blade.php) */
+/* Farmers page: action buttons, status badge and toolbar */
 .table-toolbar {
     display: flex;
     align-items: center;

@@ -952,7 +952,7 @@ html.dark-mode .filter-chip-sm.active {
     border-color: transparent;
 }
 
-/* ── Shared components (filter chips, pagination, empty states) used by Farmers, Contributions, Audit, Reports and Users ── */
+/* ── Shared components (filter chips, pagination, empty states) ── */
 html.dark-mode .card-title {
     color: #ecf0f1;
 }
@@ -1558,7 +1558,7 @@ html.dark-mode .form-input {
     color: #b42a1d;
 }
 
-/* ── Dashboard page: quick links, chart and delinquency widgets (admin/dashboard.blade.php, dashboard.js) ── */
+/* ── Dashboard page: quick links, chart and delinquency widgets ── */
 .quick-links-bar {
     display: flex;
     flex-wrap: wrap;
@@ -1791,7 +1791,7 @@ html.dark-mode .form-input {
     font-weight: 600;
 }
 
-/* ── Import CSV button, dialog and result box (partials/import-dialog, partials/import-result) ── */
+/* ── Import CSV button, dialog and result box ── */
 .btn-import {
     display: inline-flex;
     align-items: center;

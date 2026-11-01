@@ -1,4 +1,4 @@
-// Admin Reports page (resources/views/admin/reports.blade.php). Generating posts to ReportController::generate().
+// Admin Reports page. Generating posts to ReportController::generate().
 
 // Local YYYY-MM-DD (toISOString() would give the UTC date).
 function reportsDate(d) {

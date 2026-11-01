@@ -1,8 +1,7 @@
 <?php
 namespace App\Helpers;
 
-// Used by every CSV the system writes (ReportBuilder::csv, Admin\AuditController::export,
-// Collector\ContributionController::export). A cell that starts with = + - @ (or a tab/return) is
+// A cell that starts with = + - @ (or a tab/return) is
 // run as a formula when the file is opened in Excel, so a farmer name like "=HYPERLINK(...)"
 // could do harm. Such cells get a leading apostrophe, which Excel shows as plain text.
 class CsvHelper

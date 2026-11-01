@@ -7,7 +7,7 @@
     display: block !important;
 }
 
-/* ── Users page (admin/users.blade.php) ── */
+/* ── Users page ── */
 .users-top-bar {
     display: flex;
     align-items: center;

@@ -1,9 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/shared/topbar-search.css
-
-Topbar search button and dropdown (partials/topbar-search.blade.php,
-js/shared/search.js). Loaded by layouts/admin and layouts/collector
-before their own stylesheet, which adjusts the button to match
+Topbar search button and dropdown. Has to load before the layout's own
+stylesheet, which adjusts the button to match
 its topbar (admin/dashboard.css also has the dark-mode colours).
 ══════════════════════════════════════════════════════════════ */
 .topbar-search {

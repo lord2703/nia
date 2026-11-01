@@ -7,7 +7,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Sent by Admin\FarmerController::approve(); body in resources/views/emails/farmer-registration-approved.blade.php.
 class FarmerRegistrationApproved extends Mailable
 {
     use Queueable, SerializesModels;

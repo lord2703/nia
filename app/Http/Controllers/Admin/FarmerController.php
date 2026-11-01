@@ -42,7 +42,6 @@ class FarmerController extends Controller
         ));
     }
 
-    // Register New Farmer page (admin/farmer-register.blade.php), opened from Farmers → Add Farmer.
     public function create()
     {
         return view('admin.farmer-register', [
@@ -297,7 +296,7 @@ class FarmerController extends Controller
         return redirect()->route('admin.farmers.index', ['tab' => 'history', 'msg' => 'history_updated']);
     }
 
-    // Shared by approve() and editHistory(); skips creation if the farmer row already exists.
+    // Skips creation if the farmer row already exists.
     private function createFarmerFromRegistration(PendingRegistration $reg): void
     {
         if (Farmer::where('farmer_id', $reg->farmer_id)->exists()) {

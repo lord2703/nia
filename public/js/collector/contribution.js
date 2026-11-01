@@ -1,5 +1,4 @@
-// Collector Contributions page and the Dashboard's Recent Contributions table
-// (collector/contributions.blade.php, collector/dashboard.blade.php).
+// Collector Contributions page and the Dashboard's Recent Contributions table.
 // The receipt markup and pagination helpers live in layout.js.
 
 function collContribCloseModal(id) {

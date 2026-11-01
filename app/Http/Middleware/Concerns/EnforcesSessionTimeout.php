@@ -7,7 +7,7 @@ use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
-// Used by AdminMiddleware and CollectorMiddleware. Signs the user out after the
+// Signs the user out after the
 // "Session Timeout" set on the Settings page passes with no activity.
 trait EnforcesSessionTimeout
 {

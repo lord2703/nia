@@ -1,9 +1,7 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/collector/layout.css
-
 The collector layout shell: sidebar, topbar, notifications,
 mobile toggle, root color variables and base resets.
-Loaded last by layouts/collector.blade.php, so its responsive
+Has to load last, so its responsive
 rules at the bottom of this file override the desktop layout.
 ══════════════════════════════════════════════════════════════ */
 :root {

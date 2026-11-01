@@ -1,4 +1,4 @@
-// Collector Receipts page (collector/receipts.blade.php).
+// Collector Receipts page.
 // The receipt markup and pagination helpers live in layout.js.
 
 function receiptsCloseModal(id) {

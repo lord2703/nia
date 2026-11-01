@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-// Lookups behind the topbar search dropdown (partials/topbar-search, public/js/shared/search.js), shared by
-// Admin\SearchController and Collector\SearchController. Each controller turns the rows into
+// Lookups behind the topbar search dropdown. Each controller turns the rows into
 // {groups: [{label, items: [...]}], all: {label, url}} with links for its own pages.
 trait TopbarSearch
 {

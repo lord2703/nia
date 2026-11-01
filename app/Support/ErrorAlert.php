@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-// Called for every reported exception (bootstrap/app.php → withExceptions). Emails ERROR_ALERT_EMAIL so
+// Called for every reported exception. Emails ERROR_ALERT_EMAIL so
 // problems on the live site are noticed without reading the logs. The same error is sent at most once
 // every 30 minutes, so a broken page cannot flood the inbox.
 class ErrorAlert

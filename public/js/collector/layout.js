@@ -1,4 +1,4 @@
-// Collector layout chrome (layouts/collector.blade.php) and helpers shared by the collector page scripts.
+// Collector layout chrome and helpers for the page scripts.
 
 document.getElementById('mobileMenuToggle')?.addEventListener('click', function () {
     document.getElementById('sidebar')?.classList.toggle('active');
@@ -18,7 +18,7 @@ function collectorEsc(str) {
     });
 }
 
-// Receipt body for the "Official Receipt" modal on Dashboard, Contributions (contribution.js) and Receipts (receipts.js).
+// Receipt body for the "Official Receipt" modal.
 // The modal's Print button prints the receipt shown last.
 var collectorLastReceipt = null;
 

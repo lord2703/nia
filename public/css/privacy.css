@@ -1,5 +1,5 @@
-/* Privacy Notice & Terms of Use page (resources/views/public/privacy.blade.php).
-   Loaded after css/public.css, which has the header, footer and colour tokens. */
+/* Privacy Notice & Terms of Use page.
+   Has to load after css/public.css, which has the header, footer and colour tokens. */
 
 .pv-hero {
     padding: 36px 0 44px;

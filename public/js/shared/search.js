@@ -1,4 +1,4 @@
-// Topbar search dropdown for both layouts (partials/topbar-search.blade.php). Results come from
+// Topbar search dropdown for both layouts. Results come from
 // data-search-url (Admin\SearchController or Collector\SearchController) as
 // {groups: [{label, items: [...]}], all: {label, url}}; the links in them are built by the server.
 (function () {

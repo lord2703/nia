@@ -1,4 +1,4 @@
-// Loading skeletons (css/shared/skeleton.css), shaped like the page that is coming.
+// Loading skeletons, shaped like the page that is coming.
 // Staff pages: boot() shows one in the content area while the page first loads; navigate.js shows one on every switch.
 // Public and sign-in pages: boot('home'|'privacy'|'register'|'auth') covers the window while the page loads, and
 // again when a link leaves for another page, until the browser gets there.

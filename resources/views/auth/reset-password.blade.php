@@ -1,4 +1,3 @@
-{{-- Opened from the link in emails/password-reset.blade.php; handled by Auth\PasswordResetController. --}}
 @extends('auth.layout')
 
 @section('title', 'Reset Password')

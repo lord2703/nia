@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 
-// JSON endpoints polled by public/js/shared/notification.js for the collector topbar bell.
+// JSON endpoints for the collector topbar bell.
 class NotificationController extends Controller
 {
     public function get()

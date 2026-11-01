@@ -6,7 +6,6 @@ use App\Helpers\CsvHelper;
 use App\Helpers\DateHelper;
 use Illuminate\Support\Facades\DB;
 
-// Report data shared by Admin\ReportController (Generate button) and the reports:auto-generate command.
 class ReportBuilder
 {
     // Returns [rows, columns, title] for one of the report ids in ReportController::REPORT_IDS.
@@ -192,7 +191,7 @@ class ReportBuilder
         }
     }
 
-    // CSV text for a built report, used for downloads and the emailed monthly report.
+    // CSV text for a built report.
     public static function csv(string $title, array $columns, array $rows, string $from, string $to, string $area, string $season, string $generatedBy): string
     {
         $out = fopen('php://temp', 'r+');

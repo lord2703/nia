@@ -1,7 +1,7 @@
 <?php
 namespace App\Helpers;
 
-// Used by the @asset Blade directive (AppServiceProvider). Adds the file's modified time to the
+// Adds the file's modified time to the
 // URL so browsers load the new CSS/JS after a deploy instead of a cached copy.
 class AssetHelper
 {

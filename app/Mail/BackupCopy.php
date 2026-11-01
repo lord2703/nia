@@ -6,7 +6,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Weekly off-site copy sent by "php artisan backup:run --email"; body in resources/views/emails/backup-copy.blade.php.
 class BackupCopy extends Mailable
 {
     use Queueable, SerializesModels;

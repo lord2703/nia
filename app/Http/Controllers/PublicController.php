@@ -50,7 +50,7 @@ class PublicController extends Controller
         return SystemSetting::get('public_lookup', 'name') === 'id_contact';
     }
 
-    // Live search behind the homepage search box (public.js fetchSearch()). Off in the private lookup mode,
+    // Live search behind the homepage search box. Off in the private lookup mode,
     // so nobody can list members by typing names.
     public function search(Request $request)
     {
@@ -77,7 +77,7 @@ class PublicController extends Controller
         return response()->json($results);
     }
 
-    // Detail panel shown after picking a search result (public.js loadFarmerDetail()).
+    // Detail panel shown after picking a search result.
     public function farmerDetail(Request $request)
     {
         $fid = trim($request->input('id', ''));

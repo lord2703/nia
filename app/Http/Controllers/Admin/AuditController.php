@@ -57,7 +57,7 @@ class AuditController extends Controller
         ));
     }
 
-    // Called by auditConfirmDelete() in audit.js. Ids are prefixed "a" (audit_logs) or "l" (login_logs).
+    // Ids are prefixed "a" (audit_logs) or "l" (login_logs).
     public function destroy(Request $request)
     {
         $ids    = (string) $request->input('ids', '');

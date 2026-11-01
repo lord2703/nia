@@ -33,7 +33,7 @@ class FarmerHelper
         return 'F' . str_pad($max + 1, 3, '0', STR_PAD_LEFT);
     }
 
-    // Used by the admin, collector and public registration forms. The lock makes two forms
+    // The lock makes two forms
     // submitted at the same moment wait for each other, so they never get the same F### id.
     public static function createWithNextFarmerId(callable $create)
     {
@@ -74,12 +74,12 @@ class FarmerHelper
             'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'receipt_no'          => ['nullable', 'string', 'max:50'],
             'date_of_payment'     => ['nullable', 'date'],
-            // Box from partials/privacy-consent.blade.php; RA 10173 needs consent before the data is stored.
+            // RA 10173 needs consent before the data is stored.
             'privacy_consent'     => ['accepted'],
         ];
     }
 
-    // Rules for the registration forms (partials/registration/form.blade.php): the fields they mark as required.
+    // Rules for the registration forms: the fields they mark as required.
     // $staff = the admin and collector forms, which also require the birthplace from the paper form.
     public static function formRules(bool $staff = false): array
     {

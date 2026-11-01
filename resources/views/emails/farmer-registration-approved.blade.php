@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\FarmerRegistrationApproved from Admin\FarmerController::approve(). --}}
 @extends('emails.layout', ['theme' => 'green', 'badge' => '✓ Registration Approved'])
 
 @section('content')

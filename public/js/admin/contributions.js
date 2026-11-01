@@ -1,4 +1,4 @@
-// Admin Contributions page (resources/views/admin/contributions.blade.php).
+// Admin Contributions page.
 // Filters reload the page with query strings read by Admin\ContributionController::index().
 
 function contributionsEsc(str) {

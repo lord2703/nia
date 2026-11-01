@@ -1,4 +1,4 @@
-{{-- Shared shell for the staff sign-in pages: login.blade.php, auth/forgot-password.blade.php and auth/reset-password.blade.php. --}}
+{{-- Shared shell for the staff sign-in pages. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

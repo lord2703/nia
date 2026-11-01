@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\ErrorAlertMail (App\Support\ErrorAlert) to ERROR_ALERT_EMAIL. --}}
 @extends('emails.layout', ['theme' => 'red', 'badge' => 'Error Alert'])
 
 @section('content')

@@ -1,10 +1,7 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/collector/base.css
-
 Components shared by every collector page: stat cards, tables,
 badges, buttons, modals, forms, filters and pagination.
-Loaded first by layouts/collector.blade.php; the page stylesheets
-and layout.css are loaded after it.
+Has to load before the page stylesheets and layout.css.
 ══════════════════════════════════════════════════════════════ */
 .stats-grid {
     display: grid;

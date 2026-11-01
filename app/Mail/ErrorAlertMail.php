@@ -6,7 +6,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Sent by App\Support\ErrorAlert; body in resources/views/emails/error-alert.blade.php.
 class ErrorAlertMail extends Mailable
 {
     use Queueable, SerializesModels;

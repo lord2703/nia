@@ -55,7 +55,6 @@ class ReportController extends Controller
         ));
     }
 
-    // Posted by the Generate modal and the quick CSV button in reports.js.
     public function generate(Request $request)
     {
         $request->validate([

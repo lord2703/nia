@@ -1,4 +1,4 @@
-// Admin Settings page (resources/views/admin/settings.blade.php). Loaded on every admin page,
+// Admin Settings page. Runs on every admin page,
 // so each function returns early when the Settings elements aren't present.
 
 document.addEventListener('DOMContentLoaded', function () {

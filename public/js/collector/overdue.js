@@ -1,4 +1,4 @@
-// Collector Overdue page (collector/overdue.blade.php). Actions post to Collector\OverdueController.
+// Collector Overdue page. Actions post to Collector\OverdueController.
 
 function overdueCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');

@@ -23,7 +23,6 @@ class RecordController extends Controller
         $today_count  = Contribution::notVoided()->whereBetween('created_at', DateHelper::todayRange())->count();
         $today_amount = Contribution::whereBetween('created_at', DateHelper::todayRange())->where('status', 'Paid')->sum('amount');
 
-        // Same persistent sequences used by admin Contributions and farmer registration.
         $next_receipt = ReceiptHelper::peekNext();
         $next_invoice = InvoiceHelper::peekNext();
 

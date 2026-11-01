@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\FarmerRegistrationRejected from Admin\FarmerController::reject(). --}}
 @extends('emails.layout', ['theme' => 'red', 'badge' => 'Registration Not Approved'])
 
 @section('content')

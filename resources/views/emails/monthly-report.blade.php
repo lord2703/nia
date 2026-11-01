@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\MonthlyReportReady from the reports:auto-generate command (app/Console/Commands/AutoGenerateReports.php). --}}
 @extends('emails.layout', ['theme' => 'green', 'badge' => 'Monthly Report'])
 
 @section('content')

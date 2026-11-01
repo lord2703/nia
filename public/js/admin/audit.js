@@ -1,4 +1,4 @@
-// Admin Audit Trail page (resources/views/admin/audit.blade.php).
+// Admin Audit Trail page.
 var activeModule = 'all';
 
 // Delete/export URLs and the CSRF token come from #auditPageData inside the page content,

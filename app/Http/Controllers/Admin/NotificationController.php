@@ -8,7 +8,7 @@ use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// JSON endpoints polled by public/js/shared/notification.js for the admin topbar bell.
+// JSON endpoints for the admin topbar bell.
 class NotificationController extends Controller
 {
     public function get()

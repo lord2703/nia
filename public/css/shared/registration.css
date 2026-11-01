@@ -1,10 +1,7 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/shared/registration.css
-
-The farmer registration pages: public/register, admin/farmer-register
-and collector/farmer-register (partials/registration/*). Colours are
+The farmer registration pages. Colours are
 tokens on .rg; the admin side's dark mode only changes the tokens.
-The page root's data-step (js/shared/register-form.js) shows one step.
+The page root's data-step shows one step.
 ══════════════════════════════════════════════════════════════ */
 .rg {
     --rg-ink: #0f2a1d;

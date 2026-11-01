@@ -1,4 +1,4 @@
-// Admin Farmers page (resources/views/admin/farmers.blade.php): tabs, filters and the view/edit modals.
+// Admin Farmers page: tabs, filters and the view/edit modals.
 
 function farmersEsc(str) {
     return String(str ?? '').replace(/[&<>"']/g, function (c) {

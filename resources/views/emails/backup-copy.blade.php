@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\BackupCopy from the backup:run --email command (weekly, if switched on in Settings). --}}
 @extends('emails.layout', ['theme' => 'green', 'badge' => 'Weekly Backup'])
 
 @section('content')

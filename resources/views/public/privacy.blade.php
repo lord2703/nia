@@ -1,4 +1,4 @@
-{{-- Privacy Notice and Terms of Use (RA 10173). Linked from the homepage footer and from partials/privacy-consent.blade.php.
+{{-- Privacy Notice and Terms of Use (RA 10173).
      Contact details come from Settings → Organisation Details (PublicController::privacy). --}}
 <!DOCTYPE html>
 <html lang="en">

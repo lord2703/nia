@@ -6,7 +6,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Sent by the reminders:overdue command; body in resources/views/emails/overdue-reminder.blade.php.
 class OverdueReminder extends Mailable
 {
     use Queueable, SerializesModels;

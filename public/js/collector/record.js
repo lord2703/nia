@@ -1,4 +1,4 @@
-// Collector Record Payment page (collector/record.blade.php); the form posts to Collector\RecordController::store().
+// Collector Record Payment page; the form posts to Collector\RecordController::store().
 // Next receipt/invoice numbers come from #recordMeta, the farmer list from <script id="collFarmerData">.
 (function () {
 

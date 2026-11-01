@@ -1,4 +1,3 @@
-// Loaded by layouts/admin.blade.php, layouts/collector.blade.php and public/index.blade.php.
 // Keyboard support for parts of the pages that were built for the mouse.
 (function () {
     function isShown(el) {

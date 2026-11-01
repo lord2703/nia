@@ -1,6 +1,6 @@
-// Logo and welcome animation after a correct login (partials/login-welcome.blade.php, css/shared/login-welcome.css).
+// Logo and welcome animation after a correct login.
 // Once it has played and the dashboard behind it is ready, the logo flies to its place in the sidebar while the
-// dashboard comes in. A click or any key skips ahead. Only loaded on that one page; if this script never runs,
+// dashboard comes in. A click or any key skips ahead. If this script never runs,
 // the animation stays hidden and the page simply shows as normal.
 (function () {
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

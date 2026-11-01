@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\OverdueReminder from the reminders:overdue command (app/Console/Commands/SendOverdueReminders.php). --}}
 @extends('emails.layout', ['theme' => 'orange', 'badge' => 'Payment Reminder'])
 
 @section('content')

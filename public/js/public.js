@@ -1,4 +1,4 @@
-// Public pages (public/index, public/register and public/privacy): header, language toggle,
+// Public pages: header, language toggle,
 // and the homepage status search. Search/detail endpoints come from data-* attributes on <body>.
 
 function publicPageData(key) {

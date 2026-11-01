@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-// Used by the backup:run / backup:verify / backup:restore commands and the Backups card on Settings.
 // A backup is the whole MySQL database as SQL, gzip-compressed and encrypted with config('backup.key').
 // Written in PHP (no mysqldump) so it works on hosts without MySQL client tools.
 class DatabaseBackup

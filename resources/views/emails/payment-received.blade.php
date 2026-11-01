@@ -1,4 +1,3 @@
-{{-- Sent by App\Mail\PaymentReceived from App\Observers\ContributionObserver when a contribution becomes Paid. --}}
 @extends('emails.layout', ['theme' => 'green', 'badge' => '✓ Payment Received'])
 
 @section('content')

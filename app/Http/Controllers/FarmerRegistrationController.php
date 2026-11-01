@@ -20,7 +20,6 @@ class FarmerRegistrationController extends Controller
         return redirect()->route('farmer.registration');
     }
 
-    // Public registration page (public/register.blade.php), linked from the homepage "Register" buttons.
     // After a successful submit the same page shows a thank-you message instead of the form.
     public function create()
     {
@@ -40,7 +39,7 @@ class FarmerRegistrationController extends Controller
     // Self-registration from the public homepage; waits for admin approval in Admin\FarmerController.
     public function register(Request $request)
     {
-        // "website" is a hidden trap field (public/register.blade.php) that people never see but form-filling
+        // "website" is a hidden trap field that people never see but form-filling
         // bots do. Pretend it worked so the bot moves on, and save nothing.
         if ($request->filled('website')) {
             return redirect()->route('farmer.registration')->with('success', self::SUCCESS_MESSAGE);

@@ -1,8 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-public/css/public.css
-
-Shared by the public pages: public/index, public/register and
-public/privacy. Header, footer, hero, status search and results.
+The public pages: header, footer, hero, status search and results.
 The registration form itself is css/shared/registration.css and
 the notice text is css/privacy.css.
 ══════════════════════════════════════════════════════════════ */

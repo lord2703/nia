@@ -34,7 +34,6 @@ class FarmerController extends Controller
         ));
     }
 
-    // Register New Farmer page (collector/farmer-register.blade.php), opened from Farmers → Register Farmer.
     public function create()
     {
         return view('collector.farmer-register', [

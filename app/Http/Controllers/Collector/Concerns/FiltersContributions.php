@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Collector\Concerns;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Query-string filters shared by the collector Contributions page, its CSV export and the Receipts page:
+// Query-string filters for the collector's contribution lists:
 // ?status, ?season, ?method, ?from, ?to, ?search.
 trait FiltersContributions
 {

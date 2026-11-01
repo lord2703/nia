@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceRootUrl(config('app.url'));
         }
 
-        // Used by every form that sets a staff password (Users, Profile, reset link): at least
+        // Staff passwords: at least
         // 8 characters and not in a known data breach (e.g. "password123").
         Password::defaults(fn () => Password::min(8)->uncompromised());
 

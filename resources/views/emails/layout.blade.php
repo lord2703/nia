@@ -1,4 +1,4 @@
-{{-- Shared frame for the emails sent by app/Mail/*. Child views pass $theme and $badge through @extends. --}}
+{{-- Shared frame for the emails. Child views pass $theme and $badge through @extends. --}}
 @php
     $themes = [
         'green'  => ['page' => '#f0fdf4', 'border' => '#d1e8d9', 'from' => '#16a34a', 'to' => '#22c55e', 'sub' => '#dcfce7',

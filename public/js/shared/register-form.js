@@ -1,6 +1,4 @@
-// Two-step farmer registration form (partials/registration/form.blade.php), used by public/register,
-// admin/farmer-register and collector/farmer-register. The page root's data-step shows one step
-// (css/shared/registration.css). This file also:
+// Two-step farmer registration form. The page root's data-step shows one step. This file also:
 //   - checks step 1's required fields, marking them next to the field, before moving on;
 //   - fills the farmer's details into the pledge, agreement and side panel ([data-fill]);
 //   - works out the age from the date of birth and turns the Spouse field off for Single;

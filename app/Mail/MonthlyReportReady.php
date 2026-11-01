@@ -6,8 +6,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-// Sent to active admins by the reports:auto-generate command with the report CSV attached;
-// body in resources/views/emails/monthly-report.blade.php.
 class MonthlyReportReady extends Mailable
 {
     use Queueable, SerializesModels;

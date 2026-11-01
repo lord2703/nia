@@ -1,4 +1,4 @@
-{{-- Site header for the public pages (public/index, public/register); public.js runs the menu and language toggle. --}}
+{{-- Site header for the public pages; public.js runs the menu and language toggle. --}}
 <header class="site-header" id="siteHeader">
     <div class="container header-inner">
         <a href="{{ route('home') }}" class="header-brand">
