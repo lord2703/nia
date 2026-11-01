@@ -28,7 +28,8 @@ var LiveSearch = (function () {
             return;
         }
         current.forEach(function (el, i) { el.replaceWith(document.importNode(next[i], true)); });
-        history.replaceState(history.state, '', url.href);
+        // navigate.js reads the entry's url on Back and Forward, so it has to follow the address.
+        history.replaceState(Object.assign({}, history.state, { url: url.href }), '', url.href);
     }
 
     function load() {

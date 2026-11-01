@@ -62,8 +62,9 @@ class LiveSearchTest extends TestCase
         }
 
         $this->actingAsStaff('admin');
-        $this->get('/admin/contributions')->assertOk()->assertDontSee('Zenaida Last Page');
-        $this->get('/admin/contributions?search=zenaida')->assertOk()->assertSee('Zenaida Last Page');
+        // The Add Contribution pop-up lists every farmer, so the receipt number shows which rows are in the table.
+        $this->get('/admin/contributions')->assertOk()->assertDontSee('C050');
+        $this->get('/admin/contributions?search=zenaida')->assertOk()->assertSee('C050');
     }
 
     public function test_pages_mark_their_search_field_and_results(): void
