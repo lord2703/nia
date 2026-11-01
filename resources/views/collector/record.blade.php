@@ -36,7 +36,7 @@
 
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;">
     <div></div>
-    <a href="{{ route('collector.contributions.index') }}"
+    <a href="{{ route('collector.contributions.index') }}" class="btn-plain-link"
        style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#fff;border:1.5px solid #d1e8d9;color:#456849;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;">
         <i class="fas fa-list"></i> View All Contributions
     </a>

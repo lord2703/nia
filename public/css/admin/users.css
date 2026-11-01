@@ -76,7 +76,7 @@
 
 .btn-add-user-top:hover {
     transform: translateY(-1px);
-    opacity: 0.92;
+    filter: brightness(0.88);
 }
 
 .users-filter-bar {
@@ -446,7 +446,7 @@
 
 .btn-submit:hover {
     transform: translateY(-1px);
-    opacity: 0.92;
+    filter: brightness(0.88);
 }
 
 .btn-cancel {

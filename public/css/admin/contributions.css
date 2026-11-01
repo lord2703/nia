@@ -341,10 +341,18 @@
     margin-top: 18px;
 }
 
+/* A pill, because this sits on the layout's background photo. */
 .pagination-info {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
     font-size: 13px;
-    color: #566566;
+    color: #44554b;
     font-weight: 500;
+}
+
+html.dark-mode .pagination-info {
+    background: rgba(30, 39, 46, 0.95);
 }
 
 .pagination-controls {
@@ -560,7 +568,7 @@
 
 .btn-submit:hover {
     transform: translateY(-1px);
-    opacity: 0.92;
+    filter: brightness(0.88);
 }
 
 .btn-cancel {

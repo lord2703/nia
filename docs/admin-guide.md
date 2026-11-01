@@ -97,18 +97,20 @@ Everyone has their own account. Never share the admin login; create a second adm
 
 ![Settings](screenshots/admin-settings.jpg)
 
-| Section | What it controls |
-|---------|------------------|
-| Organisation Details | Contact email and phone, Data Protection Officer and Data Storage Location (the hosting region; all shown on the Privacy Notice) |
-| Contribution Settings | Default rate per hectare, grace period, late penalty, fiscal year |
-| Security | Max login attempts, idle sign-out time, **Public "Check Status" lookup**: *by name or Farmer ID* (anyone can search the member list), or *Farmer ID + last 4 digits of contact number* (more private; members must know both) |
-| Notifications | Email Notifications (all farmer emails), Payment Reminders (weekly overdue email), Delinquency Alerts, Auto-generate Monthly Reports, Email Weekly Backup |
-| Appearance | Dark mode (per browser) |
-| Irrigation Areas | Add, deactivate and remove areas |
-| GCash Payment QR Code | QR shown when a GCash payment is recorded |
-| Database Backups | Back Up Now, list and download backups |
+The page is split into tabs. The tab you are on stays in the address, so a refresh or the Back button returns to it.
 
-Click **Save Changes** at the top after editing.
+| Tab | Section | What it controls |
+|-----|---------|------------------|
+| Organisation | Organisation Details | Contact email and phone, Data Protection Officer and Data Storage Location (the hosting region; all shown on the Privacy Notice) |
+| Contributions | Contribution Settings | Default rate per hectare, grace period, late penalty, fiscal year |
+| Security | Security | Max login attempts, idle sign-out time, **Public "Check Status" lookup**: *by name or Farmer ID* (anyone can search the member list), or *Farmer ID + last 4 digits of contact number* (more private; members must know both) |
+| Notifications | Notifications | Email Notifications (all farmer emails), Payment Reminders (weekly overdue email), Delinquency Alerts, Auto-generate Monthly Reports, Email Weekly Backup |
+| Appearance | Appearance | Dark mode (per browser) |
+| Irrigation Areas | Irrigation Areas | Add, deactivate and remove areas |
+| Contributions | GCash Payment QR Code | QR shown when a GCash payment is recorded |
+| Backups | Database Backups | Back Up Now, list and download backups |
+
+Click **Save Changes** at the top after editing the Organisation, Contributions, Security or Notifications tabs. It saves all four together, so you can edit several before saving. Dark mode applies at once, and Irrigation Areas, the GCash QR and backups have their own buttons.
 
 ## Backups
 

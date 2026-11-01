@@ -165,7 +165,7 @@
                           style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                         @csrf
                         <input type="hidden" name="reg_id" value="{{ $reg->id }}">
-                        <button type="button" onclick='openViewRegForm(@json($reg))'
+                        <button type="button" class="btn-show-form" onclick='openViewRegForm(@json($reg))'
                             style="padding: 7px 14px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="fas fa-file-alt"></i> Show Form
                         </button>
@@ -182,7 +182,7 @@
                         </button>
                     </form>
                     @else
-                    <button type="button" onclick='openViewRegForm(@json($reg))'
+                    <button type="button" class="btn-show-form" onclick='openViewRegForm(@json($reg))'
                         style="padding: 7px 14px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fas fa-file-alt"></i> Show Form
                     </button>

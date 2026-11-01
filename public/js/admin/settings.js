@@ -14,6 +14,46 @@ document.addEventListener('page:loaded', function () {
     setTimeout(loadIrrigationAreas, 80);
 });
 
+// ── Tabs ──
+function settingsShowTab(name) {
+    var tab = document.getElementById('settingsTab-' + name);
+    if (!tab) return;
+
+    document.querySelectorAll('.settings-tab').forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll('.settings-pane').forEach(function (p) {
+        p.hidden = p.id !== 'settingsPane-' + name;
+    });
+
+    var save = document.getElementById('btnSaveSettings');
+    save.classList.toggle('is-unused', save.dataset.tabs.split(',').indexOf(name) === -1);
+
+    // On phones the row of tabs scrolls sideways.
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
+    // Refresh and Back return to this tab.
+    var url = new URL(window.location.href);
+    url.searchParams.set('tab', name);
+    window.history.replaceState(Object.assign({}, window.history.state, { url: url.href }), '', url.href);
+}
+
+// Arrow keys, Home and End move between the tabs, the usual keys for a row of tabs.
+function settingsTabKey(e) {
+    var tabs = Array.from(document.querySelectorAll('.settings-tab'));
+    var i = tabs.indexOf(document.activeElement);
+    if (i === -1) return;
+    var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    var tab = tabs[(next + tabs.length) % tabs.length];
+    settingsShowTab(tab.id.replace('settingsTab-', ''));
+    tab.focus();
+}
+
 // ── Endpoints and CSRF token from #settingsConfig (Settings page only) ──
 function getSettingsConfig() {
     var el = document.getElementById('settingsConfig');
@@ -77,11 +117,16 @@ function saveSettings() {
     var cfg = getSettingsConfig();
     if (!cfg) return;
 
-    // Browser-side check of the required/min/max attributes before posting.
+    // Browser-side check of the required/min/max attributes before posting. A hidden field can't show its
+    // message, so its tab opens first.
     var fieldsToCheck = ['s_org_name', 's_contact_email', 's_dpo_email', 's_default_rate', 's_grace_period', 's_late_penalty', 's_fiscal_year', 's_login_attempts', 's_session_timeout'];
     for (var i = 0; i < fieldsToCheck.length; i++) {
         var el = document.getElementById(fieldsToCheck[i]);
-        if (el && !el.reportValidity()) return;
+        if (el && !el.checkValidity()) {
+            settingsShowTab(el.closest('.settings-pane').id.replace('settingsPane-', ''));
+            el.reportValidity();
+            return;
+        }
     }
 
     var btn = document.getElementById('btnSaveSettings');

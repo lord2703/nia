@@ -5,8 +5,9 @@
 let notifPollTimer = null;
 const selectedNotifIds = new Set();
 
-// Poll interval for new notifications; the list also refreshes when the tab becomes visible again.
-const NOTIF_POLL_MS = 20000;
+// Poll interval for new notifications; the list also refreshes when the tab becomes visible again,
+// after every page switch or save, and when the bell is opened.
+const NOTIF_POLL_MS = 10000;
 
 function notifBase() {
     return document.body.dataset.notifUrl.replace(/\/+$/, '') + '/';
@@ -47,7 +48,6 @@ function notifPost(action, body) {
     });
 }
 
-// Called on page load and again by navigate.js after each AJAX page swap (the admin topbar is re-rendered).
 function initAdminNotifications() {
     const bell = getBellEl();
     if (!bell || bell.dataset.notifBound) return;
@@ -116,7 +116,12 @@ document.addEventListener('click', function (e) {
     if (bell && bell.classList.contains('open') && !bell.contains(e.target)) setNotifOpen(false);
 });
 
+// Only the newest request counts: an older answer may predate something just marked read.
+let notifLatestFetch = 0;
+let notifListHtml = '';
+
 function fetchAdminNotifications() {
+    const mine = ++notifLatestFetch;
     fetch(notifBase() + 'get-notifications?_=' + Date.now(), {
         credentials: 'same-origin',
         cache: 'no-store',
@@ -135,16 +140,17 @@ function fetchAdminNotifications() {
             return r.json();
         })
         .then(function (data) {
-            if (!data) return;
+            if (!data || mine !== notifLatestFetch) return;
             if (!data.success) {
-                setNotifList(notifEmpty('exclamation-circle', 'Could not load notifications', 'Please try again in a moment.'), true);
+                if (!notifListHtml) setNotifList(notifEmpty('exclamation-circle', 'Could not load notifications', 'Please try again in a moment.'), true);
                 return;
             }
             renderAdminNotifications(data.notifications, data.unread_count);
         })
         .catch(function (err) {
             console.warn('Notification fetch error:', err);
-            setNotifList(notifEmpty('wifi', 'Could not reach the server', 'Check the internet connection.'), true);
+            // A list already on screen stays there through a brief network problem.
+            if (!notifListHtml) setNotifList(notifEmpty('wifi', 'Could not reach the server', 'Check the internet connection.'), true);
         });
 }
 
@@ -155,10 +161,10 @@ function renderAdminNotifications(notifications, unreadCount) {
         badge.style.display = unreadCount > 0 ? 'flex' : 'none';
     }
 
-    selectedNotifIds.clear();
-    updateNotifDeleteBar();
-
     if (!notifications || notifications.length === 0) {
+        selectedNotifIds.clear();
+        updateNotifDeleteBar();
+        notifListHtml = '';
         setNotifList(notifEmpty('bell-slash', "You're all caught up", 'Registration updates and payment alerts will show up here.'), true);
         return;
     }
@@ -172,7 +178,7 @@ function renderAdminNotifications(notifications, unreadCount) {
         info: 'info-circle',
     };
 
-    setNotifList(notifications.map(function (n) {
+    const html = notifications.map(function (n) {
         const href = notifLink(n.link);
         const unread = Number(n.is_read) === 0;
         const open = 'handleAdminNotifClick(this.closest(\'.notif-item-a\'))';
@@ -188,7 +194,27 @@ function renderAdminNotifications(notifications, unreadCount) {
             + '<div class="notif-time-a"><i class="fas fa-clock"></i> ' + formatNotifTime(n.created_at) + '</div>'
             + '</div>'
             + '</div>';
-    }).join(''));
+    }).join('');
+
+    // Nothing new: leave the list alone, so polling never disturbs someone reading it.
+    if (html === notifListHtml) return;
+    notifListHtml = html;
+
+    // Something changed: keep the scroll position and the ticked boxes.
+    const list = getListEl();
+    const scrollTop = list ? list.scrollTop : 0;
+    setNotifList(html);
+    if (!list) return;
+    list.scrollTop = scrollTop;
+
+    const listed = new Set(notifications.map(function (n) { return Number(n.id); }));
+    selectedNotifIds.forEach(function (id) {
+        if (!listed.has(id)) selectedNotifIds.delete(id);
+    });
+    list.querySelectorAll('.notif-item-a').forEach(function (item) {
+        if (selectedNotifIds.has(Number(item.dataset.id))) item.querySelector('.notif-checkbox').checked = true;
+    });
+    updateNotifDeleteBar();
 }
 
 function toggleNotifSelect(id, checkbox) {
@@ -210,7 +236,11 @@ function deleteSelectedNotifs() {
 
     notifPost('delete-notifications', 'ids=' + Array.from(selectedNotifIds).join(','))
         .then(function (r) { return r.json(); })
-        .then(function () { fetchAdminNotifications(); })
+        .then(function () {
+            selectedNotifIds.clear();
+            updateNotifDeleteBar();
+            fetchAdminNotifications();
+        })
         .catch(function () { alert('Network error. Please try again.'); });
 }
 
@@ -224,16 +254,33 @@ function deleteAllNotifs() {
         .catch(function () { alert('Network error. Please try again.'); });
 }
 
-// Marks everything read, then follows the notification's link.
+// Marks only this notification read, then follows its link.
 function handleAdminNotifClick(el) {
     const href = el.dataset.href || notifLink('');
-    notifPost('mark-notifications-read').finally(function () {
+    const open = function () {
         if (typeof window.navigate === 'function') {
             window.navigate(href, true);
         } else {
             window.location.href = href;
         }
-    });
+    };
+
+    if (!el.classList.contains('unread')) {
+        open();
+        return;
+    }
+
+    // The number drops straight away; the fetch after the page switch confirms it.
+    el.classList.remove('unread');
+    el.querySelector('.notif-unread-dot')?.remove();
+    const badge = getCountEl();
+    if (badge) {
+        const left = Math.max(0, Number(badge.textContent) - 1);
+        badge.textContent = left;
+        badge.style.display = left > 0 ? 'flex' : 'none';
+    }
+    notifLatestFetch++;
+    notifPost('mark-notifications-read', 'ids=' + Number(el.dataset.id)).finally(open);
 }
 
 function adminMarkAllRead() {
@@ -246,7 +293,11 @@ function adminMarkAllRead() {
                 item.querySelector('.notif-unread-dot')?.remove();
             });
             const badge = getCountEl();
-            if (badge) badge.style.display = 'none';
+            if (badge) {
+                badge.textContent = 0;
+                badge.style.display = 'none';
+            }
+            fetchAdminNotifications();
         })
         .catch(function () {});
 }
@@ -278,4 +329,5 @@ function escHtml(str) {
 }
 
 document.addEventListener('DOMContentLoaded', initAdminNotifications);
-document.addEventListener('page:loaded', initAdminNotifications);
+// The topbar stays in place between pages, and a save may have changed what is listed.
+document.addEventListener('page:loaded', fetchAdminNotifications);

@@ -237,7 +237,7 @@ and layout.css are loaded after it.
 
 .badge-paid {
     background: var(--green-100);
-    color: var(--green-700);
+    color: var(--green-800);
     border: 1px solid var(--green-300);
 }
 
@@ -358,7 +358,7 @@ and layout.css are loaded after it.
     position: fixed;
     top: 80px;
     right: 24px;
-    background: linear-gradient(135deg, var(--green-700), var(--green-500));
+    background: linear-gradient(135deg, var(--green-800), var(--green-700));
     color: #fff;
     padding: 13px 22px;
     border-radius: var(--radius-md);
@@ -530,7 +530,7 @@ and layout.css are loaded after it.
 }
 
 .btn-modal-submit:hover {
-    background: #15803d;
+    background: var(--green-900);
 }
 
 .form-grid {
@@ -1074,4 +1074,25 @@ and layout.css are loaded after it.
         opacity: 1;
         transform: none;
     }
+}
+
+select:not(:disabled):hover {
+    border-color: var(--green-700);
+}
+
+/* Buttons coloured in a style attribute still respond. */
+button[style]:not(:disabled):hover {
+    filter: brightness(0.9);
+}
+
+/* These two have their resting colours in a style attribute, hence !important. */
+.btn-plain-link:hover {
+    border-color: var(--green-800) !important;
+    background: var(--green-800) !important;
+    color: #ffffff !important;
+}
+
+.btn-plain-close:hover {
+    background: rgba(0, 0, 0, 0.14) !important;
+    color: #1f2d3d !important;
 }

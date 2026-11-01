@@ -272,7 +272,7 @@
                         @else
                             <div style="font-size:12px;color:#5b6676;padding:10px;">
                                 No GCash QR code has been uploaded yet.
-                                <a href="{{ route('admin.settings.index') }}" style="color:#166534;font-weight:600;">Upload one in Settings</a>.
+                                <a href="{{ route('admin.settings.index', ['tab' => 'contributions']) }}" style="color:#166534;font-weight:600;">Upload one in Settings</a>.
                             </div>
                         @endif
                     </div>
@@ -417,7 +417,7 @@
                         @else
                             <div style="font-size:12px;color:#5b6676;padding:10px;">
                                 No GCash QR code has been uploaded yet.
-                                <a href="{{ route('admin.settings.index') }}" style="color:#166534;font-weight:600;">Upload one in Settings</a>.
+                                <a href="{{ route('admin.settings.index', ['tab' => 'contributions']) }}" style="color:#166534;font-weight:600;">Upload one in Settings</a>.
                             </div>
                         @endif
                     </div>

@@ -104,14 +104,22 @@ class NotificationController extends Controller
             ->where('is_read', 0)
             ->count();
 
-        // Polled every 20 seconds; no-store keeps browsers and proxies from serving an old count.
+        // Polled every 10 seconds; no-store keeps browsers and proxies from serving an old count.
         return response()->json(['success' => true, 'notifications' => $notifications, 'unread_count' => $unread])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
-    public function markRead()
+    // With ids: just those (a notification was clicked). Without: all of them ("Mark all read").
+    public function markRead(Request $request)
     {
-        Notification::whereIn('for_role', ['admin', 'all'])->where('is_read', 0)->update(['is_read' => 1]);
+        $query = Notification::whereIn('for_role', ['admin', 'all'])->where('is_read', 0);
+
+        if ($request->has('ids')) {
+            $query->whereIn('id', $this->idList($request->input('ids')));
+        }
+
+        $query->update(['is_read' => 1]);
+
         return response()->json(['success' => true]);
     }
 

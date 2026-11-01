@@ -154,7 +154,7 @@ class SettingController extends Controller
 
         AuditHelper::log('Manual Backup', 'Settings', $code === 0 ? 'Started a manual database backup.' : 'Manual database backup failed.', Session::get('admin_id'));
 
-        return redirect()->route('admin.settings.index')->with('backup_msg', $msg);
+        return redirect()->route('admin.settings.index', ['tab' => 'backups'])->with('backup_msg', $msg);
     }
 
     public function downloadBackup(string $name, DatabaseBackup $backup)

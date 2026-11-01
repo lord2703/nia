@@ -39,7 +39,13 @@
 
         var splash = document.getElementById('loginWelcome');
         if (!splash) return;
-        var flying = flyLogo(document.getElementById('loginWelcomeMark'));
+        var mark = document.getElementById('loginWelcomeMark');
+        // The opening animation holds its last frame, which pins the logo. It has to end, and the browser has to
+        // register that (reading the size does it), before a move will animate instead of jumping.
+        mark.style.animation = 'none';
+        mark.getBoundingClientRect();
+
+        var flying = flyLogo(mark);
         splash.classList.add('is-leaving', flying ? 'is-flying' : 'is-fading');
         root.classList.remove('login-welcome-on');
         root.classList.add('login-enter');

@@ -106,6 +106,15 @@
             color: #15803d;
         }
 
+        .primary:hover {
+            background: #14532d;
+        }
+
+        .secondary:hover {
+            background: #15803d;
+            color: #ffffff;
+        }
+
         .actions a:focus-visible {
             outline: 3px solid #f59e0b;
             outline-offset: 2px;

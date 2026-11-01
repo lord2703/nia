@@ -20,7 +20,7 @@
 <script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 4000)</script>
 @endif
 
-<section class="settings-section">
+<section class="settings-section profile-grid">
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">Profile Information</h3>

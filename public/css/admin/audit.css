@@ -751,3 +751,8 @@ html.dark-mode .btn-clear {
 html.dark-mode .date-group label {
     color: #bdc3c7;
 }
+
+.btn-delete-all:hover {
+    border-color: #8f1f14;
+    background: #8f1f14;
+}

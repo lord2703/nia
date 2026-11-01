@@ -537,3 +537,9 @@ html.dark-mode .btn-download {
     color: #2ecc71;
     border-color: rgba(46, 204, 113, 0.4);
 }
+
+.filter-chip:not(.active):hover {
+    border-color: #15803d;
+    background: #e7f5ec;
+    color: #14532d;
+}

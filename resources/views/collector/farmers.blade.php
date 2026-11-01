@@ -139,7 +139,7 @@
     </div>
     <div id="viewFarmerBody" tabindex="0" role="region" aria-label="Farmer details" style="padding:18px 22px;"></div>
     <div style="padding:12px 22px;border-top:1px solid #e2f0e8;display:flex;justify-content:flex-end;">
-        <button onclick="collFarmersCloseModal('viewFarmerModal')" style="padding:8px 18px;background:rgba(0,0,0,.06);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
+        <button class="btn-plain-close" onclick="collFarmersCloseModal('viewFarmerModal')" style="padding:8px 18px;background:rgba(0,0,0,.06);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
             <i class="fas fa-times"></i> Close
         </button>
     </div>

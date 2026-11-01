@@ -64,7 +64,7 @@ class BackupTest extends TestCase
         $this->makeFarmer();
         $this->actingAsStaff('admin');
 
-        $this->post('/admin/settings/backup')->assertRedirect('/admin/settings')->assertSessionHas('backup_msg', 'Backup created and verified.');
+        $this->post('/admin/settings/backup')->assertRedirect('/admin/settings?tab=backups')->assertSessionHas('backup_msg', 'Backup created and verified.');
         $name = app(DatabaseBackup::class)->list()[0]['name'];
 
         $this->get('/admin/settings')->assertOk()->assertSee($name);

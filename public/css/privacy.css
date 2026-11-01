@@ -196,3 +196,8 @@
         box-shadow: none;
     }
 }
+
+.pv-main a:hover {
+    color: #14532d;
+    text-decoration-thickness: 2px;
+}

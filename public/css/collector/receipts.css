@@ -136,7 +136,7 @@ Shared components are in base.css.
 
 .btn-add-receipt:hover {
     transform: translateY(-1px);
-    opacity: .92;
+    filter: brightness(0.88);
 }
 
 .td-receipt-no {
