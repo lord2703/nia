@@ -109,7 +109,7 @@
         if (q === lastQuery) return;
         lastQuery = q;
         var mine = ++request;
-        e.results.innerHTML = message('spinner fa-spin', 'Searching…');
+        e.results.innerHTML = Skeleton.list(3, 'Searching…');
 
         var url = e.wrap.dataset.searchUrl;
         fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'q=' + encodeURIComponent(q), {
@@ -154,7 +154,6 @@
         }
     }
 
-    // Called on load and after navigate.js swaps a page (the admin topbar is re-rendered then).
     function init() {
         var e = els();
         if (!e || e.wrap.dataset.bound) return;
@@ -188,5 +187,10 @@
     });
 
     document.addEventListener('DOMContentLoaded', init);
-    document.addEventListener('page:loaded', init);
+    // The topbar stays in place between pages; a new page starts with an empty search.
+    document.addEventListener('page:loaded', function () {
+        var e = els();
+        if (e) e.input.value = '';
+        lastQuery = '';
+    });
 })();

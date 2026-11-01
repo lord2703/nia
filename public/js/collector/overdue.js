@@ -54,7 +54,7 @@ function overdueOpenMarkPaid(r) {
 function overdueMarkPending(id) {
     if (!confirm('Move this record back to Pending?')) return;
     document.getElementById('pf_id').value = id;
-    document.getElementById('pendingForm').submit();
+    document.getElementById('pendingForm').requestSubmit();
 }
 
 // Void button: the receipt stays on record marked "Voided" (Collector\OverdueController::void); a reason is required.
@@ -67,7 +67,7 @@ function overdueConfirmVoid(id, receipt) {
     }
     document.getElementById('vf_id').value = id;
     document.getElementById('vf_reason').value = reason.trim().slice(0, 500);
-    document.getElementById('voidForm').submit();
+    document.getElementById('voidForm').requestSubmit();
 }
 
 document.addEventListener('click', function (e) {

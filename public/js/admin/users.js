@@ -9,13 +9,15 @@ function switchUsersTab(paneId, btn) {
 }
 
 // On page load, check URL for ?tab= param and activate correct tab
-document.addEventListener('DOMContentLoaded', function () {
+function initUsersTab() {
     var tab = new URLSearchParams(window.location.search).get('tab');
     if (tab) {
         var btn = document.querySelector('[onclick*="' + tab + '"]');
         if (btn) switchUsersTab(tab, btn);
     }
-});
+}
+document.addEventListener('DOMContentLoaded', initUsersTab);
+document.addEventListener('page:loaded', initUsersTab);
 
 // ── Area section toggle (Add/Edit User modals) ────────────────
 function toggleAreaSection(sectionId, role) {

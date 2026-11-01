@@ -147,8 +147,7 @@ function loadIrrigationAreas() {
     var list = document.getElementById('areasList');
     if (!list) return;
 
-    list.innerHTML = '<div style="text-align:center;padding:20px;color:#566566;">'
-        + '<i class="fas fa-spinner fa-spin"></i> Loading areas...</div>';
+    list.innerHTML = Skeleton.list(3, 'Loading areas...');
 
     fetch(cfg.areasGetUrl, { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })

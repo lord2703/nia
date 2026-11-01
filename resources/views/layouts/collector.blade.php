@@ -19,8 +19,15 @@
     <link rel="stylesheet" href="@asset('css/collector/record.css')">
     <link rel="stylesheet" href="@asset('css/shared/topbar-search.css')">
     <link rel="stylesheet" href="@asset('css/collector/layout.css')">
+    <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <script src="@asset('js/shared/skeleton.js')"></script>
+    @if (session('login_welcome'))
+        <link rel="stylesheet" href="@asset('css/shared/login-welcome.css')">
+        <script src="@asset('js/shared/login-welcome.js')"></script>
+    @endif
 </head>
 <body data-role="collector" data-base-url="{{ url('/') }}" data-notif-url="{{ url('collector/ajax') }}" data-nav-target=".page-body">
+@include('partials.login-welcome')
 <a href="#mainContent" class="skip-link">Skip to main content</a>
 <div class="collector-bg"></div>
 <div class="collector-overlay"></div>
@@ -38,6 +45,7 @@
     @include('collector.partials.topbar')
 
     <div class="page-body">
+        <script>Skeleton.boot();</script>
         @yield('content')
     </div>
 </main>

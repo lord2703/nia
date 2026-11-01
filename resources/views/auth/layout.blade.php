@@ -8,9 +8,12 @@
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="@asset('css/fonts/inter.css')">
     <link rel="stylesheet" href="@asset('css/login.css')">
+    <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <script src="@asset('js/shared/skeleton.js')"></script>
 </head>
 <body>
 
+<script>Skeleton.boot('auth');</script>
 <main class="auth">
     <aside class="auth-side">
         <div class="auth-side-top">

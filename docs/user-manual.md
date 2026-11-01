@@ -49,7 +49,7 @@ The **Privacy Notice & Terms** link at the bottom of the homepage explains what 
 ### Sign in
 
 1. Go to `/login` (or click **Staff Login** at the bottom of the homepage).
-2. Enter your username and password and click **Sign In**.
+2. Enter your username and password and click **Sign In**. A short welcome animation with the logo and your name plays, then your dashboard opens. Click or press any key to skip it.
 3. After 5 wrong tries (the number is set by the admin), the account is locked for 5 minutes.
 4. If you are inactive for too long, you are signed out automatically. Just sign in again.
 

@@ -12,9 +12,12 @@
     <link rel="stylesheet" href="@asset('css/fonts/inter.css')">
     <link rel="stylesheet" href="@asset('css/public.css')">
     <link rel="stylesheet" href="@asset('css/privacy.css')">
+    <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <script src="@asset('js/shared/skeleton.js')"></script>
 </head>
 <body>
 
+<script>Skeleton.boot('privacy');</script>
 <a href="#pvMain" class="skip-link">Skip to the notice</a>
 @include('public.partials.header')
 

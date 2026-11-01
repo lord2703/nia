@@ -32,7 +32,7 @@ flowchart LR
 ```
 
 * **Public part** (`/`, `/privacy`, `/farmer/register`): no login. It offers the contribution status lookup, self-registration and the privacy notice.
-* **Staff part** (`/admin/*`, `/collector/*`): session login, protected by `AdminMiddleware` and `CollectorMiddleware`. Pages swap their content over AJAX (`public/js/shared/navigate.js`) without a full reload.
+* **Staff part** (`/admin/*`, `/collector/*`): session login, protected by `AdminMiddleware` and `CollectorMiddleware`. Links, filters and page numbers swap the page over AJAX (`public/js/shared/navigate.js`) without a browser reload, showing a loading skeleton (`public/js/shared/skeleton.js`). Forms post as usual and the page they redirect to is swapped in, except the My Profile password forms (`data-full-submit`) and forms that open a new tab.
 * **Scheduler** (`routes/console.php`): monthly report, overdue checks, weekly reminders and the nightly backup.
 
 ## 3. Folder structure

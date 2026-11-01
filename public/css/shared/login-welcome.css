@@ -1,0 +1,286 @@
+/* ══════════════════════════════════════════════════════════════
+public/css/shared/login-welcome.css
+
+After a correct login: the logo appears with a soft ripple and a sweep of
+light, "Welcome back" and the person's name rise in, then the logo flies
+to its place in the sidebar while the dashboard's cards come in.
+
+Everything is visible by default and animates in from a hidden state, so
+it still reads correctly with animations turned off. The dashboard's
+animations fill "backwards" only, so no transform is left behind once
+they end (it would trap the position:fixed pop-ups inside a card).
+══════════════════════════════════════════════════════════════ */
+html.login-welcome-on {
+    overflow: hidden;
+}
+
+/* Hidden until shared/login-welcome.js takes charge of it. */
+.login-welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #0f2a1d;
+    font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+    text-align: center;
+    cursor: default;
+}
+
+html.login-welcome-on .login-welcome,
+.login-welcome.is-leaving {
+    display: flex;
+}
+
+/* The background is its own layer so it can fade while the logo stays solid on its way to the sidebar. */
+.login-welcome::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(134, 239, 172, 0.22) 0%, rgba(134, 239, 172, 0) 46%),
+        #fbfdfc;
+    transition: opacity 0.5s ease 0.12s;
+}
+
+.login-welcome.is-leaving {
+    pointer-events: none;
+}
+
+.login-welcome.is-leaving::before {
+    opacity: 0;
+}
+
+/* ── Logo ── */
+.login-welcome-mark {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    margin-bottom: 26px;
+    transition: transform 0.65s cubic-bezier(0.65, 0, 0.2, 1);
+    animation: login-welcome-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+
+.login-welcome-logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 14px 38px rgba(15, 80, 48, 0.22);
+}
+
+.login-welcome-logo img {
+    width: 84%;
+    height: 84%;
+    object-fit: contain;
+}
+
+/* A sweep of light across the logo. */
+.login-welcome-logo::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -60%;
+    width: 42%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+    transform: rotate(18deg);
+    animation: login-welcome-shine 0.9s ease-in-out 0.55s both;
+}
+
+.login-welcome-ripple {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #22c55e;
+    border-radius: 50%;
+    opacity: 0;
+    animation: login-welcome-ripple 1.1s ease-out 0.3s both;
+}
+
+/* ── Text ── */
+.login-welcome-text {
+    position: relative;
+    max-width: min(520px, 100%);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.login-welcome-hello {
+    font-size: 16px;
+    font-weight: 500;
+    color: #566a5e;
+    animation: login-welcome-rise 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) 0.3s both;
+}
+
+.login-welcome-name {
+    margin-top: 4px;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #0f2a1d;
+    overflow-wrap: anywhere;
+    animation: login-welcome-rise 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) 0.42s both;
+}
+
+.login-welcome-line {
+    width: 56px;
+    height: 3px;
+    margin: 16px auto 0;
+    border-radius: 3px;
+    background: #16a34a;
+    transform-origin: center;
+    animation: login-welcome-line 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) 0.65s both;
+}
+
+.login-welcome.is-leaving .login-welcome-text {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+/* Phones: the sidebar is off screen, so the logo fades instead of flying. */
+.login-welcome.is-fading .login-welcome-mark {
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* The small logo stays out of sight until the big one lands on it. */
+html.login-logo-landing .sidebar .logo-container,
+html.login-logo-landing .sidebar .sidebar-logo {
+    visibility: hidden;
+}
+
+@keyframes login-welcome-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes login-welcome-shine {
+    from { left: -60%; }
+    to   { left: 120%; }
+}
+
+@keyframes login-welcome-ripple {
+    0%   { opacity: 0.55; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.65); }
+}
+
+@keyframes login-welcome-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes login-welcome-line {
+    from { opacity: 0; transform: scaleX(0); }
+    to   { opacity: 1; transform: scaleX(1); }
+}
+
+html.dark-mode .login-welcome {
+    color: #ffffff;
+}
+
+html.dark-mode .login-welcome::before {
+    background:
+        radial-gradient(circle at 50% 42%, rgba(46, 204, 113, 0.16) 0%, rgba(46, 204, 113, 0) 46%),
+        #161d22;
+}
+
+html.dark-mode .login-welcome-hello {
+    color: #b8c4bd;
+}
+
+html.dark-mode .login-welcome-name {
+    color: #ffffff;
+}
+
+/* ── The dashboard comes in as the logo leaves ── */
+html.login-enter .sidebar,
+html.login-enter .mobile-menu-toggle,
+html.login-enter .mobile-toggle {
+    animation: login-enter-fade 0.45s ease backwards;
+}
+
+/* Inside the sidebar: on phones the sidebar itself sits off screen and must stay there. */
+html.login-enter .sidebar-nav > * {
+    animation: login-enter-slide 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+html.login-enter .sidebar-nav > *:nth-child(1) { animation-delay: 0.05s; }
+html.login-enter .sidebar-nav > *:nth-child(2) { animation-delay: 0.09s; }
+html.login-enter .sidebar-nav > *:nth-child(3) { animation-delay: 0.13s; }
+html.login-enter .sidebar-nav > *:nth-child(4) { animation-delay: 0.17s; }
+html.login-enter .sidebar-nav > *:nth-child(5) { animation-delay: 0.21s; }
+html.login-enter .sidebar-nav > *:nth-child(6) { animation-delay: 0.25s; }
+html.login-enter .sidebar-nav > *:nth-child(7) { animation-delay: 0.29s; }
+html.login-enter .sidebar-nav > *:nth-child(8) { animation-delay: 0.33s; }
+html.login-enter .sidebar-nav > *:nth-child(n+9) { animation-delay: 0.37s; }
+
+html.login-enter .top-bar {
+    animation: login-enter-drop 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.08s backwards;
+}
+
+/* The cards of .stats-grid rise one by one, so the grid itself doesn't. Pop-ups stay put. */
+html.login-enter .page-body > :not(.stats-grid):not(.modal):not(.modal-overlay),
+html.login-enter .stats-grid > * {
+    animation: login-enter-rise 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+html.login-enter .page-body > :nth-child(2) { animation-delay: 0.16s; }
+html.login-enter .page-body > :nth-child(3) { animation-delay: 0.24s; }
+html.login-enter .page-body > :nth-child(4) { animation-delay: 0.56s; }
+html.login-enter .page-body > :nth-child(5) { animation-delay: 0.64s; }
+html.login-enter .page-body > :nth-child(n+6) { animation-delay: 0.72s; }
+
+html.login-enter .stats-grid > :nth-child(1) { animation-delay: 0.22s; }
+html.login-enter .stats-grid > :nth-child(2) { animation-delay: 0.29s; }
+html.login-enter .stats-grid > :nth-child(3) { animation-delay: 0.36s; }
+html.login-enter .stats-grid > :nth-child(n+4) { animation-delay: 0.43s; }
+
+@keyframes login-enter-fade {
+    from { opacity: 0; }
+}
+
+@keyframes login-enter-slide {
+    from { opacity: 0; transform: translateX(-14px); }
+}
+
+@keyframes login-enter-drop {
+    from { opacity: 0; transform: translateY(-14px); }
+}
+
+@keyframes login-enter-rise {
+    from { opacity: 0; transform: translateY(18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-welcome-mark,
+    .login-welcome-logo::after,
+    .login-welcome-hello,
+    .login-welcome-name,
+    .login-welcome-line,
+    html.login-enter * {
+        animation: none !important;
+    }
+
+    .login-welcome-ripple {
+        display: none;
+    }
+
+    .login-welcome-logo::after {
+        display: none;
+    }
+}
+
+@media print {
+    .login-welcome {
+        display: none !important;
+    }
+}

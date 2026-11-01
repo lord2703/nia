@@ -150,7 +150,11 @@ function contributionsConfirmVoid(id, receipt) {
 function contributionsReload(url) {
     url.searchParams.delete('filter');
     url.searchParams.set('page', 1);
-    window.location.href = url.toString();
+    if (typeof window.navigate === 'function') {
+        window.navigate(url.toString(), true);
+    } else {
+        window.location.href = url.toString();
+    }
 }
 
 function setStatus(status, btn) {

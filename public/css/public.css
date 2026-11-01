@@ -748,20 +748,6 @@ textarea {
     color: var(--danger);
 }
 
-.sr-state.is-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
-
-.sr-state.is-loading > i {
-    display: inline-block;
-    margin: 0;
-    font-size: 15px;
-    color: var(--brand);
-}
-
 /* ── Private lookup (Settings → Public lookup = Farmer ID + contact digits) ── */
 .private-lookup {
     display: flex;
@@ -854,11 +840,6 @@ textarea {
     text-align: center;
     font-size: 15px;
     color: var(--muted);
-}
-
-.fdp-loading i {
-    margin-right: 8px;
-    color: var(--brand);
 }
 
 .fd-error {

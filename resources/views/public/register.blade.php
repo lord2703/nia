@@ -12,9 +12,12 @@
     <link rel="stylesheet" href="@asset('css/fonts/inter.css')">
     <link rel="stylesheet" href="@asset('css/public.css')">
     <link rel="stylesheet" href="@asset('css/shared/registration.css')">
+    <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <script src="@asset('js/shared/skeleton.js')"></script>
 </head>
 <body>
 
+<script>Skeleton.boot('register');</script>
 <a href="#regMain" class="skip-link">Skip to the form</a>
 @include('public.partials.header')
 

@@ -233,9 +233,7 @@
             </div>
             <div class="area-msg" id="areaMsg"></div>
             <div id="areasList">
-                <div style="text-align:center;padding:20px;color:#566566;">
-                    <i class="fas fa-spinner fa-spin"></i> Loading areas...
-                </div>
+                @include('partials.skeleton-list', ['label' => 'Loading areas...'])
             </div>
         </div>
     </div>

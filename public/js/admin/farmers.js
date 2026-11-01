@@ -198,7 +198,7 @@ function rejectReg(regId) {
     form.action = form.dataset.rejectUrl;
     var noteInput = form.querySelector('input[name=review_note]');
     if (noteInput) noteInput.value = note;
-    form.submit();
+    form.requestSubmit();
 }
 
 // ── All Farmers filters ───────────────────────────────────────

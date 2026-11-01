@@ -24,10 +24,7 @@
                         <button onclick="deleteSelectedNotifs()"><i class="fas fa-trash"></i> Delete</button>
                     </div>
                     <div class="notif-list" id="notifList">
-                        <div class="notif-empty">
-                            <span class="notif-empty-icon"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
-                            <p class="notif-empty-title">Loading…</p>
-                        </div>
+                        @include('partials.skeleton-list', ['label' => 'Loading…'])
                     </div>
                 </div>
             </div>

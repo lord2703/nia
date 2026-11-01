@@ -191,7 +191,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ route('collector.profile.password') }}">
+                {{-- A normal browser submit, which is what password managers look for to offer saving the new password. --}}
+                <form method="POST" action="{{ route('collector.profile.password') }}" data-full-submit>
                     @csrf
                     <div class="form-grid col-1">
                         <div class="form-group">

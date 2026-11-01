@@ -10,8 +10,15 @@
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="@asset('css/shared/topbar-search.css')">
     <link rel="stylesheet" href="@asset('css/admin/dashboard.css')">
+    <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <script src="@asset('js/shared/skeleton.js')"></script>
+    @if (session('login_welcome'))
+        <link rel="stylesheet" href="@asset('css/shared/login-welcome.css')">
+        <script src="@asset('js/shared/login-welcome.js')"></script>
+    @endif
 </head>
-<body data-role="admin" data-base-url="{{ url('/') }}" data-notif-url="{{ url('admin/ajax') }}" data-nav-target=".main-content">
+<body data-role="admin" data-base-url="{{ url('/') }}" data-notif-url="{{ url('admin/ajax') }}" data-nav-target=".page-body">
+@include('partials.login-welcome')
 <a href="#main" class="skip-link">Skip to main content</a>
 <div class="dashboard-background"></div>
 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
@@ -26,7 +33,10 @@
 <main class="main-content" id="main" tabindex="-1">
     @include('admin.partials.topbar')
 
-    @yield('content')
+    <div class="page-body">
+        <script>Skeleton.boot();</script>
+        @yield('content')
+    </div>
 </main>
 
 {{-- integrity: the browser refuses the file if the CDN copy was ever changed. --}}

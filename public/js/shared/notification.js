@@ -228,7 +228,11 @@ function deleteAllNotifs() {
 function handleAdminNotifClick(el) {
     const href = el.dataset.href || notifLink('');
     notifPost('mark-notifications-read').finally(function () {
-        window.location.href = href;
+        if (typeof window.navigate === 'function') {
+            window.navigate(href, true);
+        } else {
+            window.location.href = href;
+        }
     });
 }
 

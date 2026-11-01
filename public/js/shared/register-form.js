@@ -207,7 +207,11 @@ var RegisterForm = (function () {
             if (hasData() && !confirm('Leave this form? What you typed will be cleared.')) return;
             clearDraft();
         }
-        window.location.href = url;
+        if (typeof window.navigate === 'function') {
+            window.navigate(url, true);
+        } else {
+            window.location.href = url;
+        }
     }
 
     function onSubmit(e) {

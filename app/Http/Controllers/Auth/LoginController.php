@@ -101,6 +101,9 @@ class LoginController extends Controller
         $user->update(['last_login' => now()]);
         $this->logAttempt($request, $user->id, $username, 'success');
 
+        // Plays the logo and welcome animation (partials/login-welcome) on the page this redirects to, and only that once.
+        Session::flash('login_welcome', true);
+
         return $this->redirectByRole($user->role);
     }
 

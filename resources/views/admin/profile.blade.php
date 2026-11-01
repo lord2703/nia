@@ -62,7 +62,8 @@
             <p class="card-subtitle">Keep your account secure with a strong password</p>
         </div>
         <div class="card-body">
-            <form method="POST" action="{{ route('admin.profile.password') }}">
+            {{-- A normal browser submit, which is what password managers look for to offer saving the new password. --}}
+            <form method="POST" action="{{ route('admin.profile.password') }}" data-full-submit>
                 @csrf
                 <div class="form-row">
                     <div class="form-group full-width">

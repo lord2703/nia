@@ -40,7 +40,7 @@ function toggleStatus(farmerId, current) {
     if (!confirm('Change status to ' + newStatus + '?')) return;
     document.getElementById('sf_farmer_id').value = farmerId;
     document.getElementById('sf_status').value = newStatus;
-    document.getElementById('statusForm').submit();
+    document.getElementById('statusForm').requestSubmit();
 }
 
 // Status chips reload the list with ?status= (filtered on the server, paginated).

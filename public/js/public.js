@@ -136,7 +136,7 @@ function searchKeydown(e) {
 
 function fetchSearch(q) {
     var dd = document.getElementById('searchDropdown');
-    dd.innerHTML = '<div class="sr-state is-loading"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> ' + t('Searching…') + '</div>';
+    dd.innerHTML = Skeleton.list(3, t('Searching…'));
     dd.style.display = 'block';
 
     fetch(publicPageData('searchUrl') + '?q=' + encodeURIComponent(q))

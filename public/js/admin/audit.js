@@ -111,6 +111,11 @@ document.addEventListener('click', function (e) {
 // ── Pagination and type pills ─────────────────────────────────
 // Fetches the page from AuditController::index() and replaces only #auditStatPills and #auditTableWrap.
 function auditPartialUpdate(url) {
+    var table = document.querySelector('#auditTableWrap table');
+    if (table && table.tBodies.length) {
+        table.tBodies[0].innerHTML = Skeleton.tableRows(table.querySelectorAll('thead th').length, 5);
+    }
+
     fetch(url.toString(), {
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
         credentials: 'same-origin',

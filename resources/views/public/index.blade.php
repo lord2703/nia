@@ -9,10 +9,13 @@
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="@asset('css/fonts/inter.css')">
     <link rel="stylesheet" href="@asset('css/public.css')">
+    <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <script src="@asset('js/shared/skeleton.js')"></script>
 </head>
 <body data-search-url="{{ route('public.search') }}"
       data-farmer-url="{{ route('public.farmer') }}">
 
+<script>Skeleton.boot('home');</script>
 <a href="#search-section" class="skip-link">Skip to search</a>
 @include('public.partials.header')
 
@@ -133,7 +136,15 @@
         <!-- Farmer Detail Panel -->
         <div id="farmerDetailPanel" style="display:none;">
             <div id="fdpLoading" class="fdp-loading" role="status" style="display:none;">
-                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> <span data-en="Loading farmer data..." data-kry="Ginakarga ang datos sang mangunguma...">Loading farmer data...</span>
+                <span class="skel-sr" data-en="Loading farmer data..." data-kry="Ginakarga ang datos sang mangunguma...">Loading farmer data...</span>
+                <div class="skel-stack" aria-hidden="true">
+                    <span class="skel-bar" style="width:46%;height:24px"></span>
+                    <span class="skel-bar" style="width:30%;height:13px"></span>
+                    <span class="skel-bar" style="width:100%;height:64px"></span>
+                    <span class="skel-bar" style="width:100%;height:13px"></span>
+                    <span class="skel-bar" style="width:88%;height:13px"></span>
+                    <span class="skel-bar" style="width:72%;height:13px"></span>
+                </div>
             </div>
             <div id="fdpContent" style="display:none;"></div>
         </div>

@@ -1,0 +1,380 @@
+/* ══════════════════════════════════════════════════════════════
+public/css/shared/skeleton.css
+
+Loading skeletons built by public/js/shared/skeleton.js. Nothing here
+depends on a page's own stylesheet, because they show before it loads.
+══════════════════════════════════════════════════════════════ */
+:root {
+    --skel-card: rgba(255, 255, 255, 0.96);
+    --skel-page: #f3f6f4;
+    --skel-line: #e6ece8;
+    --skel-base: #e2e9e5;
+    --skel-shine: #f3f6f4;
+    --skel-head: #cfdad4;
+}
+
+html.dark-mode {
+    --skel-card: rgba(30, 39, 46, 0.96);
+    --skel-line: rgba(255, 255, 255, 0.08);
+    --skel-base: rgba(255, 255, 255, 0.09);
+    --skel-shine: rgba(255, 255, 255, 0.17);
+    --skel-head: rgba(255, 255, 255, 0.14);
+}
+
+.skel-bar {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
+    background-size: 200% 100%;
+    animation: skel-shimmer 1.4s linear infinite;
+}
+
+@keyframes skel-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+.skel-on-dark {
+    --skel-base: rgba(255, 255, 255, 0.16);
+    --skel-shine: rgba(255, 255, 255, 0.30);
+}
+
+.skel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.skel-card {
+    border-radius: 15px;
+    background: var(--skel-card);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.skel-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+}
+
+.skel-toolbar {
+    padding: 14px 18px;
+}
+
+.skel-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.skel-stack {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.skel-grid {
+    display: grid;
+    gap: 20px;
+}
+
+.skel-stats {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.skel-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+}
+
+.skel-tile {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+}
+
+.skel-chart {
+    width: 100%;
+    height: 260px;
+}
+
+.skel-card-head {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--skel-line);
+}
+
+.skel-fields {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.skel-reports {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.skel-report {
+    gap: 16px;
+}
+
+.skel-thead {
+    height: 44px;
+    background: var(--skel-head);
+}
+
+.skel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--skel-line);
+}
+
+.skel-row:last-child {
+    border-bottom: none;
+}
+
+.skel-tr td {
+    padding: 0 !important;
+}
+
+/* Short lists: search results, notifications, irrigation areas. */
+.skel-list {
+    padding: 8px 4px;
+}
+
+.skel-list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+}
+
+.skel-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+
+.skel-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ── Staff pages: the skeleton takes the place of the page ── */
+html.skel-booting .page-body > :not(#skelBoot) {
+    opacity: 0;
+}
+
+.page-body.skel-loading > :not(.skel) {
+    display: none !important;
+}
+
+.page-body.skel-enter {
+    animation: skel-fade 0.16s ease;
+}
+
+@keyframes skel-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* The topbar's title while the next page's title is on its way. */
+.page-title.skel-title {
+    width: fit-content;
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
+    background-size: 200% 100%;
+    animation: skel-shimmer 1.4s linear infinite;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ── Public and sign-in pages: the skeleton covers the window ── */
+.skel-page {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    overflow: hidden;
+    background: var(--skel-page);
+}
+
+.skel-page .skel-body {
+    gap: 0;
+    min-height: 100%;
+}
+
+.skel-site-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.skel-grow {
+    flex: 1;
+}
+
+.skel-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.skel-narrow {
+    max-width: 820px;
+}
+
+.skel-hero {
+    padding: 72px 0;
+    background: #0b3a26;
+}
+
+.skel-hero-short {
+    padding: 48px 0;
+}
+
+.skel-hero .skel-stack {
+    gap: 16px;
+}
+
+.skel-band {
+    padding-top: 26px;
+    padding-bottom: 26px;
+    background: #ffffff;
+    max-width: none;
+    padding-left: max(24px, calc((100% - 1052px) / 2));
+    padding-right: max(24px, calc((100% - 1052px) / 2));
+}
+
+.skel-section {
+    gap: 14px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+.skel-gap {
+    height: 10px;
+}
+
+.skel-auth {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 100vh;
+    background: #ffffff;
+}
+
+.skel-auth-side {
+    display: flex;
+    flex-direction: column;
+    padding: 40px 48px;
+    background: #0b3a26;
+}
+
+.skel-logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+}
+
+.skel-auth-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+.skel-auth-form > .skel-stack {
+    flex: none;
+    width: 100%;
+    max-width: 400px;
+}
+
+/* ── Phones ── */
+@media (max-width: 860px) {
+    .skel-auth {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .skel-auth-side {
+        gap: 40px;
+        padding: 20px;
+    }
+
+    .skel-logo {
+        width: 56px;
+        height: 56px;
+    }
+
+    .skel-auth-form {
+        align-items: flex-start;
+        padding: 28px 20px;
+    }
+
+    .skel-auth-form > .skel-stack {
+        max-width: 480px;
+    }
+}
+
+@media (max-width: 640px) {
+    .skel-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .skel-stat {
+        padding: 14px;
+    }
+
+    .skel-stat .skel-tile {
+        display: none;
+    }
+
+    .skel-row {
+        padding: 16px;
+    }
+
+    .skel-row .skel-bar:nth-child(n+4) {
+        display: none;
+    }
+
+    .skel-pad {
+        padding: 18px;
+    }
+
+    .skel-hero {
+        padding: 44px 0;
+    }
+
+    .skel-site-header .skel-bar:nth-last-child(-n+2) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skel-bar,
+    .page-title.skel-title {
+        animation: none;
+    }
+
+    .page-body.skel-enter {
+        animation: none;
+    }
+}
