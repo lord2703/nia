@@ -49,18 +49,11 @@
 
 .section-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-bottom: 22px;
     gap: 15px;
     flex-wrap: wrap;
-}
-
-.section-title {
-    font-size: 26px;
-    color: #0a4d8c;
-    font-weight: 700;
-    margin: 0;
 }
 
 .btn-export {
@@ -449,10 +442,18 @@
     margin-top: 18px;
 }
 
+/* A pill, because this sits on the layout's background photo. */
 .pagination-info {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
     font-size: 13px;
-    color: #566566;
+    color: #44554b;
     font-weight: 500;
+}
+
+html.dark-mode .pagination-info {
+    background: rgba(30, 39, 46, 0.95);
 }
 
 .pagination-controls {
@@ -688,12 +689,6 @@
     .data-table td {
         padding: 12px 14px;
         font-size: 13px;
-    }
-}
-
-@media (max-width: 480px) {
-    .section-title {
-        font-size: 22px;
     }
 }
 

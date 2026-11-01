@@ -44,7 +44,7 @@
             <div class="stat-info">
                 <span class="stat-label">Pending</span>
                 <span class="stat-value">&#8369;{{ number_format($total_pending, 0) }}</span>
-                <span class="stat-change warning"><i class="fas fa-hourglass-half"></i> {{ $pending_count }} records</span>
+                <span class="stat-change warning"><i class="fas fa-hourglass-half"></i> {{ $pending_count }} {{ Str::plural('record', $pending_count) }}</span>
             </div>
             <div class="stat-icon" style="background:linear-gradient(135deg,#a04a00,#8a3f00);"><i class="fas fa-hourglass-half"></i></div>
         </div>
@@ -52,7 +52,7 @@
             <div class="stat-info">
                 <span class="stat-label">Overdue</span>
                 <span class="stat-value">&#8369;{{ number_format($total_overdue, 0) }}</span>
-                <span class="stat-change negative"><i class="fas fa-exclamation-circle"></i> {{ $overdue_count }} records</span>
+                <span class="stat-change negative"><i class="fas fa-exclamation-circle"></i> {{ $overdue_count }} {{ Str::plural('record', $overdue_count) }}</span>
             </div>
             <div class="stat-icon" style="background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-exclamation-circle"></i></div>
         </div>

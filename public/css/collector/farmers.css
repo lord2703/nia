@@ -917,6 +917,7 @@ Shared components are in base.css.
 }
 
 .btn-register-top {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 8px;

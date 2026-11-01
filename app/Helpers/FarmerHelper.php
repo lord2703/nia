@@ -40,7 +40,8 @@ class FarmerHelper
         return Cache::lock('next-farmer-id', 10)->block(5, fn() => $create(self::nextFarmerId()));
     }
 
-    // Validation rules for the registration forms in admin/farmers, collector/farmers and public/index.
+    // Base rules for a farmer's details, shared with the CSV import (App\Imports\FarmerImport), where old
+    // records may be missing some details. The registration forms use formRules() below.
     public static function registrationRules(): array
     {
         return [
@@ -76,6 +77,20 @@ class FarmerHelper
             // Box from partials/privacy-consent.blade.php; RA 10173 needs consent before the data is stored.
             'privacy_consent'     => ['accepted'],
         ];
+    }
+
+    // Rules for the registration forms (partials/registration/form.blade.php): the fields they mark as required.
+    // $staff = the admin and collector forms, which also require the birthplace from the paper form.
+    public static function formRules(bool $staff = false): array
+    {
+        $rules = self::registrationRules();
+        $rules['date_of_birth'] = ['required', 'date', 'before:today'];
+        $rules['address'] = ['required', 'string'];
+        if ($staff) {
+            $rules['birthplace'] = ['required', 'string', 'max:150'];
+        }
+
+        return $rules;
     }
 
     public static function registrationMessages(): array

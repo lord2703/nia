@@ -1,4 +1,4 @@
-{{-- Register New Farmer page (Farmers → Register Farmer). Posts to Admin\FarmerController::store(). --}}
+{{-- Register New Farmer page (Farmers → Add Farmer). Posts to Admin\FarmerController::store(). --}}
 @extends('layouts.admin')
 @section('title', 'Register Farmer')
 @section('page_title', 'Register New Farmer')

@@ -46,7 +46,7 @@ class FarmerRegistrationController extends Controller
             return redirect()->route('farmer.registration')->with('success', self::SUCCESS_MESSAGE);
         }
 
-        $request->validate(FarmerHelper::registrationRules(), FarmerHelper::registrationMessages());
+        $request->validate(FarmerHelper::formRules(), FarmerHelper::registrationMessages());
 
         $reg = FarmerHelper::createWithNextFarmerId(fn($id) => PendingRegistration::create(FarmerHelper::profileFromRequest($request) + [
             'farmer_id'     => $id,

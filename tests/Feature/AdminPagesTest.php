@@ -56,7 +56,7 @@ class AdminPagesTest extends TestCase
     {
         $this->makeFarmer();
         $all = ['Tag-iya', 'Agsador', 'Ariendador', 'Porsientador', 'Amortizing Owner'];
-        $form = ['name' => 'New Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'privacy_consent' => '1'];
+        $form = ['name' => 'New Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'date_of_birth' => '1980-05-05', 'address' => 'Barbaza', 'privacy_consent' => '1'];
 
         $this->post('/farmer/register', $form + ['tenurial_status' => $all])->assertSessionHasErrors('tenurial_status');
         $this->post('/farmer/register', $form + ['tenurial_status' => ['Tag-iya', 'Agsador']])->assertSessionHasNoErrors();
@@ -66,7 +66,7 @@ class AdminPagesTest extends TestCase
     public function test_registrations_get_their_own_ids_and_approving_twice_adds_the_farmer_once(): void
     {
         $this->makeFarmer();
-        $form = ['irrigation_area' => 'IA-001', 'contact' => '0917', 'tenurial_status' => ['Tag-iya'], 'privacy_consent' => '1'];
+        $form = ['irrigation_area' => 'IA-001', 'contact' => '0917', 'date_of_birth' => '1980-05-05', 'address' => 'Barbaza', 'tenurial_status' => ['Tag-iya'], 'privacy_consent' => '1'];
         $this->post('/farmer/register', $form + ['name' => 'First Farmer'])->assertSessionHasNoErrors();
         $this->post('/farmer/register', $form + ['name' => 'Second Farmer'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('pending_registrations', ['name' => 'First Farmer', 'farmer_id' => 'F002']);

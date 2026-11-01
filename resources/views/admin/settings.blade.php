@@ -24,7 +24,6 @@
 
 <section class="settings-section">
     <div class="section-header">
-        <h2 class="section-title">Settings</h2>
         {{-- saveSettings() posts every field below to SettingController::save(). --}}
         <button type="button" class="btn-save-settings" id="btnSaveSettings" onclick="saveSettings()">
             <i class="fas fa-save"></i> Save Changes

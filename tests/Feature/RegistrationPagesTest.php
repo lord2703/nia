@@ -88,6 +88,27 @@ class RegistrationPagesTest extends TestCase
         $this->assertSame('pending', PendingRegistration::where('name', 'Pedro Penduko')->value('review_status'));
     }
 
+    public function test_the_server_requires_what_the_forms_mark_as_required(): void
+    {
+        $this->makeFarmer();
+
+        // Public form: date of birth and address, but not birthplace.
+        foreach (['date_of_birth', 'address'] as $field) {
+            $this->post('/farmer/register', $this->form([$field => '']))->assertSessionHasErrors($field);
+        }
+        $this->post('/farmer/register', $this->form(['birthplace' => '']))->assertSessionHasNoErrors();
+
+        // Staff forms: birthplace too.
+        $this->actingAsStaff('admin');
+        foreach (['date_of_birth', 'address', 'birthplace'] as $field) {
+            $this->post('/admin/farmers/add', $this->form([$field => '']))->assertSessionHasErrors($field);
+        }
+        $this->actingAsStaff('collector');
+        foreach (['date_of_birth', 'address', 'birthplace'] as $field) {
+            $this->post('/collector/farmers/add', $this->form([$field => '']))->assertSessionHasErrors($field);
+        }
+    }
+
     public function test_staff_register_pages_need_the_right_role(): void
     {
         $this->get('/admin/farmers/register')->assertRedirect();

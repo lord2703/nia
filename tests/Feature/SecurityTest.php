@@ -317,7 +317,7 @@ class SecurityTest extends TestCase
         $fresh = $collector->fresh();
         $this->assertSame(['collector', $collector->username, $collector->password], [$fresh->role, $fresh->username, $fresh->password]);
 
-        $this->post('/farmer/register', ['name' => 'Sneaky', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'privacy_consent' => '1',
+        $this->post('/farmer/register', ['name' => 'Sneaky', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'date_of_birth' => '1980-05-05', 'address' => 'Barbaza', 'privacy_consent' => '1',
             'review_status' => 'approved', 'farmer_id' => 'F999', 'submitted_by' => $collector->id, 'total_paid' => 99999, 'status' => 'Inactive']);
         $reg = PendingRegistration::where('name', 'Sneaky')->firstOrFail();
         $this->assertSame(['pending', 'F002', null, 'Active'], [$reg->review_status, $reg->farmer_id, $reg->submitted_by, $reg->status]);
@@ -327,7 +327,7 @@ class SecurityTest extends TestCase
     public function test_registration_spam_trap_and_rate_limit(): void
     {
         $this->makeFarmer();
-        $form = ['name' => 'Bot Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'privacy_consent' => '1'];
+        $form = ['name' => 'Bot Farmer', 'irrigation_area' => 'IA-001', 'contact' => '0917', 'date_of_birth' => '1980-05-05', 'address' => 'Barbaza', 'privacy_consent' => '1'];
         $this->post('/farmer/register', $form + ['website' => 'http://spam.example'])->assertRedirect('/farmer/register')->assertSessionHas('success');
         $this->assertDatabaseMissing('pending_registrations', ['name' => 'Bot Farmer']);
 

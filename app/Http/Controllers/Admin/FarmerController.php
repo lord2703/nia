@@ -42,7 +42,7 @@ class FarmerController extends Controller
         ));
     }
 
-    // Register New Farmer page (admin/farmer-register.blade.php), opened from Farmers → Register Farmer.
+    // Register New Farmer page (admin/farmer-register.blade.php), opened from Farmers → Add Farmer.
     public function create()
     {
         return view('admin.farmer-register', [
@@ -56,7 +56,7 @@ class FarmerController extends Controller
     public function store(Request $request)
     {
         $adminId = Session::get('admin_id');
-        $request->validate(FarmerHelper::registrationRules() + [
+        $request->validate(FarmerHelper::formRules(staff: true) + [
             'status' => ['nullable', 'in:Active,Inactive'],
         ], FarmerHelper::registrationMessages());
 

@@ -4,18 +4,11 @@
 
 .section-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: flex-start;
     margin-bottom: 25px;
     gap: 15px;
     flex-wrap: wrap;
-}
-
-.section-title {
-    font-size: 26px;
-    color: #0a4d8c;
-    font-weight: 700;
-    margin: 0;
 }
 
 .header-actions {

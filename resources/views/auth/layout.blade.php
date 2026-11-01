@@ -13,18 +13,18 @@
 
 <main class="auth">
     <aside class="auth-side">
-        <a href="{{ route('home') }}" class="auth-home"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to homepage</a>
-
-        <div class="brand">
-            <div class="logo-circle">
-                <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA logo">
-            </div>
-            <div class="brand-name">BFIA Portal</div>
-            <div class="brand-sub">Barbaza Farmers Irrigators Association</div>
+        <div class="auth-side-top">
+            <a href="{{ route('home') }}" class="logo-circle" aria-label="BFIA Portal homepage">
+                <img src="{{ asset('images/nia-logo.png') }}" alt="">
+            </a>
             <div class="brand-badge"><i class="fas fa-shield-alt" aria-hidden="true"></i> Staff Access Portal</div>
         </div>
 
-        <div class="auth-copy">&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. All rights reserved.</div>
+        <div class="brand">
+            <div class="brand-name">BFIA Portal</div>
+            <div class="brand-sub">Barbaza Farmers Irrigators Association</div>
+            <div class="auth-copy">&copy; {{ date('Y') }} Barbaza Farmers Irrigators Association. All rights reserved.</div>
+        </div>
     </aside>
 
     <section class="auth-panel">

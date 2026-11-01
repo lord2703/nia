@@ -7,7 +7,6 @@
 
 <section class="reports-section">
     <div class="section-header">
-        <h2 class="section-title"><i class="fas fa-file-alt" style="color:#166534;margin-right:10px;"></i>Reports</h2>
         <div class="header-actions">
             <input type="text" id="searchInput" onkeyup="filterReports()"
                    placeholder="Search reports…"

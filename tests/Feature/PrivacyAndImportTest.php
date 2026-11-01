@@ -21,7 +21,7 @@ class PrivacyAndImportTest extends TestCase
         $this->get('/privacy')->assertOk()->assertSee('Data Privacy Act of 2012')->assertSee('Terms of Use');
         $this->get('/')->assertSee('/privacy');
 
-        $form = ['name' => 'Pedro Penduko', 'irrigation_area' => 'IA-001', 'contact' => '0918', 'tenurial_status' => ['Tag-iya']];
+        $form = ['name' => 'Pedro Penduko', 'irrigation_area' => 'IA-001', 'contact' => '0918', 'date_of_birth' => '1980-05-05', 'address' => 'Barbaza', 'tenurial_status' => ['Tag-iya']];
         $this->post('/farmer/register', $form)->assertSessionHasErrors('privacy_consent');
         $this->post('/farmer/register', $form + ['privacy_consent' => '1'])->assertSessionHasNoErrors();
 

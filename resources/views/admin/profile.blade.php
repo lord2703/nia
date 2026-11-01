@@ -21,10 +21,6 @@
 @endif
 
 <section class="settings-section">
-    <div class="section-header">
-        <h2 class="section-title">My Profile</h2>
-    </div>
-
     <div class="settings-card">
         <div class="card-header">
             <h3 class="card-title">Profile Information</h3>

@@ -953,7 +953,6 @@ html.dark-mode .filter-chip-sm.active {
 }
 
 /* ── Shared components (filter chips, pagination, empty states) used by Farmers, Contributions, Audit, Reports and Users ── */
-html.dark-mode .section-title,
 html.dark-mode .card-title {
     color: #ecf0f1;
 }

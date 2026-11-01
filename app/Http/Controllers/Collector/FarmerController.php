@@ -51,7 +51,7 @@ class FarmerController extends Controller
     public function store(Request $request)
     {
         $collectorId = Session::get('admin_id');
-        $request->validate(FarmerHelper::registrationRules(), FarmerHelper::registrationMessages());
+        $request->validate(FarmerHelper::formRules(staff: true), FarmerHelper::registrationMessages());
 
         $reg = FarmerHelper::createWithNextFarmerId(fn($id) => PendingRegistration::create(FarmerHelper::profileFromRequest($request) + [
             'farmer_id'     => $id,

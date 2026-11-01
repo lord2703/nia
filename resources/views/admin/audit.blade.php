@@ -7,7 +7,6 @@
 
 <section class="audit-section">
     <div class="section-header">
-        <h2 class="section-title">Audit Trail</h2>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn-delete-selected" id="btnDeleteSelected" onclick="deleteSelected()">
                 <i class="fas fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
@@ -24,10 +23,10 @@
             <i class="fas fa-list" style="color: #166534;"></i>{{ number_format($totalLogs) }} Total
         </button>
         <button type="button" class="stat-pill {{ $type === 'actions' ? 'active' : '' }}" onclick="auditFilterByType('actions')">
-            <i class="fas fa-cogs" style="color: #1f5f8b;"></i>{{ number_format($actionLogs) }} Actions
+            <i class="fas fa-cogs" style="color: #1f5f8b;"></i>{{ number_format($actionLogs) }} {{ Str::plural('Action', $actionLogs) }}
         </button>
         <button type="button" class="stat-pill {{ $type === 'logins' ? 'active' : '' }}" onclick="auditFilterByType('logins')">
-            <i class="fas fa-sign-in-alt" style="color: #166534;"></i>{{ number_format($loginLogs) }} Logins
+            <i class="fas fa-sign-in-alt" style="color: #166534;"></i>{{ number_format($loginLogs) }} {{ Str::plural('Login', $loginLogs) }}
         </button>
         @if($failedLogins > 0)
         <button type="button" class="stat-pill {{ $type === 'failed' ? 'active' : '' }}" onclick="auditFilterByType('failed')">

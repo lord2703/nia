@@ -34,7 +34,7 @@ Click the **magnifying glass** at the top of any page (or press **/**) and type 
 ![Farmers](screenshots/admin-farmers.jpg)
 
 * **All Farmers**: search, filter, view, edit and delete members. The icons in each row are **View**, **Edit**, **Personal data record** (see [Privacy requests](#privacy-requests)) and **Delete**.
-* **Register Farmer**: opens the two-step membership form on its own page (the same form as the public site). Tick the consent box to confirm the farmer signed the paper form. What you type is kept if the page is refreshed, the browser's Back button returns from step 2 to step 1, and **Cancel** asks before clearing the form.
+* **Add Farmer**: opens the two-step membership form on its own page (the same form as the public site). Tick the consent box to confirm the farmer signed the paper form. What you type is kept if the page is refreshed, the browser's Back button returns from step 2 to step 1, and **Cancel** asks before clearing the form.
 * **Pending Registrations**: applications from the public site and from collectors. Click **Show Form** to read the full application, add an optional note, then **Approve** or **Reject**. The farmer is emailed (if they gave an email) and the collector is notified. If two admins click at the same time, the farmer is still created only once.
 
 ![Pending registrations](screenshots/admin-pending.jpg)
