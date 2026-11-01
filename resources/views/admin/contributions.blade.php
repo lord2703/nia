@@ -61,7 +61,7 @@
         <div class="controls-card-left">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Receipt #, farmer name, season... (press Enter)" value="{{ $search }}" onkeydown="contributionsSearchKeydown(event)">
+                <input type="text" id="searchInput" placeholder="Receipt #, farmer name, season..." value="{{ $search }}" aria-label="Search contributions" autocomplete="off" data-live-search="search">
             </div>
             <div class="filter-chips-row">
                 <button class="filter-chip {{ $filter_status === '' ? 'active' : '' }}" onclick="setStatus('all', this)">All</button>
@@ -83,12 +83,13 @@
 
     <div class="date-range-row">
         <label for="dateFrom"><i class="fas fa-calendar-alt"></i> From</label>
-        <input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="contributionsApplyFilters()">
+        <input type="date" id="dateFrom" value="{{ $filter_from }}" data-live-search="from">
         <label for="dateTo">To</label>
-        <input type="date" id="dateTo" value="{{ $filter_to }}" onchange="contributionsApplyFilters()">
+        <input type="date" id="dateTo" value="{{ $filter_to }}" data-live-search="to">
         <button class="btn-clear-date" onclick="contributionsClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
     </div>
 
+    <div class="live-results" data-live-results>
     <div class="table-card">
         <div class="table-container">
             <table class="data-table" id="contributionsTable">
@@ -162,6 +163,7 @@
         </div>
     </div>
     @endif
+    </div>
 </section>
 
 <div class="modal-overlay" id="addContributionModal" onclick="if(event.target === this) contributionsCloseModal('addContributionModal')">

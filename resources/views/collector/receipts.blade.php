@@ -51,7 +51,7 @@
         <div class="search-box">
             <i class="fas fa-search"></i>
             <input type="text" id="searchInput" placeholder="Search receipt #, farmer..."
-                value="{{ $search ?? '' }}" onkeyup="receiptsApplyFilters()">
+                value="{{ $search ?? '' }}" aria-label="Search receipts" autocomplete="off" data-live-search="search">
         </div>
         <button class="btn-filter" onclick="receiptsToggleEl('statusFilter')">
             <i class="fas fa-filter"></i> Status
@@ -72,12 +72,13 @@
 
     <div class="date-filter" id="dateFilter" style="display:none;">
         <div class="date-filter-inner">
-            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from ?? '' }}" onchange="receiptsApplyFilters()"></div>
-            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to ?? '' }}" onchange="receiptsApplyFilters()"></div>
+            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from ?? '' }}" data-live-search="from"></div>
+            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to ?? '' }}" data-live-search="to"></div>
             <button class="btn-clear" onclick="receiptsClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
+    <div class="live-results" data-live-results>
     <div class="table-card">
         <div class="table-container">
             <table class="data-table" id="receiptsTable">
@@ -150,6 +151,7 @@
         </div>
     </div>
     @endif
+    </div>
 </section>
 
 <!-- RECEIPT MODAL -->

@@ -59,14 +59,6 @@ function collFarmerSetFilter(key, val, btn) {
     }
 }
 
-// Search narrows the rows already on the page.
-function collFarmersApplyFilters() {
-    var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
-    document.querySelectorAll('#farmersTable tbody tr[data-farmer]').forEach(function (row) {
-        row.style.display = (!search || row.textContent.toUpperCase().includes(search)) ? '' : 'none';
-    });
-}
-
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') collFarmersCloseModal('viewFarmerModal');
 });

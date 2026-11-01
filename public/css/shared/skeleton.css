@@ -376,3 +376,12 @@ html.skel-booting .page-body > :not(#skelBoot) {
         animation: none;
     }
 }
+
+/* A live search on its way: the rows stay put and dim until the new ones arrive. */
+[data-live-results] {
+    transition: opacity 0.12s ease;
+}
+
+[data-live-results][aria-busy="true"] {
+    opacity: 0.6;
+}

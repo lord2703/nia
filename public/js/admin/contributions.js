@@ -120,18 +120,7 @@ function setStatus(status, btn) {
 }
 
 function contributionsApplyFilters() {
-    var url = new URL(window.location.href);
-    var params = { search: 'searchInput', from: 'dateFrom', to: 'dateTo' };
-    Object.keys(params).forEach(function (key) {
-        var value = (document.getElementById(params[key])?.value || '').trim();
-        if (value) url.searchParams.set(key, value);
-        else url.searchParams.delete(key);
-    });
-    contributionsReload(url);
-}
-
-function contributionsSearchKeydown(e) {
-    if (e.key === 'Enter') contributionsApplyFilters();
+    LiveSearch.load();
 }
 
 function contributionsClearDateFilter() {

@@ -63,6 +63,7 @@
 <script src="@asset('js/shared/search.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
 <script src="@asset('js/shared/datepicker.js')"></script>
+<script src="@asset('js/shared/live-search.js')"></script>
 <script src="@asset('js/shared/keyboard.js')"></script>
 <script src="@asset('js/shared/navigate.js')"></script>
 <script src="@asset('js/collector/layout.js')"></script>

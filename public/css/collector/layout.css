@@ -842,6 +842,26 @@ summary:focus-visible,
     outline-offset: 2px;
 }
 
+/* Typing fields show focus on every click, so they use the portal's green; amber stays for keyboard focus elsewhere. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #15803d !important;
+    outline-offset: 1px;
+}
+
+/* A search field sits inside its box, so the box shows the focus. */
+.search-box input:focus-visible,
+.users-search-box input:focus-visible {
+    outline: none !important;
+}
+
+.search-box:focus-within,
+.users-search-box:focus-within {
+    border-color: #15803d !important;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+}
+
 .skip-link {
     position: absolute;
     top: -60px;

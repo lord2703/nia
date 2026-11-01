@@ -46,7 +46,7 @@
             <div class="table-toolbar">
                 <div class="search-box">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" placeholder="Search by name, ID, area..." onkeyup="collFarmersApplyFilters()">
+                    <input type="text" id="searchInput" placeholder="Search by name, ID, area..." value="{{ request('search') }}" aria-label="Search farmers" autocomplete="off" data-live-search="search">
                 </div>
                 <div id="statusFilter" style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button class="filter-chip {{ !request('status')?'active':'' }}" onclick="collFarmerSetFilter('status','',this)">All</button>
@@ -54,6 +54,7 @@
                     <button class="filter-chip {{ request('status')==='Inactive'?'active':'' }}" onclick="collFarmerSetFilter('status','Inactive',this)">Inactive</button>
                 </div>
             </div>
+            <div class="live-results" data-live-results>
             <div class="table-container">
                 <table class="data-table" id="farmersTable">
                     <thead><tr><th>Farmer ID</th><th>Name</th><th>Area</th><th>Contact</th><th>Farm Size</th><th>Status</th><th>Total Paid</th><th>Actions</th></tr></thead>
@@ -100,6 +101,7 @@
                 </div>
             </div>
             @endif
+            </div>
         </div>
 
         {{-- ── MY SUBMISSIONS TAB ── --}}

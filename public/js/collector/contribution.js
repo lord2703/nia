@@ -53,18 +53,8 @@ function collContribSetSeason(val, btn) {
     collContribSetParam('season', val);
 }
 
-// Search and dates narrow the rows already on the page.
 function collContribApplyFilters() {
-    var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
-    var dateFrom = document.getElementById('dateFrom')?.value || '';
-    var dateTo = document.getElementById('dateTo')?.value || '';
-    document.querySelectorAll('#contributionsTable tbody tr[data-date]').forEach(function (row) {
-        var date = row.dataset.date || '';
-        var show = (!search || row.textContent.toUpperCase().includes(search))
-            && (!dateFrom || date >= dateFrom)
-            && (!dateTo || date <= dateTo);
-        row.style.display = show ? '' : 'none';
-    });
+    LiveSearch.load();
 }
 
 function collContribClearDateFilter() {

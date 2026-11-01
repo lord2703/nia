@@ -23,6 +23,15 @@ class FarmerController extends Controller
         if (in_array($status, ['Active', 'Inactive'], true)) {
             $query->where('status', $status);
         }
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $like = '%' . addcslashes($search, '%_\\') . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('name', 'like', $like)
+                  ->orWhere('farmer_id', 'like', $like)
+                  ->orWhere('irrigation_area', 'like', $like);
+            });
+        }
         $farmers = $query->orderBy('farmer_id')->paginate(15)->withQueryString();
 
         $my_submissions   = PendingRegistration::where('submitted_by', $collectorId)

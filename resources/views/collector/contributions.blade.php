@@ -16,7 +16,7 @@
             <a href="{{ route('collector.record.index') }}" class="btn-add-contribution">
                 <i class="fas fa-plus"></i> Record Payment
             </a>
-            <a href="{{ route('collector.contributions.export', request()->query()) }}" class="btn-export">
+            <a data-live-results href="{{ route('collector.contributions.export', request()->query()) }}" class="btn-export">
                 <i class="fas fa-download"></i> Export
             </a>
         </div>
@@ -63,7 +63,7 @@
         <div class="search-box">
             <i class="fas fa-search"></i>
             <input type="text" id="searchInput" placeholder="Receipt #, farmer name..."
-                value="{{ $search }}" onkeyup="collContribApplyFilters()">
+                value="{{ $search }}" aria-label="Search contributions" autocomplete="off" data-live-search="search">
         </div>
         <button class="btn-filter" onclick="collContribToggleEl('statusFilter')">
             <i class="fas fa-filter"></i> Status
@@ -98,13 +98,14 @@
 
     <div class="date-filter" id="dateFilter" style="display:none;">
         <div class="date-filter-inner">
-            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="collContribApplyFilters()"></div>
-            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to }}" onchange="collContribApplyFilters()"></div>
+            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" data-live-search="from"></div>
+            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to }}" data-live-search="to"></div>
             <button class="btn-clear" onclick="collContribClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
     <!-- Table -->
+    <div class="live-results" data-live-results>
     <div class="table-card">
         <div class="table-container">
             <table class="data-table" id="contributionsTable">
@@ -172,6 +173,7 @@
         </div>
     </div>
     @endif
+    </div>
 </section>
 
 <!-- RECEIPT MODAL -->
