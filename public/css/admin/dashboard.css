@@ -2217,10 +2217,6 @@ button[style]:not(:disabled):hover {
     filter: brightness(0.9);
 }
 
-html.dark-mode button[style]:not(:disabled):hover {
-    filter: brightness(1.18);
-}
-
 /* Its resting colours are in a style attribute, hence !important. */
 .btn-show-form:hover {
     border-color: #166534 !important;

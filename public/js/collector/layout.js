@@ -19,7 +19,11 @@ function collectorEsc(str) {
 }
 
 // Receipt body for the "Official Receipt" modal on Dashboard, Contributions (contribution.js) and Receipts (receipts.js).
+// The modal's Print button prints the receipt shown last.
+var collectorLastReceipt = null;
+
 function collectorReceiptHtml(c) {
+    collectorLastReceipt = c;
     var statusColor = { Paid: '#166534', Overdue: '#b42a1d', Pending: '#9c4a07', Voided: '#5b6676' }[c.status] || '#1e293b';
     var row = function (label, val) {
         return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(0,0,0,0.04);">'
@@ -55,13 +59,7 @@ function collectorReceiptHtml(c) {
 }
 
 function collectorPrintReceipt() {
-    var content = document.getElementById('receiptBody')?.innerHTML || '';
-    printHtmlInPopup('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt</title>'
-        + '<style>body { font-family: Arial, sans-serif; padding: 20px; font-size: 13px; } hr { border: none; border-top: 1px solid #eee; margin: 12px 0; }'
-        + ' .hd { text-align: center; padding-bottom: 8px; border-bottom: 2px dashed #d1e8d9; }'
-        + ' .hd img { width: 40px; height: 40px; object-fit: contain; } .hd h1 { font-size: 16px; color: #166534; margin: 2px 0; } .hd p { font-size: 10px; color: #475569; margin: 0; }</style>'
-        + '</head><body><div class="hd"><img src="' + printLogoUrl() + '" alt="BFIA"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p></div>'
-        + content + '</body></html>', 'width=420,height=620');
+    if (collectorLastReceipt) printReceipt(collectorLastReceipt);
 }
 
 // Moves to another page of a paginated collector table, keeping the current filters.

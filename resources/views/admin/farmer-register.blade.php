@@ -11,7 +11,7 @@
         <a href="{{ route('admin.farmers.index') }}" class="rg-back-pill" onclick="event.preventDefault(); RegisterForm.cancel(this.href)">
             <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Farmers
         </a>
-        <span class="rg-id-pill">Farmer ID <strong>{{ $next_farmer_id }}</strong></span>
+        <span class="rg-id-pill rg-id-pill-top">Farmer ID <strong>{{ $next_farmer_id }}</strong></span>
     </div>
 
     <div class="rg-layout">

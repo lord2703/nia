@@ -47,62 +47,15 @@ function openView(c) {
     contributionsOpenModal('viewContributionModal');
 }
 
-// ── Printable receipt (View modal and Add-modal preview) ──────
-function buildPrintableReceiptHtml(data) {
-    var row = function (label, val) {
-        if (!val) return '';
-        return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px dotted #e2f0e8;">'
-            + '<span style="color:#456849;">' + label + '</span>'
-            + '<span style="font-weight:700;color:#1a2e1a;text-align:right;max-width:60%;">' + contributionsEsc(val) + '</span></div>';
-    };
-    var css = [
-        '@page { size: 8.5in 4.25in; margin: 0.25in; }',
-        'body { font-family: "Courier New", monospace; margin: 0; color: #1a2e1a; font-size: 11px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
-        '.wrap { display: flex; gap: 18px; }',
-        '.col { flex: 1; }',
-        '.hd { text-align: center; border-bottom: 2px dashed #d1e8d9; padding-bottom: 8px; margin-bottom: 8px; }',
-        '.hd img { width: 34px; height: 34px; object-fit: contain; }',
-        '.hd h1 { font-size: 15px; color: #166534; letter-spacing: 1.5px; margin: 2px 0; }',
-        '.hd p { font-size: 9px; color: #475569; margin: 0; }',
-        '.hd .rcpt { font-size: 12px; font-weight: 800; color: #15803d; margin-top: 5px; letter-spacing: 1px; }',
-        '.hd .inv { font-size: 8.5px; color: #5b6676; margin-top: 1px; letter-spacing: .5px; }',
-        '.total { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #d1e8d9; font-size: 13px; font-weight: 900; }',
-        '.total .amt { color: #166534; }',
-        '.void { margin-bottom: 8px; padding: 6px; border: 2px solid #b42a1d; color: #b42a1d; font-size: 14px; font-weight: 900; text-align: center; letter-spacing: 3px; }',
-    ].join('\n');
-
-    return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ' + contributionsEsc(data.receipt_no) + '</title>'
-        + '<style>' + css + '</style></head><body>'
-        // A voided receipt can still be reprinted for the record, clearly marked so it isn't mistaken for a valid one.
-        + (data.status === 'Voided' ? '<div class="void">VOIDED' + (data.void_reason ? ' — ' + contributionsEsc(data.void_reason) : '') + '</div>' : '')
-        + '<div class="wrap"><div class="col">'
-        + '<div class="hd"><img src="' + printLogoUrl() + '" alt="BFIA"><h1>BFIA PORTAL</h1><p>Barbaza Farmers Irrigators Association</p>'
-        + '<div class="rcpt">' + contributionsEsc(data.receipt_no) + '</div>'
-        + (data.invoice_no ? '<div class="inv">Invoice No. ' + contributionsEsc(data.invoice_no) + '</div>' : '')
-        + '</div>'
-        + row('Farmer', data.farmer_name || data.farmer_id)
-        + row('Date', data.contribution_date)
-        + row('Season', data.cropping_season)
-        + '</div><div class="col">'
-        + row('Payment Method', data.payment_method)
-        + row('Status', data.status)
-        + row('Remarks', data.remarks)
-        + '<div class="total"><span>Amount</span><span class="amt">' + contributionsMoney(data.amount) + '</span></div>'
-        + '</div></div></body></html>';
-}
-
-function printReceiptHtml(data) {
-    printHtmlInPopup(buildPrintableReceiptHtml(data), 'width=780,height=420');
-}
-
+// ── Printable receipt (View modal and Add-modal preview); printReceipt() is in shared/print.js ──
 function printViewContribution() {
-    if (window._lastViewedContribution) printReceiptHtml(window._lastViewedContribution);
+    if (window._lastViewedContribution) printReceipt(window._lastViewedContribution);
 }
 
 // Prints what is currently typed in the Add Contribution form (nothing is saved yet).
 function printAddPreview() {
     var val = function (id) { return document.getElementById(id)?.value || ''; };
-    printReceiptHtml({
+    printReceipt({
         receipt_no: val('a_receipt_no'),
         invoice_no: val('a_invoice_no'),
         farmer_name: val('a_farmer_id') ? val('farmerSearch') : '',

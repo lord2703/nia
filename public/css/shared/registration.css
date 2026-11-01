@@ -167,6 +167,16 @@ html.dark-mode .rg {
     font-weight: 800;
 }
 
+/* Wide screens: in the side column, so it follows the page as it scrolls with the cards below it.
+   Narrower screens have that column under the form, so it stays at the top of the page instead. */
+.rg-id-pill-side {
+    align-self: flex-end;
+}
+
+.rg-id-pill-top {
+    display: none;
+}
+
 .rg-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -1079,6 +1089,14 @@ html.dark-mode .rg {
 
 /* ── Smaller screens ── */
 @media (max-width: 1120px) {
+    .rg-id-pill-side {
+        display: none;
+    }
+
+    .rg-id-pill-top {
+        display: inline-flex;
+    }
+
     .rg-layout {
         grid-template-columns: minmax(0, 1fr);
     }

@@ -1,5 +1,7 @@
 {{-- Side panel of the admin and collector registration pages. The name and area follow the form ([data-fill], register-form.js). --}}
 <aside class="rg-aside" aria-label="About this registration">
+    <span class="rg-id-pill rg-id-pill-side">Farmer ID <strong>{{ $next_farmer_id }}</strong></span>
+
     <section class="rg-card rg-side">
         <h2 class="rg-side-title">Registration details</h2>
         <dl class="rg-summary">

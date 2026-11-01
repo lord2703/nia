@@ -41,7 +41,7 @@ trait EnforcesSessionTimeout
             return true;
         }
 
-        // The notification bell polls every 20 seconds; that doesn't count as activity.
+        // The notification bell polls every 10 seconds; that doesn't count as activity.
         if (!$request->is('*/ajax/get-notifications')) {
             Session::put('last_activity', time());
         }

@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class]);
 
         $middleware->alias([
+            'session.readonly' => \App\Http\Middleware\ReadOnlySession::class,
             'admin'     => \App\Http\Middleware\AdminMiddleware::class,
             'collector' => \App\Http\Middleware\CollectorMiddleware::class,
         ]);

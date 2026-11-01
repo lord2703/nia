@@ -38,7 +38,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Notifications
-    Route::get('/ajax/get-notifications',        [Admin\NotificationController::class, 'get'])->name('notifications.get');
+    Route::get('/ajax/get-notifications',        [Admin\NotificationController::class, 'get'])->middleware('session.readonly')->name('notifications.get');
     Route::post('/ajax/mark-notifications-read', [Admin\NotificationController::class, 'markRead'])->name('notifications.markRead');
     Route::post('/ajax/delete-notifications',    [Admin\NotificationController::class, 'destroy'])->name('notifications.destroy');
 
@@ -107,7 +107,7 @@ Route::prefix('collector')->name('collector.')->middleware('collector')->group(f
     Route::post('/dashboard/update-status', [Collector\DashboardController::class, 'updateStatus'])->name('dashboard.updateStatus');
 
     // Notifications
-    Route::get('/ajax/get-notifications',        [Collector\NotificationController::class, 'get'])->name('notifications.get');
+    Route::get('/ajax/get-notifications',        [Collector\NotificationController::class, 'get'])->middleware('session.readonly')->name('notifications.get');
     Route::post('/ajax/mark-notifications-read', [Collector\NotificationController::class, 'markRead'])->name('notifications.markRead');
     Route::post('/ajax/delete-notifications',    [Collector\NotificationController::class, 'destroy'])->name('notifications.destroy');
 

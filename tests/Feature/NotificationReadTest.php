@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Session\NullSessionHandler;
 use Tests\TestCase;
 
 // Clicking a notification marks only that one read; "Mark all read" marks them all; nobody can touch someone else's.
@@ -67,6 +68,31 @@ class NotificationReadTest extends TestCase
         $this->assertSame(0, $this->unreadCount('/collector/ajax/get-notifications'));
         $this->assertSame(0, $forOther->fresh()->is_read);
         $this->assertSame(0, $forAdmin->fresh()->is_read);
+    }
+
+    public function test_polling_leaves_the_session_alone(): void
+    {
+        $this->actingAsStaff('admin');
+
+        // The first poll on a page saves once, so polling keeps an open page's session from expiring.
+        $this->getJson('/admin/ajax/get-notifications')->assertOk();
+        $savedAt = session('poll_saved_at');
+        $this->assertNotNull($savedAt);
+        $this->assertNotInstanceOf(NullSessionHandler::class, session()->driver()->getHandler());
+
+        // Later polls don't save at all.
+        $this->getJson('/admin/ajax/get-notifications')->assertOk();
+        $this->assertInstanceOf(NullSessionHandler::class, session()->driver()->getHandler());
+        $this->assertSame($savedAt, session('poll_saved_at'));
+    }
+
+    public function test_a_poll_never_saves_while_a_message_is_waiting_for_the_next_page(): void
+    {
+        $this->actingAsStaff('collector');
+        session()->flash('backup_msg', 'Done');
+
+        $this->getJson('/collector/ajax/get-notifications')->assertOk();
+        $this->assertInstanceOf(NullSessionHandler::class, session()->driver()->getHandler());
     }
 
     public function test_admin_cannot_mark_a_collectors_notification(): void
