@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="@asset('css/public.css')">
     <link rel="stylesheet" href="@asset('css/shared/registration.css')">
     <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <link rel="stylesheet" href="@asset('css/shared/datepicker.css')">
     <script src="@asset('js/shared/skeleton.js')"></script>
 </head>
 <body>
@@ -65,6 +66,7 @@
 <script src="@asset('js/public.js')"></script>
 <script src="@asset('js/shared/register-form.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
+<script src="@asset('js/shared/datepicker.js')"></script>
 <script src="@asset('js/shared/keyboard.js')"></script>
 </body>
 </html>

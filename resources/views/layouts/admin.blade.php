@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="@asset('css/shared/topbar-search.css')">
     <link rel="stylesheet" href="@asset('css/admin/dashboard.css')">
     <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
+    <link rel="stylesheet" href="@asset('css/shared/datepicker.css')">
     <script src="@asset('js/shared/skeleton.js')"></script>
     @if (session('login_welcome'))
         <link rel="stylesheet" href="@asset('css/shared/login-welcome.css')">
@@ -57,6 +58,7 @@
 <script src="@asset('js/shared/notification.js')"></script>
 <script src="@asset('js/shared/search.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
+<script src="@asset('js/shared/datepicker.js')"></script>
 <script src="@asset('js/shared/keyboard.js')"></script>
 <script src="@asset('js/shared/navigate.js')"></script>
 

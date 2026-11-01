@@ -43,6 +43,17 @@ class PageLoadingTest extends TestCase
         }
     }
 
+    public function test_pages_with_date_fields_load_the_calendar(): void
+    {
+        $this->assertHasCalendar('/farmer/register');
+
+        $this->actingAsStaff('admin');
+        $this->assertHasCalendar('/admin/reports');
+
+        $this->actingAsStaff('collector');
+        $this->assertHasCalendar('/collector/record');
+    }
+
     public function test_own_password_forms_stay_a_normal_browser_submit(): void
     {
         $this->actingAsStaff('admin');
@@ -76,5 +87,10 @@ class PageLoadingTest extends TestCase
             ->assertSee('data-nav-target=".page-body"', false)
             ->assertSee('<div class="page-body">', false)
             ->assertSee('Skeleton.boot()', false);
+    }
+
+    private function assertHasCalendar(string $page): void
+    {
+        $this->get($page)->assertOk()->assertSee('js/shared/datepicker.js', false)->assertSee('css/shared/datepicker.css', false);
     }
 }

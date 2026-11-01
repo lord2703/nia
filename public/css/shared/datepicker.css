@@ -1,0 +1,264 @@
+/* Date field: the browser's calendar button gives way to the same icon, which opens the portal's calendar. */
+html.dp-on input[type="date"]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+html.dp-on input[type="date"]:not(:disabled):not([readonly]) {
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566a5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 11px center !important;
+    background-size: 16px 16px !important;
+    cursor: pointer;
+}
+
+html.dark-mode.dp-on input[type="date"]:not(:disabled):not([readonly]) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b8b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") !important;
+}
+
+/* The calendar. Above every pop-up on the site, because some fields are inside one. */
+.dp {
+    --dp-ink: #0f2a1d;
+    --dp-text: #24352c;
+    --dp-muted: #566a5e;
+    --dp-faint: #66756c;
+    --dp-off: #b4c0b9;
+    --dp-surface: #ffffff;
+    --dp-line: #e1e9e4;
+    --dp-hover: #ecf8f0;
+    --dp-brand: #15803d;
+    --dp-brand-strong: #14532d;
+    --dp-on-brand: #ffffff;
+    position: fixed;
+    z-index: 2147483647;
+    box-sizing: border-box;
+    width: 296px;
+    padding: 12px;
+    border: 1px solid var(--dp-line);
+    border-radius: 14px;
+    background: var(--dp-surface);
+    box-shadow: 0 2px 6px rgba(16, 40, 28, 0.08), 0 16px 40px rgba(16, 40, 28, 0.18);
+    color: var(--dp-text);
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: left;
+}
+
+html.dark-mode .dp {
+    --dp-ink: #f2f6f4;
+    --dp-text: #dde5e2;
+    --dp-muted: #a9b8b4;
+    --dp-faint: #93a39e;
+    --dp-off: #5d6b68;
+    --dp-surface: #1e272e;
+    --dp-line: rgba(255, 255, 255, 0.12);
+    --dp-hover: rgba(46, 204, 113, 0.14);
+    --dp-brand: #6fdc9c;
+    --dp-brand-strong: #a7efc4;
+    --dp-on-brand: #0b2417;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.dp *,
+.dp *::before,
+.dp *::after {
+    box-sizing: border-box;
+}
+
+.dp button {
+    appearance: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dp button:focus-visible {
+    outline: 2px solid var(--dp-brand);
+    outline-offset: 1px;
+}
+
+/* Header */
+.dp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.dp-titles {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dp .dp-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 8px;
+    color: var(--dp-ink);
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dp .dp-title i {
+    color: var(--dp-muted);
+    font-size: 10px;
+}
+
+.dp .dp-title:hover,
+.dp .dp-nav:not(:disabled):hover,
+.dp .dp-link:hover {
+    background: var(--dp-hover);
+    color: var(--dp-brand-strong);
+}
+
+.dp-range {
+    padding: 0 8px;
+    color: var(--dp-ink);
+    font-size: 14.5px;
+    font-weight: 700;
+}
+
+.dp-navs {
+    display: flex;
+    flex: none;
+    gap: 2px;
+}
+
+.dp .dp-nav {
+    width: 32px;
+    height: 32px;
+    color: var(--dp-muted);
+    font-size: 12px;
+}
+
+.dp .dp-nav:disabled {
+    color: var(--dp-off);
+    cursor: not-allowed;
+}
+
+/* Days. Always six weeks, and months and years get the same height, so the card doesn't resize as it's used. */
+.dp-body {
+    height: 220px;
+}
+
+.dp-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.dp-grid {
+    display: grid;
+    gap: 1px;
+}
+
+.dp-weekdays span {
+    height: 22px;
+    line-height: 22px;
+    color: var(--dp-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.dp .dp-day {
+    height: 32px;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.dp .dp-day.is-out {
+    color: var(--dp-faint);
+}
+
+/* Months and years */
+.dp-cells {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 6px;
+    height: 100%;
+}
+
+.dp .dp-cell {
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.dp .dp-day:hover,
+.dp .dp-cell:hover {
+    background: var(--dp-hover);
+    color: var(--dp-brand-strong);
+}
+
+.dp .is-today {
+    box-shadow: inset 0 0 0 1.5px var(--dp-brand);
+    color: var(--dp-brand-strong);
+    font-weight: 700;
+}
+
+.dp .dp-day.is-selected,
+.dp .dp-day.is-selected:hover,
+.dp .dp-cell.is-selected,
+.dp .dp-cell.is-selected:hover {
+    background: var(--dp-brand);
+    box-shadow: none;
+    color: var(--dp-on-brand);
+    font-weight: 700;
+}
+
+.dp button[aria-disabled="true"],
+.dp button[aria-disabled="true"]:hover {
+    background: none;
+    box-shadow: none;
+    color: var(--dp-off);
+    font-weight: 400;
+    cursor: not-allowed;
+}
+
+/* Footer */
+.dp-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--dp-line);
+}
+
+.dp .dp-link {
+    height: 30px;
+    padding: 0 10px;
+    color: var(--dp-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.dp .dp-link-today {
+    margin-left: auto;
+    color: var(--dp-brand);
+    font-weight: 700;
+}
+
+@media print {
+    .dp {
+        display: none;
+    }
+}
