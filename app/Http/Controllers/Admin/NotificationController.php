@@ -97,6 +97,7 @@ class NotificationController extends Controller
 
         $notifications = Notification::whereIn('for_role', ['admin', 'all'])
             ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
             ->limit(15)
             ->get();
 

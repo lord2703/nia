@@ -27,6 +27,27 @@ class LiveSearchTest extends TestCase
         }
         Contribution::create(['receipt_no' => 'C050', 'farmer_id' => 'F050', 'contribution_date' => '2025-06-01',
             'amount' => 100, 'status' => 'Paid', 'payment_method' => 'Cash', 'cropping_season' => 'Wet Season']);
+        // Recorded long ago, so the newest-first lists put it on the last page.
+        \Illuminate\Support\Facades\DB::table('contributions')->where('receipt_no', 'C050')->update(['created_at' => '2025-06-01 08:00:00']);
+    }
+
+    public function test_rows_saved_in_the_same_second_keep_one_order_across_pages(): void
+    {
+        $this->manyFarmers();
+        $this->manyContributions();
+        \Illuminate\Support\Facades\DB::table('contributions')->update(['created_at' => '2026-01-15 08:00:00']);
+        $this->actingAsStaff('collector');
+
+        foreach (['/collector/contributions', '/collector/receipts'] as $list) {
+            $seen = [];
+            foreach ([1, 2] as $page) {
+                preg_match_all('/C0\d\d/', $this->get("$list?page=$page")->assertOk()->getContent(), $m);
+                $seen = array_merge($seen, array_unique($m[0]));
+            }
+            sort($seen);
+            $this->assertSame(['C001', 'C002', 'C003', 'C004', 'C005', 'C006', 'C007', 'C008', 'C009', 'C010', 'C011', 'C012', 'C013', 'C014',
+                'C015', 'C016', 'C017', 'C018', 'C019', 'C020', 'C050'], $seen, "$list shows every receipt exactly once across its pages");
+        }
     }
 
     public function test_collector_farmers_finds_a_match_beyond_the_first_page(): void

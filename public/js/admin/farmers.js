@@ -124,14 +124,15 @@ function openFarmerEdit(f) {
     document.getElementById('editFarmerModal')?.classList.add('active');
 }
 
-// Deleting a farmer also deletes their contributions (foreign key cascade), so the prompt says so.
+// A farmer with payment records can't be deleted (the server refuses too), because the records would go with them.
 function farmersConfirmDelete(form) {
     var count = parseInt(form.dataset.contributions, 10) || 0;
-    var message = 'Delete ' + form.dataset.name + '?';
     if (count > 0) {
-        message += '\n\nThis also permanently deletes their ' + count + ' contribution record(s) and payment history.';
+        alert(form.dataset.name + ' has ' + count + ' payment record(s), which must be kept, so they can\'t be deleted.'
+            + '\n\nTo remove them from active use, click Edit and set their status to Inactive.');
+        return false;
     }
-    return confirm(message);
+    return confirm('Delete ' + form.dataset.name + '? This cannot be undone.');
 }
 
 var editHistoryOriginalStatus = '';
@@ -185,13 +186,12 @@ function openViewRegForm(reg) {
     document.getElementById('viewRegFormModal')?.classList.add('active');
 }
 
-// Admin\FarmerController::editHistory() deletes the farmer (and their contributions)
-// when an approved registration is changed to Rejected.
+// Changing an approved registration to Rejected removes the farmer, unless they already have payment records.
 function farmersConfirmHistoryChange() {
     var newStatus = document.getElementById('eh_status').value;
     if (editHistoryOriginalStatus === 'approved' && newStatus === 'rejected') {
         return confirm('Rejecting an approved registration removes ' + document.getElementById('eh_farmer_name').value
-            + ' from the farmers list and permanently deletes all of their contribution records. Continue?');
+            + ' from the farmers list. If they already have payment records, this is refused and nothing changes. Continue?');
     }
     return true;
 }

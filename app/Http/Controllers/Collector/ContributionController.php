@@ -26,7 +26,7 @@ class ContributionController extends Controller
         $current_page = min(max(1, $this->intInput($request, 'page', 1)), $total_pages);
         $offset       = ($current_page - 1) * $per_page;
 
-        $contributions = $query->orderBy('c.created_at', 'desc')
+        $contributions = $query->orderBy('c.created_at', 'desc')->orderBy('c.id', 'desc')
             ->offset($offset)
             ->limit($per_page)
             ->get();
@@ -75,7 +75,7 @@ class ContributionController extends Controller
                 'c.receipt_no', 'c.farmer_id', 'f.name as farmer_name', 'c.contribution_date',
                 'c.cropping_season', 'c.amount', 'c.status', 'c.payment_method', 'c.remarks'
             )
-            ->orderBy('c.created_at', 'desc')
+            ->orderBy('c.created_at', 'desc')->orderBy('c.id', 'desc')
             ->get();
 
         $filename = 'contributions_' . now()->format('Y-m-d') . '.csv';

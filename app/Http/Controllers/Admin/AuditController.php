@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\AuditHelper;
 use App\Helpers\CsvHelper;
 use App\Helpers\DateHelper;
 use App\Models\AuditLog;
@@ -40,6 +41,7 @@ class AuditController extends Controller
 
         $logs = $filtered()
             ->orderBy('ts', 'desc')
+            ->orderBy('row_id', 'desc')
             ->offset($offset)
             ->limit($per_page)
             ->get();
@@ -57,15 +59,26 @@ class AuditController extends Controller
         ));
     }
 
-    // Ids are prefixed "a" (audit_logs) or "l" (login_logs).
+    // Ids are prefixed "a" (audit_logs) or "l" (login_logs). Every deletion leaves one new entry saying
+    // who deleted how many, so a cleared trail still shows that it was cleared.
     public function destroy(Request $request)
     {
         $ids    = (string) $request->input('ids', '');
         $source = $request->input('source', 'all');
 
         if ($ids === 'all') {
-            if (in_array($source, ['login', 'all'], true)) LoginLog::truncate();
-            if (in_array($source, ['audit', 'all'], true)) AuditLog::truncate();
+            $counts = [];
+            if (in_array($source, ['login', 'all'], true)) {
+                $counts[] = LoginLog::count() . ' sign-in log(s)';
+                LoginLog::truncate();
+            }
+            if (in_array($source, ['audit', 'all'], true)) {
+                $counts[] = AuditLog::count() . ' action log(s)';
+                AuditLog::truncate();
+            }
+            if ($counts) {
+                AuditHelper::log('Delete Audit Logs', 'Audit Trail', 'Deleted all ' . implode(' and ', $counts) . '.', Session::get('admin_id'));
+            }
             return response()->json(['success' => true, 'message' => 'All audit logs deleted.']);
         }
 
@@ -82,6 +95,10 @@ class AuditController extends Controller
         if (!empty($auditIds)) $deleted += AuditLog::whereIn('id', $auditIds)->delete();
         if (!empty($loginIds)) $deleted += LoginLog::whereIn('id', $loginIds)->delete();
 
+        if ($deleted > 0) {
+            AuditHelper::log('Delete Audit Logs', 'Audit Trail', "Deleted {$deleted} selected log(s).", Session::get('admin_id'));
+        }
+
         return $deleted > 0
             ? response()->json(['success' => true, 'message' => "{$deleted} log(s) deleted."])
             : response()->json(['success' => false, 'message' => 'No valid IDs provided.']);
@@ -89,7 +106,7 @@ class AuditController extends Controller
 
     public function export()
     {
-        $rows      = $this->combinedLogs()->orderBy('ts', 'desc')->get();
+        $rows      = $this->combinedLogs()->orderBy('ts', 'desc')->orderBy('row_id', 'desc')->get();
         $filename  = 'audit_trail_' . now()->format('Y-m-d') . '.csv';
         $adminName = Session::get('admin_name', 'Admin');
 
@@ -131,7 +148,8 @@ class AuditController extends Controller
                 DB::raw("COALESCE(u.full_name, 'System') as user"),
                 'al.description',
                 'al.ip_address',
-                DB::raw("'audit' as source")
+                DB::raw("'audit' as source"),
+                'al.id as row_id'
             )
             ->unionAll(
                 DB::table('login_logs as ll')
@@ -146,7 +164,8 @@ class AuditController extends Controller
                         DB::raw("CASE WHEN ll.username LIKE '%[LOGOUT]' THEN CONCAT('Logged out from IP ', ll.ip_address) "
                             . "ELSE CONCAT(IF(ll.login_status = 'success', 'Successful', 'Failed'), ' login from IP ', ll.ip_address) END as description"),
                         'll.ip_address',
-                        DB::raw("'login' as source")
+                        DB::raw("'login' as source"),
+                        'll.id as row_id'
                     )
             );
 

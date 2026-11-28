@@ -43,7 +43,7 @@ The public lookup is deliberate: members check their payments without an account
 | Record | Proposed retention | How to remove |
 |--------|-------------------|---------------|
 | Active member profile | While the person is a member | (n/a) |
-| Former member profile | Until the financial-record period below ends, then delete | Farmers → Delete |
+| Former member profile | Until the financial-record period below ends, then delete | Farmers → Delete (refused while the farmer still has receipts; set them Inactive until then) |
 | Contributions and receipts | At least 10 years after the year they were recorded | There is no delete button (mistakes are voided and kept). Ask the maintainer to remove expired years after a backup. |
 | Rejected applications | 1 year after the decision | Farmers → Registration History → Delete |
 | Approved application history | 1 year after approval (the farmer record keeps the data) | Registration History → Delete |

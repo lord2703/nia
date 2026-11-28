@@ -106,6 +106,7 @@ class PublicController extends Controller
         // Only the columns the public panel shows; remarks, payment method and staff IDs stay internal.
         $contributions = Contribution::where('farmer_id', $fid)->notVoided()
             ->orderBy('contribution_date', 'desc')
+            ->orderBy('id', 'desc')
             ->get(['receipt_no', 'contribution_date', 'cropping_season', 'amount', 'status']);
 
         $paid_amt    = $contributions->where('status', 'Paid')->sum('amount');

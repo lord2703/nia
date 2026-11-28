@@ -63,6 +63,60 @@ class VoidAndAuditTest extends TestCase
         $this->assertEquals(0, Farmer::find('F001')->total_paid);
     }
 
+    public function test_a_farmer_with_receipts_is_never_deleted(): void
+    {
+        $this->makeFarmer();
+        $this->paid('C300')->void('Test', null);
+        $this->actingAsStaff('admin');
+
+        $this->post('/admin/farmers/delete', ['farmer_id' => 'F001'])->assertRedirect('/admin/farmers?msg=keep_payments');
+        $this->assertNotNull(Farmer::find('F001'));
+        $this->assertSame(1, Contribution::count(), 'a voided receipt is kept too');
+        $this->get('/admin/farmers?msg=keep_payments')->assertOk()->assertSee('this farmer has payment records');
+
+        // Rejecting their approved registration afterwards is refused the same way.
+        $reg = \App\Models\PendingRegistration::create(['farmer_id' => 'F001', 'name' => 'Juan Dela Cruz', 'irrigation_area' => 'IA-001',
+            'contact' => '09170000000', 'review_status' => 'approved', 'membership_fee_paid' => 0]);
+        $this->post('/admin/farmers/edit-history', ['reg_id' => $reg->id, 'review_status' => 'rejected'])
+            ->assertRedirect('/admin/farmers?tab=history&msg=keep_payments');
+        $this->assertSame('approved', $reg->fresh()->review_status);
+        $this->assertNotNull(Farmer::find('F001'));
+        $this->assertSame(1, Contribution::count());
+
+        // Without receipts, both still work.
+        $this->makeFarmer('F002');
+        $this->post('/admin/farmers/delete', ['farmer_id' => 'F002'])->assertRedirect('/admin/farmers?msg=deleted');
+        $this->assertNull(Farmer::find('F002'));
+        $this->makeFarmer('F003');
+        $reg3 = \App\Models\PendingRegistration::create(['farmer_id' => 'F003', 'name' => 'Ana', 'irrigation_area' => 'IA-001',
+            'contact' => '09170000003', 'review_status' => 'approved', 'membership_fee_paid' => 0]);
+        $this->post('/admin/farmers/edit-history', ['reg_id' => $reg3->id, 'review_status' => 'rejected'])
+            ->assertRedirect('/admin/farmers?tab=history&msg=history_updated');
+        $this->assertNull(Farmer::find('F003'));
+        $this->assertSame('rejected', $reg3->fresh()->review_status);
+    }
+
+    public function test_deleting_audit_logs_leaves_a_record_of_who_did_it(): void
+    {
+        $admin = $this->actingAsStaff('admin');
+        $a = AuditLog::create(['action' => 'One', 'module' => 'X', 'description' => 'd', 'performed_by' => $admin->id, 'created_at' => now()]);
+        AuditLog::create(['action' => 'Two', 'module' => 'X', 'description' => 'd', 'performed_by' => $admin->id, 'created_at' => now()]);
+
+        $this->post('/admin/audit/delete', ['ids' => 'a' . $a->id])->assertJson(['success' => true]);
+        $this->assertNull(AuditLog::find($a->id));
+        $this->assertSame('Deleted 1 selected log(s).', AuditLog::where('action', 'Delete Audit Logs')->value('description'));
+
+        $this->post('/admin/audit/delete', ['ids' => 'nonsense'])->assertJson(['success' => false]);
+        $this->assertSame(1, AuditLog::where('action', 'Delete Audit Logs')->count(), 'nothing deleted, nothing recorded');
+
+        $this->post('/admin/audit/delete', ['ids' => 'all', 'source' => 'audit'])->assertJson(['success' => true]);
+        $left = AuditLog::all();
+        $this->assertCount(1, $left);
+        $this->assertSame('Delete Audit Logs', $left[0]->action);
+        $this->assertSame('Deleted all 2 action log(s).', $left[0]->description);
+        $this->assertSame($admin->id, $left[0]->performed_by);
+    }
+
     public function test_edits_record_old_and_new_values_in_the_audit_trail(): void
     {
         $this->makeFarmer('F001', ['contact' => '09170000000']);

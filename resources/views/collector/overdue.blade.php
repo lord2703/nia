@@ -12,7 +12,7 @@
         Receipt <strong>{{ request('paid_receipt') }}</strong> cleared.
     @endif
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
+<script>(t => setTimeout(() => t?.remove(), 3500))(document.getElementById('pageToast'))</script>
 @endif
 
 <section class="overdue-section">

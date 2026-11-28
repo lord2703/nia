@@ -9,7 +9,7 @@
     <i class="fas fa-check-circle"></i>
     Receipt <strong>{{ request('saved_receipt') }}</strong> recorded successfully!
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(), 4000)</script>
+<script>(t => setTimeout(() => t?.remove(), 4000))(document.getElementById('pageToast'))</script>
 @endif
 
 @if($errors->any())

@@ -9,7 +9,7 @@
     <i class="fas fa-check-circle"></i>
     {{ request('msg') === 'profile_updated' ? 'Profile updated successfully.' : 'Password changed successfully.' }}
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3000)</script>
+<script>(t => setTimeout(() => t?.remove(), 3000))(document.getElementById('pageToast'))</script>
 @endif
 
 @if($errors->any())
@@ -17,7 +17,7 @@
     <i class="fas fa-exclamation-circle"></i>
     {{ $errors->first() }}
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),4000)</script>
+<script>(t => setTimeout(() => t?.remove(), 4000))(document.getElementById('pageToast'))</script>
 @endif
 
 {{-- ── Stats row ── --}}

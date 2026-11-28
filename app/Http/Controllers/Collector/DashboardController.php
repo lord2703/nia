@@ -26,7 +26,7 @@ class DashboardController extends Controller
         $recent = DB::table('contributions as c')
             ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
             ->select('c.*', 'f.name as farmer_name')
-            ->orderBy('c.created_at', 'desc')
+            ->orderBy('c.created_at', 'desc')->orderBy('c.id', 'desc')
             ->limit(8)
             ->get();
 

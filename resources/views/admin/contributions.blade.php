@@ -11,14 +11,14 @@
     @php $msgs = ['added' => 'Contribution added.', 'updated' => 'Contribution updated.', 'voided' => 'Receipt voided. It stays on record but no longer counts in any total.']; @endphp
     {{ $msgs[request('msg')] ?? '' }}
 </div>
-<script>setTimeout(() => document.getElementById('pageToast')?.remove(), 3500)</script>
+<script>(t => setTimeout(() => t?.remove(), 3500))(document.getElementById('pageToast'))</script>
 @endif
 
 @if($errors->any())
 <div id="pageErrorToast" style="position: fixed; top: 80px; right: 24px; background: #b42a1d; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
     <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
-<script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 5000)</script>
+<script>(t => setTimeout(() => t?.remove(), 5000))(document.getElementById('pageErrorToast'))</script>
 @endif
 
 <section class="contributions-section">

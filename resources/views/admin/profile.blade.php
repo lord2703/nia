@@ -10,14 +10,14 @@
     <i class="fas fa-check-circle"></i>
     {{ request('msg') === 'updated' ? 'Profile updated successfully.' : 'Password changed successfully.' }}
 </div>
-<script>setTimeout(() => document.getElementById('pageToast')?.remove(), 3000)</script>
+<script>(t => setTimeout(() => t?.remove(), 3000))(document.getElementById('pageToast'))</script>
 @endif
 
 @if($errors->any())
 <div id="pageErrorToast" style="position: fixed; top: 80px; right: 24px; background: #b42a1d; color: #fff; padding: 12px 20px; border-radius: 8px; z-index: 9999; font-weight: 600; display: flex; align-items: center; gap: 8px;">
     <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
-<script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 4000)</script>
+<script>(t => setTimeout(() => t?.remove(), 4000))(document.getElementById('pageErrorToast'))</script>
 @endif
 
 <section class="settings-section profile-grid">

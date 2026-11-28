@@ -9,14 +9,14 @@
     @php $msgs=['added'=>'Farmer registered and submitted for review.','deleted'=>'Farmer removed.','status_updated'=>'Farmer status updated.']; @endphp
     {{ $msgs[request('msg')] ?? 'Action completed.' }}
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3500)</script>
+<script>(t => setTimeout(() => t?.remove(), 3500))(document.getElementById('pageToast'))</script>
 @endif
 
 @if($errors->any())
 <div id="pageErrorToast" class="toast-success" style="background:#b42a1d;">
     <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
-<script>setTimeout(()=>document.getElementById('pageErrorToast')?.remove(),5000)</script>
+<script>(t => setTimeout(() => t?.remove(), 5000))(document.getElementById('pageErrorToast'))</script>
 @endif
 
 <section class="farmers-section">

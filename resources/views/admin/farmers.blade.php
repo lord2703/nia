@@ -6,28 +6,30 @@
 <link rel="stylesheet" href="@asset('css/admin/farmers.css')">
 
 @if(request('msg'))
-<div id="pageToast" class="toast-success">
-    <i class="fas fa-check-circle"></i>
-    @php
-        $msgs = [
-            'added'            => 'Farmer registered successfully.',
-            'updated'          => 'Farmer updated successfully.',
-            'deleted'          => 'Farmer deleted.',
-            'approved'         => 'Registration approved.',
-            'rejected'         => 'Registration rejected.',
-            'history_updated'  => 'Registration history updated.',
-        ];
-    @endphp
+@php
+    $msgs = [
+        'added'            => 'Farmer registered successfully.',
+        'updated'          => 'Farmer updated successfully.',
+        'deleted'          => 'Farmer deleted.',
+        'approved'         => 'Registration approved.',
+        'rejected'         => 'Registration rejected.',
+        'history_updated'  => 'Registration history updated.',
+        'keep_payments'    => 'Not deleted: this farmer has payment records, which must be kept. Set their status to Inactive instead.',
+    ];
+    $msgIsError = request('msg') === 'keep_payments';
+@endphp
+<div id="pageToast" class="toast-success {{ $msgIsError ? 'toast-error' : '' }}" role="{{ $msgIsError ? 'alert' : 'status' }}">
+    <i class="fas fa-{{ $msgIsError ? 'exclamation-circle' : 'check-circle' }}"></i>
     {{ $msgs[request('msg')] ?? 'Action completed.' }}
 </div>
-<script>setTimeout(() => document.getElementById('pageToast')?.remove(), 3500)</script>
+<script>(t => setTimeout(() => t?.remove(), {{ $msgIsError ? 7000 : 3500 }}))(document.getElementById('pageToast'))</script>
 @endif
 
 @if($errors->any())
 <div id="pageErrorToast" class="toast-success" style="background: #e74c3c;">
     <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
 </div>
-<script>setTimeout(() => document.getElementById('pageErrorToast')?.remove(), 5000)</script>
+<script>(t => setTimeout(() => t?.remove(), 5000))(document.getElementById('pageErrorToast'))</script>
 @endif
 
 <section class="farmers-section">

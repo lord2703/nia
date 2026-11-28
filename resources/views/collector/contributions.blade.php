@@ -7,7 +7,7 @@
 <div id="pageToast" style="position:fixed;top:80px;right:24px;background:#15803d;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600;display:flex;align-items:center;gap:8px;">
     <i class="fas fa-check-circle"></i> Status updated successfully.
 </div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3000)</script>
+<script>(t => setTimeout(() => t?.remove(), 3000))(document.getElementById('pageToast'))</script>
 @endif
 
 <section class="contributions-section">

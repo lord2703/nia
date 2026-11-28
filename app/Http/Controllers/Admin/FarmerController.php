@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Contribution;
 use App\Models\Farmer;
 use App\Models\PendingRegistration;
 use App\Models\IrrigationArea;
@@ -154,6 +155,12 @@ class FarmerController extends Controller
         $farmerId = $request->input('farmer_id');
         $farmer   = Farmer::where('farmer_id', $farmerId)->first();
 
+        // Receipts, voided ones included, are kept for years (docs/privacy-and-data-protection.md, section 4),
+        // and deleting the farmer would take them with it.
+        if ($farmer && $farmer->contributions()->exists()) {
+            return redirect()->route('admin.farmers.index', ['msg' => 'keep_payments']);
+        }
+
         if ($farmer) {
             $farmer->delete();
             AuditHelper::log('Delete Farmer', 'Farmers',
@@ -277,14 +284,22 @@ class FarmerController extends Controller
         $newStatus = in_array($request->input('review_status'), ['approved', 'rejected', 'pending'], true)
             ? $request->input('review_status') : null;
 
+        $blocked = false;
         if ($newStatus) {
-            DB::transaction(function () use ($request, $adminId, $newStatus) {
+            DB::transaction(function () use ($request, $adminId, $newStatus, &$blocked) {
                 $reg = PendingRegistration::lockForUpdate()->find($request->input('reg_id'));
                 if (!$reg) {
                     return;
                 }
 
                 $oldStatus = $reg->review_status;
+
+                // Same rule as destroy(): a farmer with payment records stays.
+                if ($oldStatus === 'approved' && $newStatus === 'rejected'
+                    && Contribution::where('farmer_id', $reg->farmer_id)->exists()) {
+                    $blocked = true;
+                    return;
+                }
 
                 if ($oldStatus === 'approved' && $newStatus === 'rejected') {
                     Farmer::where('farmer_id', $reg->farmer_id)->delete();
@@ -307,7 +322,7 @@ class FarmerController extends Controller
             });
         }
 
-        return redirect()->route('admin.farmers.index', ['tab' => 'history', 'msg' => 'history_updated']);
+        return redirect()->route('admin.farmers.index', ['tab' => 'history', 'msg' => $blocked ? 'keep_payments' : 'history_updated']);
     }
 
     // Skips creation if the farmer row already exists.

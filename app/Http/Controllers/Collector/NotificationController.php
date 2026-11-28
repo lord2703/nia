@@ -49,6 +49,7 @@ class NotificationController extends Controller
 
         $notifications = $this->forCollector($userId)
             ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
             ->limit(15)
             ->get();
 

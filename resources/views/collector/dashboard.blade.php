@@ -5,7 +5,7 @@
 @section('content')
 @if(request('msg'))
 <div id="pageToast" class="toast"><i class="fas fa-check-circle"></i> Status updated successfully.</div>
-<script>setTimeout(()=>document.getElementById('pageToast')?.remove(),3000)</script>
+<script>(t => setTimeout(() => t?.remove(), 3000))(document.getElementById('pageToast'))</script>
 @endif
 
 <!-- STATS -->

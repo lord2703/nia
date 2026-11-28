@@ -224,11 +224,11 @@ function renderAreas(areas) {
             + '</div>'
             + '<span class="area-status-chip ' + (active ? 'active' : 'inactive') + '">' + (active ? 'Active' : 'Inactive') + '</span>'
             + '<button type="button" class="btn-area-toggle ' + (active ? 'deactivate' : 'activate') + '" '
-            + 'onclick="toggleIrrigationArea(\'' + settingsEsc(a.area_code) + '\')">'
+            + 'data-code="' + settingsEsc(a.area_code) + '" onclick="toggleIrrigationArea(this.dataset.code)">'
             + '<i class="fas fa-' + (active ? 'pause' : 'play') + '"></i> ' + (active ? 'Deactivate' : 'Activate')
             + '</button>'
             + '<button type="button" class="btn-area-delete" title="Delete area" '
-            + 'onclick="deleteIrrigationArea(\'' + settingsEsc(a.area_code) + '\')">'
+            + 'data-code="' + settingsEsc(a.area_code) + '" onclick="deleteIrrigationArea(this.dataset.code)">'
             + '<i class="fas fa-trash"></i>'
             + '</button>'
             + '</div>';
@@ -244,7 +244,7 @@ function settingsEsc(str) {
 function showAreaMsg(msg, type) {
     var el = document.getElementById('areaMsg');
     if (!el) return;
-    el.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + msg;
+    el.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + settingsEsc(msg);
     el.style.display = 'block';
     el.style.background = type === 'success' ? 'rgba(46,204,113,0.12)' : 'rgba(231,76,60,0.10)';
     el.style.color = type === 'success' ? '#166534' : '#b42a1d';
@@ -324,7 +324,7 @@ function toggleIrrigationArea(code) {
 function showGcashQrMsg(msg, type) {
     var el = document.getElementById('gcashQrMsg');
     if (!el) return;
-    el.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + msg;
+    el.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + settingsEsc(msg);
     el.style.display = 'block';
     el.style.marginTop = '4px';
     el.style.fontSize = '12px';
