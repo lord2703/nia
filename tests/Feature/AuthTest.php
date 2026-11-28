@@ -49,6 +49,37 @@ class AuthTest extends TestCase
         $this->get('/admin/dashboard')->assertRedirect('/login');
     }
 
+    public function test_changing_your_own_password_needs_the_current_one_and_is_logged(): void
+    {
+        foreach (['admin', 'collector'] as $role) {
+            $user = $this->actingAsStaff($role);
+            $new = 'Fresh-pass-' . $role . '-2026';
+
+            $this->post("/{$role}/profile/password", ['current_password' => 'wrong-one', 'new_password' => $new, 'confirm_password' => $new])
+                ->assertSessionHasErrors('current_password');
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password123', $user->fresh()->password));
+
+            $this->post("/{$role}/profile/password", ['current_password' => 'password123', 'new_password' => $new, 'confirm_password' => $new])
+                ->assertSessionHasNoErrors();
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check($new, $user->fresh()->password), $role);
+            $this->assertSame(1, \App\Models\AuditLog::where('action', 'Change Password')->where('performed_by', $user->id)->count(), $role);
+            $this->get("/{$role}/dashboard")->assertOk(); // this session stays signed in
+        }
+    }
+
+    public function test_a_long_username_still_shows_its_sign_out_as_a_logout(): void
+    {
+        $user = $this->actingAsStaff('admin');
+        $user->update(['username' => str_repeat('a', 50)]);
+        $this->withSession(['admin_username' => $user->username]);
+
+        $this->post('/logout')->assertRedirect('/login');
+
+        $username = \App\Models\LoginLog::latest('id')->value('username');
+        $this->assertStringEndsWith(' [LOGOUT]', $username);
+        $this->assertLessThanOrEqual(50, strlen($username));
+    }
+
     public function test_idle_session_is_signed_out(): void
     {
         SystemSetting::set('session_timeout', '600');

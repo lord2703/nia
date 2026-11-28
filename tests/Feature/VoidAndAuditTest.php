@@ -96,6 +96,29 @@ class VoidAndAuditTest extends TestCase
         $this->assertSame('rejected', $reg3->fresh()->review_status);
     }
 
+    public function test_reports_leave_voided_receipts_out_and_keep_inactive_farmers_money(): void
+    {
+        $this->makeFarmer('F001');
+        $this->makeFarmer('F002', ['status' => 'Inactive']);
+        Contribution::create(['receipt_no' => 'C1', 'farmer_id' => 'F001', 'contribution_date' => '2026-09-01', 'amount' => 500, 'status' => 'Paid']);
+        Contribution::create(['receipt_no' => 'C2', 'farmer_id' => 'F002', 'contribution_date' => '2026-09-02', 'amount' => 200, 'status' => 'Paid']);
+        Contribution::create(['receipt_no' => 'C3', 'farmer_id' => 'F001', 'contribution_date' => '2026-09-03', 'amount' => 900, 'status' => 'Paid'])->void('Typo', null);
+        $this->actingAsStaff('admin');
+        $period = ['format' => 'csv', 'date_from' => '2026-09-01', 'date_to' => '2026-09-30'];
+
+        $csv = $this->post('/admin/reports/generate', ['report_id' => 'irrigation_summary'] + $period)->assertOk()->getContent();
+        $row = collect(explode("\n", $csv))->map(fn ($l) => str_getcsv($l, ',', '"', ''))->first(fn ($r) => ($r[0] ?? '') === 'IA-001');
+        $this->assertNotNull($row, $csv);
+        // Area, active farmers, receipts, paid, pending, overdue, collection rate.
+        $this->assertSame(['IA-001', '1', '2', '700.00', '0.00', '0.00', '100%'], array_slice($row, 0, 7));
+
+        $csv = $this->post('/admin/reports/generate', ['report_id' => 'annual_financial'] + $period)->assertOk()->getContent();
+        $row = collect(explode("\n", $csv))->map(fn ($l) => str_getcsv($l, ',', '"', ''))->first(fn ($r) => ($r[0] ?? '') === '2026-09');
+        $this->assertNotNull($row, $csv);
+        $this->assertSame('700.00', $row[1]);
+        $this->assertSame('2', $row[4], 'the voided receipt is not counted');
+    }
+
     public function test_deleting_audit_logs_leaves_a_record_of_who_did_it(): void
     {
         $admin = $this->actingAsStaff('admin');

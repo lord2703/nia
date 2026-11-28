@@ -111,7 +111,8 @@ class LoginController extends Controller
     public function logout(Request $request)
     {
         if (Session::has('admin_id') && Session::has('admin_username')) {
-            $this->logAttempt($request, Session::get('admin_id'), Session::get('admin_username') . ' [LOGOUT]', 'success');
+            // The tag must survive the 50-character username column, so a long name is shortened first.
+            $this->logAttempt($request, Session::get('admin_id'), Str::limit(Session::get('admin_username'), 41, '') . ' [LOGOUT]', 'success');
         }
 
         Session::flush();

@@ -190,6 +190,30 @@ class PaperFormTest extends TestCase
         $this->assertFalse($farmer->sahi_ginasuhulan);
     }
 
+    public function test_edit_farmer_keeps_total_paid_equal_to_receipts_plus_fee(): void
+    {
+        $this->makeFarmer('F001', ['total_paid' => 0]);
+        \App\Models\Contribution::create(['receipt_no' => 'C100', 'farmer_id' => 'F001', 'contribution_date' => '2026-09-01', 'amount' => 300, 'status' => 'Paid']);
+        $this->actingAsStaff('admin');
+        $form = ['farmer_id' => 'F001', 'name' => 'Juan', 'irrigation_area' => 'IA-001', 'contact' => '09170000000', 'status' => 'Active'];
+
+        // A typed total is ignored; adding a fee adds it.
+        $this->post('/admin/farmers/edit', $form + ['total_paid' => '99999', 'membership_fee_paid' => '499.97'])->assertRedirect();
+        $this->assertEquals(799.97, Farmer::find('F001')->total_paid);
+        $this->assertStringContainsString('total_paid: 300.00 → 799.97', AuditLog::latest('id')->first()->description);
+
+        // Saving again with the same fee, or with no total at all, changes nothing.
+        $this->post('/admin/farmers/edit', $form + ['membership_fee_paid' => '499.97'])->assertRedirect();
+        $this->post('/admin/farmers/edit', $form + ['total_paid' => '', 'membership_fee_paid' => '499.97'])->assertRedirect();
+        $this->assertEquals(799.97, Farmer::find('F001')->total_paid);
+
+        // Correcting or clearing the fee moves the total by the difference.
+        $this->post('/admin/farmers/edit', $form + ['membership_fee_paid' => '500'])->assertRedirect();
+        $this->assertEquals(800, Farmer::find('F001')->total_paid);
+        $this->post('/admin/farmers/edit', $form + ['membership_fee_paid' => ''])->assertRedirect();
+        $this->assertEquals(300, Farmer::find('F001')->total_paid);
+    }
+
     public function test_personal_data_record_and_privacy_notice_include_the_new_details(): void
     {
         $this->makeFarmer('F001', ['position_in_ia' => 'Member', 'other_livelihood' => 'Pangisda', 'spouse_age' => 30, 'sahi_aktwal' => true,

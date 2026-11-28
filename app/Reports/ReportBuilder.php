@@ -4,6 +4,7 @@ namespace App\Reports;
 
 use App\Helpers\CsvHelper;
 use App\Helpers\DateHelper;
+use App\Models\Contribution;
 use Illuminate\Support\Facades\DB;
 
 class ReportBuilder
@@ -97,23 +98,26 @@ class ReportBuilder
                     'Irrigation Area', 'Total Farmers', 'Total Contributions',
                     'Total Paid (₱)', 'Total Pending (₱)', 'Total Overdue (₱)', 'Collection Rate',
                 ];
+                // Money in the period counts whoever paid it, so the totals match the other reports even after a
+                // farmer is set Inactive; the farmer count is active members only. Voided receipts are left out.
                 $q = DB::table('farmers as f')
                     ->leftJoin('contributions as c', function ($join) use ($from, $to) {
                         $join->on('f.farmer_id', '=', 'c.farmer_id')
-                             ->whereBetween('c.contribution_date', [$from, $to]);
+                             ->whereBetween('c.contribution_date', [$from, $to])
+                             ->where('c.status', '!=', Contribution::VOIDED);
                     })
                     ->select(
                         'f.irrigation_area',
-                        DB::raw('COUNT(DISTINCT f.id) as farmer_count'),
+                        DB::raw("COUNT(DISTINCT CASE WHEN f.status = 'Active' THEN f.id END) as farmer_count"),
                         DB::raw('COUNT(c.id) as contrib_count'),
                         DB::raw("SUM(CASE WHEN c.status='Paid' THEN c.amount ELSE 0 END) as paid"),
                         DB::raw("SUM(CASE WHEN c.status='Pending' THEN c.amount ELSE 0 END) as pending"),
                         DB::raw("SUM(CASE WHEN c.status='Overdue' THEN c.amount ELSE 0 END) as overdue"),
                         DB::raw("SUM(CASE WHEN c.status='Paid' THEN 1 ELSE 0 END) as paid_c")
-                    )
-                    ->where('f.status', 'Active');
+                    );
                 if ($area) $q->where('f.irrigation_area', $area);
                 $rows = $q->groupBy('f.irrigation_area')
+                    ->havingRaw('farmer_count > 0 OR contrib_count > 0')
                     ->orderBy('f.irrigation_area')
                     ->get()
                     ->map(fn($r) => [
@@ -139,7 +143,7 @@ class ReportBuilder
                         DB::raw("SUM(CASE WHEN c.status='Paid' THEN c.amount ELSE 0 END) as paid"),
                         DB::raw("SUM(CASE WHEN c.status='Pending' THEN c.amount ELSE 0 END) as pending"),
                         DB::raw("SUM(CASE WHEN c.status='Overdue' THEN c.amount ELSE 0 END) as overdue"),
-                        DB::raw('COUNT(c.id) as cnt')
+                        DB::raw("COUNT(CASE WHEN c.status != 'Voided' THEN c.id END) as cnt")
                     )
                     ->whereBetween('c.contribution_date', [$from, $to]);
                 if ($area) $q->where('f.irrigation_area', $area);

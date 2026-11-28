@@ -93,7 +93,6 @@ class FarmerController extends Controller
             'farm_size'           => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'crop_type'           => ['nullable', 'in:Rice,Corn,Vegetables,Mixed'],
             'status'              => ['required', 'in:Active,Inactive'],
-            'total_paid'          => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'num_children'        => ['nullable', 'integer', 'min:0', 'max:999'],
             'tenurial_status'     => ['nullable', 'string', 'max:50'],
             'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
@@ -111,7 +110,7 @@ class FarmerController extends Controller
         // modal does not show (education, birthplace, owner details) keep their values.
         $editable = [
             'name', 'irrigation_area', 'contact', 'email', 'date_of_birth', 'address', 'farm_size',
-            'crop_type', 'status', 'total_paid', 'notes', 'civil_status', 'occupation', 'spouse_name',
+            'crop_type', 'status', 'notes', 'civil_status', 'occupation', 'spouse_name',
             'num_children', 'tenurial_status', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
             'position_in_ia', 'spouse_age', 'other_livelihood',
         ];
@@ -121,7 +120,6 @@ class FarmerController extends Controller
                 $updateData[$field] = $request->input($field);
             }
         }
-        $updateData['total_paid'] = $updateData['total_paid'] ?? 0;
         $updateData['sahi_aktwal'] = $request->boolean('sahi_aktwal');
         $updateData['sahi_ginasuhulan'] = $request->boolean('sahi_ginasuhulan');
         $updateData['land_parcels'] = FarmerHelper::landParcels($request->input('land_parcels'));
@@ -139,6 +137,16 @@ class FarmerController extends Controller
         }
 
         $farmer = Farmer::find($request->input('farmer_id'));
+
+        // Total Paid is the membership fee plus the Paid receipts (ContributionObserver), so it can't be typed
+        // in; a changed fee moves it by the difference.
+        if (array_key_exists('membership_fee_paid', $updateData)) {
+            $feeChange = (float) $updateData['membership_fee_paid'] - (float) $farmer->membership_fee_paid;
+            if (abs($feeChange) >= 0.005) {
+                $updateData['total_paid'] = max(0, round((float) $farmer->total_paid + $feeChange, 2));
+            }
+        }
+
         $before = $farmer->only(array_keys($updateData));
         $farmer->update($updateData);
 

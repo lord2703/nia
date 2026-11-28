@@ -490,6 +490,17 @@ td.amount {
     box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.10);
 }
 
+.form-group input[readonly] {
+    background: #f3f6f4;
+    color: #566a5e;
+    cursor: default;
+}
+
+html.dark-mode .form-group input[readonly] {
+    background: rgba(255, 255, 255, 0.04);
+    color: #a9b8b4;
+}
+
 .form-group textarea {
     resize: vertical;
     min-height: 64px;

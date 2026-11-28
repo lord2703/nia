@@ -328,7 +328,7 @@
                 <div class="form-group"><label for="ef_children">No. of Children</label><input type="number" name="num_children" id="ef_children" min="0" autocomplete="off"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label for="ef_total_paid">Total Paid (₱)</label><input type="number" name="total_paid" id="ef_total_paid" step="0.01" min="0" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_total_paid">Total Paid (₱)</label><input type="number" id="ef_total_paid" step="0.01" min="0" autocomplete="off" readonly title="Paid receipts plus the membership fee; it updates by itself."></div>
                 <div class="form-group"><label for="ef_mem_fee">Membership Fee (₱)</label><input type="number" name="membership_fee_paid" id="ef_mem_fee" step="0.01" min="0" autocomplete="off"></div>
                 <div class="form-group"><label for="ef_receipt_no">Membership Receipt #</label><input type="text" name="receipt_no" id="ef_receipt_no" autocomplete="off"></div>
                 <div class="form-group"><label for="ef_date_pay">Date of Payment</label><input type="date" name="date_of_payment" id="ef_date_pay" autocomplete="off"></div>

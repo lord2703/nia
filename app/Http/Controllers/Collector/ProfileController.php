@@ -76,6 +76,8 @@ class ProfileController extends Controller
         // Other sessions of this account are signed out by EnforcesSessionTimeout; this one stays.
         Session::put('auth_hash', $user->sessionHash());
 
+        AuditHelper::log('Change Password', 'Users', "{$user->username} changed their password", $user->id);
+
         return redirect()->route('collector.profile.index', ['msg' => 'password_changed']);
     }
 }
