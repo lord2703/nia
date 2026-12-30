@@ -1,5 +1,5 @@
-// Topbar search dropdown for both layouts. Results come from
-// data-search-url (Admin\SearchController or Collector\SearchController) as
+// Topbar search dropdown in the collector layout. Results come from
+// data-search-url (Collector\SearchController) as
 // {groups: [{label, items: [...]}], all: {label, url}}; the links in them are built by the server.
 (function () {
     var DEBOUNCE_MS = 250;
@@ -64,7 +64,7 @@
         if (returnFocus) e.btn.focus();
     }
 
-    var AVATAR_ICON = { receipt: 'receipt', pending: 'user-clock' };
+    var AVATAR_ICON = { receipt: 'receipt' };
 
     function item(it) {
         var avatar = AVATAR_ICON[it.kind]

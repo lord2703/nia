@@ -8,7 +8,8 @@
         'occupation' => 'Occupation', 'other_livelihood' => 'Palangitan-an magluwas sa pagpanguma', 'education' => 'Education', 'farm_size' => 'Farm size (ha)', 'crop_type' => 'Crop type',
         'tenurial_status' => 'Tenurial status', 'position_in_ia' => 'Position in IA', 'owner_name' => 'Land owner',
         'owner_address' => "Land owner's address", 'membership_fee_paid' => 'Membership fee paid', 'receipt_no' => 'Membership receipt no.',
-        'date_of_payment' => 'Membership fee date', 'membership_status' => 'Membership status', 'status' => 'Account status',
+        'association_name' => "Irrigators' Association", 'applicant_signature' => 'Signed by (applicant)', 'recommended_by' => 'Recommended by',
+        'board_meeting_date' => 'Board meeting date', 'date_of_payment' => 'Membership fee date', 'membership_status' => 'Membership status', 'status' => 'Account status',
         'total_paid' => 'Total paid', 'notes' => 'Notes',
     ];
 @endphp

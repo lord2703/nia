@@ -74,6 +74,8 @@ var MEMBERSHIP_CSS = [
     '.title { margin: 0 0 12px; font-size: 12.5pt; font-weight: 700; text-align: center; }',
     '.pledge { margin: 0; text-indent: 36px; }',
     '.sign { width: 3in; margin: 20px 0 8px auto; border-top: 1px solid #111; padding-top: 3px; text-align: center; }',
+    '.sign, .role { position: relative; }',
+    '.by { position: absolute; bottom: 100%; left: 0; right: 0; font-weight: 700; }',
     '.ln { display: flex; gap: 12px; margin-top: 5px; }',
     '.f { display: flex; flex: 1; gap: 5px; min-width: 0; align-items: flex-end; }',
     '.f b { flex: none; font-weight: 400; }',
@@ -122,10 +124,17 @@ function printMembershipForm(d, paper) {
             return '<td>' + printEsc(row[key]) + '</td>';
         }).join('') + '</tr>';
     }).join('');
+    var by = function (name) { return name ? '<span class="by">' + printEsc(name) + '</span>' : ''; };
+    // Left empty, the date stays a blank to write on.
+    var meeting = '_______________, 20____';
+    var date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.board_meeting_date || '');
+    if (date) {
+        meeting = '<strong>' + new Date(+date[1], date[2] - 1, +date[3]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</strong>';
+    }
     var tenurial = ['Tag-iya', 'Agsador', 'Ariendador', 'Porsientador', 'Amortizing Owner'];
     var application = '<section class="page"><h1 class="title">APLIKASYON SA PAGPAMIEMBRO</h1>'
         + '<p class="pledge">Ako buot magpasakop bilang katapo sang <strong>' + (printEsc(d.ia_name) || '_______________') + '</strong> Irrigators&rsquo; Association, Inc nagapasugot nga magtuman sing hugot sa mga regulasyon/polisa, Kasugtanan sa Pagpamiembro, Artikulo sang Pag-ulolupod, Kasuguan (By laws) kag mga pamat-od nga ginkasugtan sang bug-os nga katapo sang asosasyon</p>'
-        + '<div class="sign">Pirma sang Aplikante/Mangunguma</div>'
+        + '<div class="sign">' + by(d.applicant_signature) + 'Pirma sang Aplikante/Mangunguma</div>'
         + '<div class="ln">' + f('Ngalan sang Mangunguma:', d.name) + '</div>'
         + '<div class="ln">' + f('Posisyon sa IA:', d.position_in_ia) + '</div>'
         + '<div class="ln">' + f('Puloy-an (Address):', d.address) + '</div>'
@@ -142,8 +151,8 @@ function printMembershipForm(d, paper) {
         + '<div class="ln">' + f('Ngalan sang tag-iya:', d.owner_name) + f('Address:', d.owner_address) + '</div>'
         + '<div class="head">Membership Fee Payment</div>'
         + '<div class="ln" style="margin-top:2px">' + f('Amount Paid:', d.membership_fee_paid) + f('Official Receipt No.:', d.receipt_no) + f('Date of Payment:', d.date_of_payment) + '</div>'
-        + '<div class="head">Ginrekomenda ni:</div><div class="role">Chairman, Membership, Education and Training Committee</div>'
-        + '<p class="approve">Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang <strong>' + (printEsc(d.ia_name) || '_______________') + '</strong> Irrigators&rsquo; Association, Inc. sa ila miting nga ginhiwat sang _______________, 20____.</p>'
+        + '<div class="head">Ginrekomenda ni:</div><div class="role">' + by(d.recommended_by) + 'Chairman, Membership, Education and Training Committee</div>'
+        + '<p class="approve">Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang <strong>' + (printEsc(d.ia_name) || '_______________') + '</strong> Irrigators&rsquo; Association, Inc. sa ila miting nga ginhiwat sang ' + meeting + '.</p>'
         + '</section>';
     printHtmlInPopup('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Aplikasyon kag Kasugtanan sa Pagpamiembro</title>'
         + '<style>' + MEMBERSHIP_CSS + '</style></head><body>' + application

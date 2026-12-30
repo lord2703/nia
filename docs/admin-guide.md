@@ -21,14 +21,6 @@ The screenshots use sample data.
 
 Totals for contributions, active farmers, collection rate and delinquent accounts, with trend, seasonal and delinquency charts. Click a card to open the matching list.
 
-## Search
-
-Click the **magnifying glass** at the top of any page (or press **/**) and type at least 2 letters of a farmer's name, a Farmer ID (`F012`) or a receipt number (`C015`).
-* **Farmers** open the Farmers list filtered to that person; **Payments** opens their contributions.
-* **Pending registrations** open the Pending Registrations tab, where you can review them.
-* **Receipts** open Contributions filtered to that receipt.
-* Use the arrow keys to move through the results, Enter to open one, and Esc to close.
-
 ## Farmers
 
 ![Farmers](screenshots/admin-farmers.jpg)

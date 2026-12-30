@@ -94,6 +94,33 @@ class PaperFormTest extends TestCase
         $this->assertAllSaved(Farmer::where('name', 'Ana Admin')->firstOrFail());
     }
 
+    public function test_the_blanks_in_the_application_can_be_filled_in_and_edited(): void
+    {
+        $this->makeFarmer();
+        $blanks = ['association_name' => 'Capoyuan', 'applicant_signature' => 'Pedro Penduko', 'recommended_by' => 'Ana Reyes', 'board_meeting_date' => '2026-12-05'];
+
+        $this->get('/farmer/register')->assertSee('name="association_name"', false)->assertSee('name="applicant_signature"', false)
+            ->assertSee('name="recommended_by"', false)->assertSee('name="board_meeting_date"', false);
+        $this->post('/farmer/register', $this->form($blanks))->assertSessionHasNoErrors();
+        $reg = PendingRegistration::where('name', 'Pedro Penduko')->firstOrFail();
+        $this->assertSame($blanks, $reg->only(array_keys($blanks)));
+
+        $this->actingAsStaff('admin');
+        $this->post('/admin/farmers/approve', ['reg_id' => $reg->id])->assertRedirect();
+        $this->assertSame($blanks, Farmer::find($reg->farmer_id)->only(array_keys($blanks)));
+
+        $this->post('/admin/farmers/add', $this->form(['name' => 'Ana Admin'] + $blanks))->assertSessionHasNoErrors();
+        $farmer = Farmer::where('name', 'Ana Admin')->firstOrFail();
+        $this->assertSame($blanks, $farmer->only(array_keys($blanks)));
+
+        $this->post('/admin/farmers/edit', ['farmer_id' => $farmer->farmer_id, 'name' => 'Ana Admin', 'irrigation_area' => 'IA-001', 'contact' => '0917',
+            'status' => 'Active', 'recommended_by' => 'Ben Cruz', 'board_meeting_date' => ''])->assertSessionHasNoErrors();
+        $farmer->refresh();
+        $this->assertSame(['Capoyuan', 'Ben Cruz', null], [$farmer->association_name, $farmer->recommended_by, $farmer->board_meeting_date]);
+
+        $this->post('/farmer/register', $this->form(['board_meeting_date' => 'soon']))->assertSessionHasErrors('board_meeting_date');
+    }
+
     public function test_farm_size_comes_from_the_table_only_when_left_empty(): void
     {
         $this->makeFarmer();

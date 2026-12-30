@@ -42,9 +42,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/ajax/mark-notifications-read', [Admin\NotificationController::class, 'markRead'])->name('notifications.markRead');
     Route::post('/ajax/delete-notifications',    [Admin\NotificationController::class, 'destroy'])->name('notifications.destroy');
 
-    // Topbar search dropdown
-    Route::get('/ajax/search', [Admin\SearchController::class, 'index'])->name('search');
-
     // Import CSV on the Farmers and Contributions pages ({type} = farmers | contributions)
     Route::post('/import/{type}',          [Admin\ImportController::class, 'store'])->whereIn('type', ['farmers', 'contributions'])->name('import.store');
     Route::get('/import/{type}/template',  [Admin\ImportController::class, 'template'])->whereIn('type', ['farmers', 'contributions'])->name('import.template');

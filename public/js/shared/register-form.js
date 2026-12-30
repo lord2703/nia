@@ -100,13 +100,31 @@ var RegisterForm = (function () {
         return preview;
     }
 
+    // The association blank starts as the chosen area's name and follows it until something else is typed.
+    function followArea() {
+        var field = active.form.elements.association_name;
+        if (!field) return;
+        var name = areaName(value('irrigation_area'));
+        if (!field.value.trim() || field.value === active.areaFilled) field.value = name;
+        active.areaFilled = name;
+    }
+
+    // The application names the association twice; typing in either one fills the other.
+    function syncAssociation(typedIn) {
+        var field = active.form.elements.association_name;
+        var copy = active.form.querySelector('[data-association-copy]');
+        if (!field || !copy) return;
+        if (typedIn === copy) field.value = copy.value;
+        else if (copy.value !== field.value) copy.value = field.value;
+    }
+
     function refreshDetails() {
         var area = value('irrigation_area');
         var details = {
             name: value('name'),
             address: value('address'),
             area: area,
-            ia_name: areaName(area),
+            ia_name: value('association_name'),
             receipt: receiptPreview(),
         };
         active.root.querySelectorAll('[data-fill]').forEach(function (el) {
@@ -282,10 +300,13 @@ var RegisterForm = (function () {
         // After a failed submit the server refills the form (old input), which wins over the draft.
         if (form.dataset.hasErrors !== '1') restore();
         applySpouseState();
+        followArea();
+        syncAssociation();
         refreshDetails();
         active.root.querySelectorAll('[data-land-table]').forEach(landTotals);
 
         form.addEventListener('input', function (e) {
+            syncAssociation(e.target);
             refreshDetails();
             clearErrorWhenFilled(e);
             save();
@@ -293,6 +314,10 @@ var RegisterForm = (function () {
         form.addEventListener('change', function (e) {
             if (e.target.name === 'date_of_birth') calcAge();
             if (e.target.name === 'civil_status') applySpouseState();
+            if (e.target.name === 'irrigation_area') {
+                followArea();
+                syncAssociation();
+            }
             refreshDetails();
             clearErrorWhenFilled(e);
             save();
@@ -327,14 +352,14 @@ var RegisterForm = (function () {
             land.push(cells);
         });
         var details = {
-            ia_name: areaName(value('irrigation_area')), land: land,
+            ia_name: value('association_name'), land: land,
             sahi_aktwal: checked('sahi_aktwal'), sahi_ginasuhulan: checked('sahi_ginasuhulan'),
             tenurial: Array.prototype.filter.call(form.querySelectorAll('input[name="tenurial_status[]"]:checked'), Boolean)
                 .map(function (el) { return el.value; }),
         };
         ['name', 'position_in_ia', 'address', 'birthplace', 'date_of_birth', 'age', 'civil_status', 'occupation', 'education',
             'spouse_name', 'spouse_age', 'num_children', 'other_livelihood', 'tenurial_others', 'owner_name', 'owner_address',
-            'membership_fee_paid', 'receipt_no', 'date_of_payment'].forEach(function (name) { details[name] = value(name); });
+            'membership_fee_paid', 'receipt_no', 'date_of_payment', 'applicant_signature', 'recommended_by', 'board_meeting_date'].forEach(function (name) { details[name] = value(name); });
         printMembershipForm(details, paper);
     }
 

@@ -27,7 +27,7 @@ The **Kinaray-a** button at the top switches the page language.
 ### Register as a member
 
 1. Click **Register** at the top of the homepage, or open the registration page directly (`/farmer/register`, a link BFIA can share).
-2. Step 1: fill in your details. Fields marked with **\*** are required. Choose your Irrigation Area.
+2. Step 1: fill in your details. Fields marked with **\*** are required. Choose your Irrigation Area; its name fills in the association's name in the application, which you can change. You can type your name on the signature line, or leave it blank and sign the printed copy. The recommendation and board meeting blanks are optional.
 3. Click **Next**. Anything required that is still empty is marked in red. Read the membership agreement (*Kasugtanan sa Pagpamiembro*). The phone's **Back** button (or **Back** on the page) returns to step 1.
 4. Read the **Privacy Notice** (link in the box) and tick **I have read the Privacy Notice and agree**. You cannot submit without it.
 5. Click **Submit Registration**. Click only once; the button locks while it sends. A thank-you message confirms it was sent.

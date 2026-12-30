@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Models\Farmer;
-use App\Models\PendingRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-// Lookups behind the topbar search dropdown. Each controller turns the rows into
-// {groups: [{label, items: [...]}], all: {label, url}} with links for its own pages.
+// Lookups behind the topbar search dropdown. Collector\SearchController turns the rows into
+// {groups: [{label, items: [...]}], all: {label, url}} with links to its pages.
 trait TopbarSearch
 {
     protected int $searchLimit = 6;
@@ -50,19 +49,8 @@ trait TopbarSearch
             ->get(['c.receipt_no', 'c.farmer_id', 'f.name as farmer_name', 'c.contribution_date', 'c.amount', 'c.status']);
     }
 
-    protected function searchPendingRegistrations(string $q): Collection
-    {
-        $like = $this->likePattern($q);
-
-        return PendingRegistration::where('review_status', 'pending')
-            ->where(fn ($w) => $w->where('farmer_id', 'like', $like)->orWhere('name', 'like', $like))
-            ->orderBy('name')
-            ->limit($this->searchLimit)
-            ->get(['farmer_id', 'name', 'irrigation_area']);
-    }
-
-    // $actionIfInactive: keep the side button for Inactive farmers (viewing payments is fine, recording isn't).
-    protected function farmerItem(object $f, string $url, ?array $action = null, bool $actionIfInactive = false): array
+    // No side button for Inactive farmers: payments can't be recorded for them.
+    protected function farmerItem(object $f, string $url, ?array $action = null): array
     {
         $inactive = $f->status !== 'Active';
 
@@ -72,7 +60,7 @@ trait TopbarSearch
             'sub'    => $f->farmer_id . ' · ' . ($f->irrigation_area ?: 'No area'),
             'flag'   => $inactive ? 'Inactive' : null,
             'url'    => $url,
-            'action' => $inactive && ! $actionIfInactive ? null : $action,
+            'action' => $inactive ? null : $action,
         ];
     }
 

@@ -18,6 +18,7 @@ class FarmerHelper
         'spouse_name', 'num_children', 'birthplace', 'tenurial_status', 'position_in_ia',
         'owner_name', 'owner_address', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
         'spouse_age', 'other_livelihood', 'sahi_aktwal', 'sahi_ginasuhulan', 'land_parcels',
+        'association_name', 'applicant_signature', 'recommended_by', 'board_meeting_date',
     ];
 
     // Rows in the paper form's land table.
@@ -82,6 +83,7 @@ class FarmerHelper
             'sahi_aktwal'         => ['nullable', 'boolean'],
             'sahi_ginasuhulan'    => ['nullable', 'boolean'],
             ...self::landRules(),
+            ...self::applicationRules(),
             'owner_name'          => ['nullable', 'string', 'max:100'],
             'owner_address'       => ['nullable', 'string', 'max:200'],
             'membership_fee_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
@@ -89,6 +91,17 @@ class FarmerHelper
             'date_of_payment'     => ['nullable', 'date'],
             // RA 10173 needs consent before the data is stored.
             'privacy_consent'     => ['accepted'],
+        ];
+    }
+
+    // The blanks in the wording of the paper application.
+    public static function applicationRules(): array
+    {
+        return [
+            'association_name'    => ['nullable', 'string', 'max:100'],
+            'applicant_signature' => ['nullable', 'string', 'max:100'],
+            'recommended_by'      => ['nullable', 'string', 'max:100'],
+            'board_meeting_date'  => ['nullable', 'date'],
         ];
     }
 

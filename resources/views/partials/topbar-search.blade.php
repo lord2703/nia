@@ -1,6 +1,6 @@
 {{--
-    Topbar search button and dropdown (admin/partials/topbar, collector/partials/topbar).
-    Filled by public/js/shared/search.js from $searchUrl (Admin\SearchController or Collector\SearchController).
+    Topbar search button and dropdown (collector/partials/topbar).
+    Filled by public/js/shared/search.js from $searchUrl (Collector\SearchController).
 --}}
 <div class="topbar-search" id="topbarSearch" data-search-url="{{ $searchUrl }}">
     <button type="button" class="topbar-search-btn" id="topbarSearchBtn" aria-label="Search farmers and receipts"

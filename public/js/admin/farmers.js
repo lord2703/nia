@@ -59,6 +59,10 @@ function openFarmerView(f) {
         ['Palangitan-an magluwas sa pagpanguma', f.other_livelihood],
         ['Sahi sang Pagpanguma', farmersSahi(f)],
         ['Tenurial Status', f.tenurial_status],
+        ['Irrigators\' Association', f.association_name],
+        ['Pirma sang Aplikante', f.applicant_signature],
+        ['Ginrekomenda ni', f.recommended_by],
+        ['Miting sang Hunta Direkta', f.board_meeting_date],
         ['Membership', f.membership_status],
         ['Total Paid', '₱' + Number(f.total_paid || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })],
     ];
@@ -100,6 +104,10 @@ function openFarmerEdit(f) {
     set('ef_position', f.position_in_ia);
     set('ef_spouse_age', f.spouse_age);
     set('ef_livelihood', f.other_livelihood);
+    set('ef_association', f.association_name);
+    set('ef_signature', f.applicant_signature);
+    set('ef_recommended', f.recommended_by);
+    set('ef_board_date', f.board_meeting_date);
     document.getElementById('ef_sahi_aktwal').checked = !!f.sahi_aktwal;
     document.getElementById('ef_sahi_ginasuhulan').checked = !!f.sahi_ginasuhulan;
 
@@ -181,6 +189,10 @@ function openViewRegForm(reg) {
         + fld('Membership Fee', reg.membership_fee_paid ? '₱' + Number(reg.membership_fee_paid).toLocaleString('en-PH', { minimumFractionDigits: 2 }) : null)
         + fld('Receipt No.', reg.receipt_no)
         + fld('Date of Payment', reg.date_of_payment)
+        + fld('Irrigators\' Association', reg.association_name)
+        + fld('Pirma sang Aplikante', reg.applicant_signature)
+        + fld('Ginrekomenda ni', reg.recommended_by)
+        + fld('Miting sang Hunta Direkta', reg.board_meeting_date)
         + fld('Review Note', reg.review_note)
         + '</div>' + farmersLandHtml(reg.land_parcels) + '</div>';
     document.getElementById('viewRegFormModal')?.classList.add('active');

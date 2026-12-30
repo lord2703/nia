@@ -6,18 +6,12 @@
 <link rel="stylesheet" href="@asset('css/admin/reports.css')">
 
 <section class="reports-section">
-    <div class="section-header">
-        <div class="header-actions">
-            <input type="text" id="searchInput" onkeyup="filterReports()"
-                   placeholder="Search reports…"
-                   style="padding:10px 14px;border:2px solid rgba(46,204,113,0.25);border-radius:10px;font-size:14px;font-family:inherit;outline:none;min-width:200px;">
-        </div>
-    </div>
-
     <div class="badge-filter">
         @foreach([['all','All'],['Monthly','Monthly'],['Critical','Critical'],['Quarterly','Quarterly'],['Annual','Annual'],['On-demand','On-demand']] as [$val,$lbl])
             <button class="filter-chip {{ $val==='all'?'active':'' }}" data-badge="{{ $val }}" onclick="filterByBadge('{{ $val }}')">{{ $lbl }}</button>
         @endforeach
+        <input type="search" id="searchInput" class="reports-search" oninput="filterReports()"
+               placeholder="Search reports…" aria-label="Search reports">
     </div>
 
     <div class="reports-grid" id="reportsGrid">

@@ -2,32 +2,35 @@
     width: 100%;
 }
 
-.section-header {
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-start;
-    margin-bottom: 25px;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.header-actions {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-}
-
 .badge-filter {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
     padding: 14px 18px;
     background: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(46, 204, 113, 0.2);
     border-radius: 10px;
+}
+
+/* Right end of the filter bar; takes its own full row when the chips wrap on phones. */
+.reports-search {
+    flex: 0 1 260px;
+    min-width: 200px;
+    margin-left: auto;
+    padding: 8px 14px;
+    border: 2px solid rgba(46, 204, 113, 0.25);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .reports-search {
+        flex: 1 0 100%;
+        margin-left: 0;
+    }
 }
 
 .filter-chip {

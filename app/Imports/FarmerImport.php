@@ -82,7 +82,7 @@ class FarmerImport extends CsvImport
             foreach (FarmerHelper::PROFILE_FIELDS as $field) {
                 $profile[$field] = $row[$field] ?? null;
             }
-            foreach (['date_of_birth', 'date_of_payment'] as $date) {
+            foreach (['date_of_birth', 'date_of_payment', 'board_meeting_date'] as $date) {
                 if ($profile[$date]) {
                     $profile[$date] = Carbon::parse($profile[$date])->toDateString();
                 }

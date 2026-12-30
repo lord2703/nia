@@ -59,13 +59,13 @@
             </header>
             <p>
                 Ako buot magpasakop bilang katapo sang
-                <strong class="rg-blank" data-fill="ia_name">_______________</strong>
+                @include('partials.registration.blank', ['name' => 'association_name', 'label' => "Name of the Irrigators' Association"])
                 Irrigators' Association, Inc nagapasugot nga magtuman sing hugot sa mga regulasyon/polisa,
                 Kasugtanan sa Pagpamiembro, Artikulo sang Pag-ulolupod, Kasuguan (By laws) kag mga pamat-od
                 nga ginkasugtan sang bug-os nga katapo sang asosasyon
             </p>
             <div class="rg-pledge-sign">
-                <div class="rg-signature-line"></div>
+                @include('partials.registration.blank', ['name' => 'applicant_signature', 'label' => 'Pirma sang Aplikante/Mangunguma', 'placeholder' => 'Type full name', 'class' => 'rg-fill-line'])
                 <div class="rg-signature-role">Pirma sang Aplikante/Mangunguma</div>
             </div>
         </section>
@@ -158,15 +158,17 @@
 
             <div class="rg-recommend">
                 <strong>Ginrekomenda ni:</strong>
-                <div class="rg-recommend-line"></div>
+                @include('partials.registration.blank', ['name' => 'recommended_by', 'label' => 'Ginrekomenda ni: Chairman, Membership, Education and Training Committee', 'placeholder' => 'Type full name', 'class' => 'rg-fill-line'])
                 <div class="rg-recommend-role">Chairman, Membership, Education and Training Committee</div>
             </div>
             <div class="rg-notice">
                 <span>
                     Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang
-                    <strong data-fill="ia_name">_______________</strong>
+                    {{-- The same blank as in the pledge above; register-form.js keeps the two alike. --}}
+                    <input type="text" class="rg-fill" data-association-copy value="{{ old('association_name') }}" maxlength="100"
+                           aria-label="Name of the Irrigators' Association" autocomplete="off">
                     Irrigators' Association, Inc. sa ila miting nga ginhiwat sang
-                    _______________, 20____.
+                    @include('partials.registration.blank', ['name' => 'board_meeting_date', 'label' => 'Date of the board meeting', 'type' => 'date', 'class' => 'rg-fill-date'])
                 </span>
             </div>
         </section>

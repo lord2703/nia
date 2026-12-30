@@ -594,8 +594,50 @@ html.dark-mode .rg {
     color: var(--rg-muted);
 }
 
-.rg-blank {
+/* Fill-in blanks inside the paper form's wording (partials/registration/blank.blade.php). */
+.rg .rg-fill {
+    width: 220px;
+    max-width: 100%;
+    height: 34px;
+    padding: 0 8px;
+    border: none;
+    border-bottom: 1.5px solid var(--rg-ink);
+    border-radius: 6px 6px 0 0;
+    background: var(--rg-surface-soft);
     color: var(--rg-ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.rg .rg-fill::placeholder {
+    color: #71827a;
+    font-weight: 400;
+    opacity: 1;
+}
+
+.rg .rg-fill:focus,
+.rg .rg-fill:focus-visible {
+    outline: 2px solid #15803d !important;
+    outline-offset: 0;
+}
+
+.rg .rg-fill[aria-invalid="true"] {
+    border-color: var(--rg-danger);
+    background: var(--rg-danger-soft);
+}
+
+/* On a signature line, with the role written under it. */
+.rg .rg-fill-line {
+    display: block;
+    width: 100%;
+    margin-bottom: 7px;
+    text-align: center;
+}
+
+.rg .rg-fill-date {
+    width: 170px;
 }
 
 .rg-pledge-sign {
@@ -624,11 +666,9 @@ html.dark-mode .rg {
     color: var(--rg-ink);
 }
 
-.rg-recommend-line {
+.rg .rg-recommend .rg-fill-line {
     width: 280px;
-    max-width: 100%;
-    margin: 22px 0 6px;
-    border-bottom: 1.5px solid var(--rg-muted);
+    margin: 12px 0 6px;
 }
 
 .rg-recommend-role {
@@ -1209,7 +1249,8 @@ html.dark-mode .rg {
     }
 
     /* 16px stops phones zooming in when a field is tapped. */
-    .rg .rg-input {
+    .rg .rg-input,
+    .rg .rg-fill {
         font-size: 16px;
     }
 

@@ -7,7 +7,7 @@ use App\Models\PendingRegistration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Topbar search dropdown on both sides (Admin\SearchController, Collector\SearchController).
+// Topbar search dropdown, collector side only (Collector\SearchController).
 class TopbarSearchTest extends TestCase
 {
     use RefreshDatabase;
@@ -40,7 +40,7 @@ class TopbarSearchTest extends TestCase
         $this->assertSame(['Maria Inactive', 'Maria Santos'], array_column($farmers, 'title'));
         $this->assertNull($farmers[0]['action']); // no Record button for an Inactive farmer
         $this->assertStringEndsWith('/collector/record?farmer_id=F002', $farmers[1]['action']['url']);
-        $this->assertSame([], $this->group('/collector/ajax/search?q=maria', 'Pending registrations')); // admin only
+        $this->assertSame([], $this->group('/collector/ajax/search?q=maria', 'Pending registrations')); // never shown to collectors
 
         $receipt = $this->group('/collector/ajax/search?q=C015', 'Receipts')[0];
         $this->assertSame(['C015', 'Paid'], [$receipt['title'], $receipt['status']]);
@@ -51,32 +51,19 @@ class TopbarSearchTest extends TestCase
         $this->get('/collector/record?farmer_id=F002')->assertOk()->assertSee('value="F002"', false);
     }
 
-    public function test_admin_search_also_finds_applications_awaiting_review(): void
+    public function test_admin_has_no_topbar_search(): void
     {
-        $this->seedRecords();
         $this->actingAsStaff('admin');
 
-        $farmers = $this->group('/admin/ajax/search?q=maria', 'Farmers');
-        $this->assertStringEndsWith('/admin/farmers?search=F002', $farmers[1]['url']);
-        $this->assertStringEndsWith('/admin/contributions?search=F003', $farmers[0]['action']['url']); // payments, even when Inactive
-
-        $pending = $this->group('/admin/ajax/search?q=maria', 'Pending registrations');
-        $this->assertSame('Maria Applicant', $pending[0]['title']);
-        $this->assertStringEndsWith('/admin/farmers?tab=pending', $pending[0]['url']);
-
-        $this->assertStringEndsWith('/admin/contributions?search=C015', $this->group('/admin/ajax/search?q=C015', 'Receipts')[0]['url']);
-        $this->get('/admin/dashboard')->assertSee('id="topbarSearch"', false);
+        $this->get('/admin/dashboard')->assertOk()->assertDontSee('id="topbarSearch"', false);
+        $this->get('/admin/ajax/search?q=Juan')->assertNotFound();
     }
 
-    public function test_each_search_is_only_for_its_own_role(): void
+    public function test_search_is_only_for_collectors(): void
     {
         $this->get('/collector/ajax/search?q=Juan')->assertRedirect();
-        $this->get('/admin/ajax/search?q=Juan')->assertRedirect();
 
         $this->actingAsStaff('admin');
         $this->get('/collector/ajax/search?q=Juan')->assertRedirect();
-
-        $this->actingAsStaff('collector');
-        $this->get('/admin/ajax/search?q=Juan')->assertRedirect();
     }
 }

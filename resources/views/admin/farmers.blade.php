@@ -349,6 +349,14 @@
                     </div>
                 </div>
             </div>
+            <div class="form-row">
+                <div class="form-group"><label for="ef_association">Irrigators' Association</label><input type="text" name="association_name" id="ef_association" maxlength="100" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_signature">Pirma sang Aplikante</label><input type="text" name="applicant_signature" id="ef_signature" maxlength="100" autocomplete="off"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label for="ef_recommended">Ginrekomenda ni</label><input type="text" name="recommended_by" id="ef_recommended" maxlength="100" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_board_date">Miting sang Hunta Direkta</label><input type="date" name="board_meeting_date" id="ef_board_date" autocomplete="off"></div>
+            </div>
             <div id="ef_land" style="margin-bottom:16px;">
                 @include('partials.registration.land-table')
             </div>

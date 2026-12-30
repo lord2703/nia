@@ -16,8 +16,9 @@ html.dark-mode {
     color: #ecf0f1;
 }
 
+/* See-through, so the evening field (.dashboard-background) behind it shows; html above has the solid colour. */
 html.dark-mode body {
-    background-color: #1a1a2e;
+    background-color: transparent;
     color: #ecf0f1;
 }
 
@@ -698,8 +699,17 @@ html.dark-mode {
     background: #1a1a2e;
 }
 
+/* The light mode's photo in its own colours, dimmed with the dark navy of the sidebar and cards. */
 html.dark-mode .dashboard-background {
-    background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(30, 39, 46, 0.8) 50%, rgba(46, 204, 113, 0.2) 100%), url('/images/bg.jpg');
+    background: linear-gradient(180deg, rgba(13, 19, 31, 0.80) 0%, rgba(15, 22, 33, 0.66) 55%, rgba(13, 20, 28, 0.74) 100%), url('/images/bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    filter: blur(2px) saturate(0.8);
+}
+
+html.dark-mode .dashboard-background::after {
+    background: none;
 }
 
 html.dark-mode .sidebar {
@@ -814,116 +824,6 @@ html.dark-mode .notif-empty-title {
 
 html.dark-mode .notif-empty-sub {
     color: #b8c4c6;
-}
-
-/* Topbar search dropdown (css/shared/topbar-search.css) */
-html.dark-mode .topbar-search-panel {
-    background: rgba(30, 39, 46, 0.98);
-    border-color: rgba(46, 204, 113, 0.3);
-}
-
-html.dark-mode .topbar-search-field {
-    background: rgba(255, 255, 255, 0.04);
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-}
-
-html.dark-mode .topbar-search-field > i,
-html.dark-mode .tsearch-message i,
-html.dark-mode .tsearch-all {
-    color: #6fdc9c;
-}
-
-/* Beats the general dark-mode input box; the field around it is the box here. */
-html.dark-mode .topbar-search-field input[type="search"] {
-    background: transparent !important;
-    border-color: transparent !important;
-    color: #ecf0f1 !important;
-}
-
-html.dark-mode .topbar-search-field input::placeholder {
-    color: #9aa7a9;
-}
-
-html.dark-mode .topbar-search-field kbd {
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.2);
-    color: #b8c4c6;
-}
-
-html.dark-mode .tsearch-group {
-    color: #9fb3a5;
-}
-
-html.dark-mode .tsearch-item:hover,
-html.dark-mode .tsearch-item:focus-visible {
-    background: rgba(46, 204, 113, 0.10);
-}
-
-html.dark-mode .tsearch-title,
-html.dark-mode .tsearch-message strong,
-html.dark-mode .tsearch-all:hover {
-    color: #ecf0f1;
-}
-
-html.dark-mode .tsearch-sub,
-html.dark-mode .tsearch-amount,
-html.dark-mode .tsearch-message {
-    color: #b8c4c6;
-}
-
-html.dark-mode .tsearch-avatar {
-    background: rgba(46, 204, 113, 0.16);
-    color: #6fdc9c;
-}
-
-html.dark-mode .tsearch-avatar.receipt {
-    background: rgba(168, 85, 247, 0.18);
-    color: #d8b4fe;
-}
-
-html.dark-mode .tsearch-avatar.pending,
-html.dark-mode .tsearch-status.pending {
-    background: rgba(251, 146, 60, 0.16);
-    border-color: rgba(251, 146, 60, 0.35);
-    color: #fdba74;
-}
-
-html.dark-mode .tsearch-flag {
-    color: #fdba74;
-}
-
-html.dark-mode .tsearch-status.paid {
-    background: rgba(46, 204, 113, 0.15);
-    border-color: rgba(46, 204, 113, 0.35);
-    color: #6fdc9c;
-}
-
-html.dark-mode .tsearch-status.overdue {
-    background: rgba(239, 68, 68, 0.15);
-    border-color: rgba(239, 68, 68, 0.35);
-    color: #f5a59c;
-}
-
-html.dark-mode .tsearch-status.voided {
-    background: rgba(148, 163, 184, 0.15);
-    border-color: rgba(148, 163, 184, 0.35);
-    color: #cbd5e1;
-}
-
-html.dark-mode .tsearch-action {
-    background: transparent;
-    border-color: rgba(46, 204, 113, 0.35);
-    color: #6fdc9c;
-}
-
-html.dark-mode .tsearch-action:hover {
-    background: #15803d;
-    border-color: #15803d;
-    color: #ffffff;
-}
-
-html.dark-mode .tsearch-all {
-    border-top-color: rgba(255, 255, 255, 0.08);
 }
 
 html.dark-mode .notif-item-a.unread .notif-text-a {
@@ -1167,21 +1067,6 @@ html.dark-mode .form-input {
 }
 
 .notif-bell-wrap:hover {
-    color: var(--accent-green);
-}
-
-/* Topbar search button (css/shared/topbar-search.css): a plain icon like the bell next to it. */
-.topbar-search-btn {
-    border: none;
-    background: transparent;
-    color: var(--primary-blue);
-    font-size: 18px;
-}
-
-.topbar-search-btn:hover,
-.topbar-search.open .topbar-search-btn {
-    border: none;
-    background: rgba(46, 204, 113, 0.10);
     color: var(--accent-green);
 }
 

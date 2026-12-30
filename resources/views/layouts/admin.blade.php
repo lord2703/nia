@@ -8,7 +8,6 @@
     <script>(function () { try { if (localStorage.getItem('darkMode') === 'enabled') document.documentElement.classList.add('dark-mode'); } catch (e) {} })();</script>
     <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="@asset('css/shared/topbar-search.css')">
     <link rel="stylesheet" href="@asset('css/admin/dashboard.css')">
     <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
     <link rel="stylesheet" href="@asset('css/shared/datepicker.css')">
@@ -56,7 +55,6 @@
 <script src="@asset('js/shared/print.js')"></script>
 <script src="@asset('js/shared/register-form.js')"></script>
 <script src="@asset('js/shared/notification.js')"></script>
-<script src="@asset('js/shared/search.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
 <script src="@asset('js/shared/datepicker.js')"></script>
 <script src="@asset('js/shared/live-search.js')"></script>

@@ -1,7 +1,6 @@
 <header class="top-bar">
     <h1 class="page-title">@yield('page_title', 'BFIA Portal')</h1>
     <div class="user-section">
-        @include('partials.topbar-search', ['searchUrl' => route('admin.search')])
         <div class="notif-bell-wrap" id="notifBellAdmin">
             <button type="button" class="notif-bell-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
                 <i class="fas fa-bell" aria-hidden="true"></i>

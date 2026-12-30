@@ -104,6 +104,7 @@ class FarmerController extends Controller
             'sahi_aktwal'         => ['nullable', 'boolean'],
             'sahi_ginasuhulan'    => ['nullable', 'boolean'],
             ...FarmerHelper::landRules(),
+            ...FarmerHelper::applicationRules(),
         ], FarmerHelper::registrationMessages());
 
         // Only columns present in the Edit Farmer modal are written, so fields the
@@ -113,6 +114,7 @@ class FarmerController extends Controller
             'crop_type', 'status', 'notes', 'civil_status', 'occupation', 'spouse_name',
             'num_children', 'tenurial_status', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
             'position_in_ia', 'spouse_age', 'other_livelihood',
+            'association_name', 'applicant_signature', 'recommended_by', 'board_meeting_date',
         ];
         $updateData = [];
         foreach ($editable as $field) {
