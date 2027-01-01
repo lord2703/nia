@@ -115,6 +115,7 @@ class FarmerController extends Controller
             'num_children', 'tenurial_status', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
             'position_in_ia', 'spouse_age', 'other_livelihood',
             'association_name', 'applicant_signature', 'recommended_by', 'board_meeting_date',
+            'agreement_date', 'agreement_town', 'irrigation_system', 'spouse_signature', 'witness_signature',
         ];
         $updateData = [];
         foreach ($editable as $field) {
@@ -178,23 +179,6 @@ class FarmerController extends Controller
         }
 
         return redirect()->route('admin.farmers.index', ['msg' => 'deleted']);
-    }
-
-    // "Personal data record" icon in the farmers table: a printable copy of everything stored about one
-    // farmer, for data access requests under RA 10173 (see docs/privacy-and-data-protection.md).
-    public function dataRecord(Request $request)
-    {
-        $farmer = Farmer::where('farmer_id', $request->input('farmer_id'))->firstOrFail();
-
-        AuditHelper::log('Export Farmer Data', 'Farmers',
-            "Opened the personal data record of {$farmer->name} ({$farmer->farmer_id}).", Session::get('admin_id'));
-
-        return view('admin.farmer-data-record', [
-            'farmer'        => $farmer,
-            'contributions' => $farmer->contributions()->orderBy('contribution_date')->get(),
-            'registrations' => PendingRegistration::where('farmer_id', $farmer->farmer_id)->get(),
-            'preparedBy'    => Session::get('admin_name'),
-        ]);
     }
 
     public function approve(Request $request)

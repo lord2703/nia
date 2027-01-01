@@ -69,8 +69,7 @@ class SettingController extends Controller
 
         return view('admin.settings', compact(
             'settings', 'pending_reg_count', 'delinquent_count',
-            'overdue_grace_count', 'annual_collected', 'default_rate',
-            'grace_period', 'fiscal_year', 'gcash_qr_image'
+            'overdue_grace_count', 'annual_collected', 'gcash_qr_image'
         ) + ['backups' => app(DatabaseBackup::class)->list()]);
     }
 

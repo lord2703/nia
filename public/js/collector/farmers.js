@@ -25,9 +25,9 @@ function viewFarmer(f) {
     ];
     document.getElementById('viewFarmerBody').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px;">'
         + rows.map(function (r) {
-            return '<tr style="border-bottom:1px solid #f0f7f2;">'
-                + '<td style="padding:8px 10px;color:#566566;font-weight:600;white-space:nowrap;">' + r[0] + '</td>'
-                + '<td style="padding:8px 10px;color:#1a2e1a;font-weight:500;">' + collectorEsc(r[1] || '—') + '</td>'
+            return '<tr style="border-bottom:1px solid var(--line);">'
+                + '<td style="padding:8px 10px;color:var(--text-soft);font-weight:600;white-space:nowrap;">' + r[0] + '</td>'
+                + '<td style="padding:8px 10px;color:var(--text);font-weight:500;">' + collectorEsc(r[1] || '—') + '</td>'
                 + '</tr>';
         }).join('')
         + '</table>';
@@ -43,13 +43,11 @@ function toggleStatus(farmerId, current) {
     document.getElementById('statusForm').requestSubmit();
 }
 
-// Status chips reload the list with ?status= (filtered on the server, paginated).
-function collFarmerSetFilter(key, val, btn) {
-    document.querySelectorAll('#statusFilter .filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    btn.classList.add('active');
+// The Status filter reloads the list with ?status= (filtered on the server, paginated).
+function collFarmerSetStatus(val) {
     var url = new URL(window.location.href);
-    if (val) url.searchParams.set(key, val);
-    else url.searchParams.delete(key);
+    if (val) url.searchParams.set('status', val);
+    else url.searchParams.delete('status');
     url.searchParams.delete('page');
     url.searchParams.delete('tab');
     if (typeof window.navigate === 'function') {

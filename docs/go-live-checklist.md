@@ -23,7 +23,8 @@ For the maintainer on deployment day. Work through it in order. The detailed ste
 - [ ] `APP_KEY`: a **new** key (`php artisan key:generate --show`), never the one from a development PC
 - [ ] `BACKUP_KEY`: a separate new key. **Store it in the password manager now**, because backups can't be restored without it.
 - [ ] `APP_URL=https://<the domain>`
-- [ ] `DB_*` from the host
+- [ ] `DB_CONNECTION=mysql` and the other `DB_*` values from the host
+- [ ] `RUN_SCHEDULER=true` (backups, overdue checks and reminders), on a plan that stays on all day
 - [ ] `MAIL_MAILER=brevo`, `BREVO_API_KEY`: create the key with **sending permission only**
 - [ ] `ERROR_ALERT_EMAIL` = the maintainer's email
 

@@ -9,7 +9,7 @@
 @php
     $staff     = $role !== 'public';
     $autoFor   = fn (string $token) => $staff ? 'off' : $token;
-    $errorStep = $errors->any() && collect($errors->keys())->every(fn ($k) => $k === 'privacy_consent') ? '2' : '1';
+    $errorStep = $errors->any() && collect($errors->keys())->every(fn ($k) => in_array($k, ['privacy_consent', 'agreement_date', 'agreement_town', 'irrigation_system', 'spouse_signature', 'witness_signature'], true)) ? '2' : '1';
     $areaOptions = $areas->mapWithKeys(fn ($a) => [
         $a->area_code => $a->area_code . ' — ' . $a->area_name . ($a->location ? ' (' . $a->location . ')' : ''),
     ])->all();
@@ -85,7 +85,7 @@
                 @include('partials.registration.field', ['name' => 'position_in_ia', 'label' => 'Posisyon sa IA', 'wide' => true])
                 @include('partials.registration.field', ['name' => 'address', 'label' => 'Puloy-an (Address)', 'placeholder' => 'Complete address', 'required' => true, 'wide' => true, 'auto' => $autoFor('street-address')])
                 @include('partials.registration.field', ['name' => 'birthplace', 'label' => 'Duog nga Natawhan', 'placeholder' => 'Municipality, Province', 'required' => $staff])
-                @include('partials.registration.field', ['name' => 'date_of_birth', 'label' => 'Petsa', 'type' => 'date', 'required' => true, 'auto' => $autoFor('bday')])
+                @include('partials.registration.field', ['name' => 'date_of_birth', 'label' => 'Petsa ng Kapanganakan', 'type' => 'date', 'required' => true, 'auto' => $autoFor('bday')])
                 @include('partials.registration.field', ['name' => 'age', 'label' => 'Edad', 'type' => 'number', 'placeholder' => '0'])
                 @include('partials.registration.select', ['name' => 'civil_status', 'label' => 'Estado', 'options' => ['Single', 'Married', 'Widowed', 'Separated']])
                 @include('partials.registration.field', ['name' => 'occupation', 'label' => 'Trabaho', 'placeholder' => 'Farmer'])
@@ -164,9 +164,7 @@
             <div class="rg-notice">
                 <span>
                     Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang
-                    {{-- The same blank as in the pledge above; register-form.js keeps the two alike. --}}
-                    <input type="text" class="rg-fill" data-association-copy value="{{ old('association_name') }}" maxlength="100"
-                           aria-label="Name of the Irrigators' Association" autocomplete="off">
+                    @include('partials.registration.blank', ['name' => 'association_name', 'label' => "Name of the Irrigators' Association", 'copy' => true])
                     Irrigators' Association, Inc. sa ila miting nga ginhiwat sang
                     @include('partials.registration.blank', ['name' => 'board_meeting_date', 'label' => 'Date of the board meeting', 'type' => 'date', 'class' => 'rg-fill-date'])
                 </span>

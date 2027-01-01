@@ -110,23 +110,10 @@ function contributionsReload(url) {
     }
 }
 
-function setStatus(status, btn) {
-    document.querySelectorAll('.filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
+function setStatus(status) {
     var url = new URL(window.location.href);
-    if (status === 'all') url.searchParams.delete('status');
-    else url.searchParams.set('status', status);
-    contributionsReload(url);
-}
-
-function contributionsApplyFilters() {
-    LiveSearch.load();
-}
-
-function contributionsClearDateFilter() {
-    var url = new URL(window.location.href);
-    url.searchParams.delete('from');
-    url.searchParams.delete('to');
+    if (status) url.searchParams.set('status', status);
+    else url.searchParams.delete('status');
     contributionsReload(url);
 }
 

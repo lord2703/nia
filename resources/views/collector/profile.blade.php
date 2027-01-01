@@ -21,9 +21,9 @@
 @endif
 
 {{-- ── Stats row ── --}}
-<div class="stats-grid" style="margin-bottom:22px;">
+<div class="stats-grid stats-grid-3">
     <div class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Total Collected</div>
             <div class="stat-value">&#8369;{{ number_format($total_collected, 0) }}</div>
             <div class="stat-sub"><i class="fas fa-coins"></i> All time</div>
@@ -31,7 +31,7 @@
         <div class="stat-icon green"><i class="fas fa-coins"></i></div>
     </div>
     <div class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">This Month</div>
             <div class="stat-value">&#8369;{{ number_format($month_collected, 0) }}</div>
             <div class="stat-sub"><i class="fas fa-calendar-check"></i> {{ now()->format('M Y') }}</div>
@@ -39,7 +39,7 @@
         <div class="stat-icon blue"><i class="fas fa-calendar-check"></i></div>
     </div>
     <div class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Total Farmers</div>
             <div class="stat-value">{{ $total_farmers }}</div>
             <div class="stat-sub"><i class="fas fa-users"></i> Registered</div>
@@ -47,7 +47,7 @@
         <div class="stat-icon purple"><i class="fas fa-users"></i></div>
     </div>
     <div class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Pending</div>
             <div class="stat-value">{{ $pending_count }}</div>
             <div class="stat-sub"><i class="fas fa-hourglass-half"></i> Unpaid</div>
@@ -55,15 +55,15 @@
         <div class="stat-icon orange"><i class="fas fa-hourglass-half"></i></div>
     </div>
     <div class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Overdue</div>
             <div class="stat-value">{{ $overdue_count }}</div>
             <div class="stat-sub"><i class="fas fa-exclamation-circle"></i> Needs follow-up</div>
         </div>
-        <div class="stat-icon" style="background:#fff1f2;color:#be123c;"><i class="fas fa-exclamation-circle"></i></div>
+        <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
     </div>
     <div class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Total Records</div>
             <div class="stat-value">{{ $total_records }}</div>
             <div class="stat-sub"><i class="fas fa-database"></i> Contributions</div>

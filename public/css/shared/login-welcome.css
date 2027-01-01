@@ -151,7 +151,6 @@ html.login-welcome-on .login-welcome,
 }
 
 /* The small logo stays out of sight until the big one lands on it. */
-html.login-logo-landing .sidebar .logo-container,
 html.login-logo-landing .sidebar .sidebar-logo {
     visibility: hidden;
 }
@@ -201,7 +200,6 @@ html.dark-mode .login-welcome-name {
 
 /* ── The dashboard comes in as the logo leaves ── */
 html.login-enter .sidebar,
-html.login-enter .mobile-menu-toggle,
 html.login-enter .mobile-toggle {
     animation: login-enter-fade 0.45s ease backwards;
 }

@@ -11,7 +11,6 @@
         'areas'         => ['Irrigation Areas', 'fa-water'],
         'security'      => ['Security', 'fa-shield-alt'],
         'notifications' => ['Notifications', 'fa-bell'],
-        'appearance'    => ['Appearance', 'fa-palette'],
         'backups'       => ['Backups', 'fa-database'],
     ];
     // Save Changes saves these tabs; the others apply at once or have their own buttons.
@@ -39,19 +38,15 @@
 </div>
 
 <section class="settings-section">
-    <div class="section-header">
-        <div class="settings-impact">
-            <div class="impact-pill green"><i class="fas fa-coins"></i> FY{{ $fiscal_year }} Collected: &#8369;{{ number_format($annual_collected,2) }}</div>
-            <a href="{{ route('admin.contributions.index') }}" style="text-decoration:none;">
-                <div class="impact-pill {{ $delinquent_count>0?'red':'green' }}">
-                    <i class="fas fa-exclamation-circle"></i> {{ $delinquent_count }} farmer(s) below expected rate (&#8369;{{ number_format($default_rate,2) }}/ha)
-                </div>
-            </a>
-            <a href="{{ route('admin.contributions.index', ['status' => 'Pending']) }}" style="text-decoration:none;">
-                <div class="impact-pill {{ $overdue_grace_count>0?'orange':'green' }}">
-                    <i class="fas fa-clock"></i> {{ $overdue_grace_count }} pending past {{ $grace_period }}-day grace period
-                </div>
-            </a>
+    <div class="settings-bar">
+        <div class="settings-tabs" role="tablist" aria-label="Settings sections" onkeydown="settingsTabKey(event)">
+            @foreach($settingsTabs as $key => [$label, $icon])
+                <button type="button" role="tab" class="settings-tab {{ $activeTab === $key ? 'active' : '' }}" id="settingsTab-{{ $key }}"
+                        aria-controls="settingsPane-{{ $key }}" aria-selected="{{ $activeTab === $key ? 'true' : 'false' }}" tabindex="{{ $activeTab === $key ? '0' : '-1' }}"
+                        onclick="settingsShowTab('{{ $key }}')">
+                    <i class="fas {{ $icon }}" aria-hidden="true"></i> {{ $label }}
+                </button>
+            @endforeach
         </div>
         {{-- saveSettings() posts the fields of the $savedTabs tabs to SettingController::save(). --}}
         <button type="button" class="btn-save-settings {{ in_array($activeTab, $savedTabs) ? '' : 'is-unused' }}" id="btnSaveSettings" data-tabs="{{ implode(',', $savedTabs) }}" onclick="saveSettings()">
@@ -59,22 +54,15 @@
         </button>
     </div>
 
-    <div class="settings-tabs" role="tablist" aria-label="Settings sections" onkeydown="settingsTabKey(event)">
-        @foreach($settingsTabs as $key => [$label, $icon])
-            <button type="button" role="tab" class="settings-tab {{ $activeTab === $key ? 'active' : '' }}" id="settingsTab-{{ $key }}"
-                    aria-controls="settingsPane-{{ $key }}" aria-selected="{{ $activeTab === $key ? 'true' : 'false' }}" tabindex="{{ $activeTab === $key ? '0' : '-1' }}"
-                    onclick="settingsShowTab('{{ $key }}')">
-                <i class="fas {{ $icon }}" aria-hidden="true"></i> {{ $label }}
-            </button>
-        @endforeach
-    </div>
-
     <div class="settings-pane" id="settingsPane-organisation" role="tabpanel" aria-labelledby="settingsTab-organisation" tabindex="0" @if($activeTab !== 'organisation') hidden @endif>
     {{-- Organisation Details --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Organisation Details</h3>
-            <p class="card-subtitle">Shown on reports and printed documents</p>
+            <div class="card-header-icon"><i class="fas fa-building" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Organisation Details</h3>
+                <p class="card-subtitle">Shown on reports and printed documents</p>
+            </div>
         </div>
         <div class="card-body">
             <div class="form-row">
@@ -122,8 +110,11 @@
     {{-- Contribution Settings --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Contribution Settings <span class="live-tag">LIVE</span></h3>
-            <p class="card-subtitle">Used by dashboard, reports, and delinquency calculations</p>
+            <div class="card-header-icon"><i class="fas fa-coins" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Contribution Settings <span class="live-tag">LIVE</span></h3>
+                <p class="card-subtitle">Used by dashboard, reports, and delinquency calculations</p>
+            </div>
         </div>
         <div class="card-body">
             <div class="form-row">
@@ -156,26 +147,29 @@
     {{-- GCash QR Code --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">GCash Payment QR Code</h3>
-            <p class="card-subtitle">Upload your organization's GCash QR code — this is shown to collectors when recording a GCash payment, so they know where the money should be sent</p>
+            <div class="card-header-icon"><i class="fas fa-qrcode" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">GCash Payment QR Code</h3>
+                <p class="card-subtitle">Upload your organization's GCash QR code — this is shown to collectors when recording a GCash payment, so they know where the money should be sent</p>
+            </div>
         </div>
         <div class="card-body">
             <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
-                <div id="gcashQrPreviewWrap" style="width:180px;height:180px;border:2px dashed #d1e8d9;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f8fffe;overflow:hidden;flex-shrink:0;">
+                <div id="gcashQrPreviewWrap" style="width:180px;height:180px;border:2px dashed var(--line-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);overflow:hidden;flex-shrink:0;">
                     <img id="gcashQrPreview" src="{{ $gcash_qr_image ?? '' }}" alt="GCash QR" style="width:100%;height:100%;object-fit:contain;{{ empty($gcash_qr_image) ? 'display:none;' : '' }}">
-                    <div id="gcashQrEmptyState" style="{{ !empty($gcash_qr_image) ? 'display:none;' : '' }}text-align:center;color:#5b6676;font-size:12px;padding:10px;">
+                    <div id="gcashQrEmptyState" style="{{ !empty($gcash_qr_image) ? 'display:none;' : '' }}text-align:center;color:var(--text-soft);font-size:12px;padding:10px;">
                         <i class="fas fa-qrcode" style="font-size:32px;opacity:.3;display:block;margin-bottom:8px;"></i>
                         No QR code uploaded yet
                     </div>
                 </div>
                 <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;">
-                    <label for="gcashQrInput" style="font-size:13px;font-weight:600;color:#2c3e50;">Upload QR Image (PNG or JPG, max 2MB)</label>
+                    <label for="gcashQrInput" class="area-label">Upload QR Image (PNG or JPG, max 2MB)</label>
                     <input type="file" id="gcashQrInput" accept="image/png,image/jpeg" style="font-size:13px;">
                     <div style="display:flex;gap:8px;">
                         <button type="button" onclick="uploadGcashQr()" id="btnUploadGcashQr" class="btn-area-add">
                             <i class="fas fa-upload"></i> Upload
                         </button>
-                        <button type="button" onclick="removeGcashQr()" id="btnRemoveGcashQr" style="padding:8px 16px;background:rgba(231,76,60,.08);color:#b42a1d;border:1px solid rgba(231,76,60,.25);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+                        <button type="button" onclick="removeGcashQr()" id="btnRemoveGcashQr" style="padding:8px 16px;background:rgba(231,76,60,.08);color:var(--red-text);border:1px solid rgba(231,76,60,.25);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
                             <i class="fas fa-trash"></i> Remove
                         </button>
                     </div>
@@ -190,22 +184,25 @@
     {{-- Irrigation Areas --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Irrigation Areas</h3>
-            <p class="card-subtitle">Manage the irrigation areas available for farmer registration</p>
+            <div class="card-header-icon"><i class="fas fa-water" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Irrigation Areas</h3>
+                <p class="card-subtitle">Manage the irrigation areas available for farmer registration</p>
+            </div>
         </div>
         <div class="card-body">
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:flex-end;">
                 <div style="display:flex;flex-direction:column;gap:5px;flex:0 0 130px;">
-                    <label for="new_area_code" style="font-size:13px;font-weight:600;color:#2c3e50;">Area Code *</label>
+                    <label for="new_area_code" class="area-label">Area Code *</label>
                     <input type="text" id="new_area_code" class="area-input" placeholder="e.g. IA-006"
                         style="width:100%;" oninput="this.value=this.value.toUpperCase()">
                 </div>
                 <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px;">
-                    <label for="new_area_name" style="font-size:13px;font-weight:600;color:#2c3e50;">Area Name *</label>
+                    <label for="new_area_name" class="area-label">Area Name *</label>
                     <input type="text" id="new_area_name" class="area-input" placeholder="e.g. secret area" style="width:100%;">
                 </div>
                 <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px;">
-                    <label for="new_area_location" style="font-size:13px;font-weight:600;color:#2c3e50;">Location</label>
+                    <label for="new_area_location" class="area-label">Location</label>
                     <input type="text" id="new_area_location" class="area-input" placeholder="e.g. Capoyuan" style="width:100%;">
                 </div>
                 <button type="button" onclick="addIrrigationArea()" id="btnAddArea" class="btn-area-add">
@@ -224,8 +221,11 @@
     {{-- Security --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Security</h3>
-            <p class="card-subtitle">Sign-in protection for admin and collector accounts</p>
+            <div class="card-header-icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Security</h3>
+                <p class="card-subtitle">Sign-in protection for admin and collector accounts</p>
+            </div>
         </div>
         <div class="card-body">
             <div class="form-row">
@@ -259,8 +259,11 @@
     {{-- Notifications --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Notifications</h3>
-            <p class="card-subtitle">Control which system events generate notifications</p>
+            <div class="card-header-icon"><i class="fas fa-bell" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Notifications</h3>
+                <p class="card-subtitle">Control which system events generate notifications</p>
+            </div>
         </div>
         <div class="card-body">
             @foreach([
@@ -285,34 +288,15 @@
     </div>
     </div>
 
-    <div class="settings-pane" id="settingsPane-appearance" role="tabpanel" aria-labelledby="settingsTab-appearance" tabindex="0" @if($activeTab !== 'appearance') hidden @endif>
-    {{-- Appearance --}}
-    <div class="settings-card">
-        <div class="card-header">
-            <h3 class="card-title">Appearance</h3>
-            <p class="card-subtitle">Customise your interface (saved locally per browser)</p>
-        </div>
-        <div class="card-body">
-            <div class="toggle-item">
-                <div class="toggle-info">
-                    <h4 class="toggle-title">Dark Mode</h4>
-                    <p class="toggle-description">Enable dark theme across all pages</p>
-                </div>
-                <label class="toggle-switch" for="darkModeToggle">
-                    <input type="checkbox" id="darkModeToggle" aria-label="Dark mode">
-                    <span class="toggle-slider"></span>
-                </label>
-            </div>
-        </div>
-    </div>
-    </div>
-
     <div class="settings-pane" id="settingsPane-backups" role="tabpanel" aria-labelledby="settingsTab-backups" tabindex="0" @if($activeTab !== 'backups') hidden @endif>
     {{-- Backups: made daily by "php artisan backup:run" (routes/console.php) and by Back Up Now (SettingController::backupNow). --}}
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Database Backups</h3>
-            <p class="card-subtitle">An encrypted backup is made every night at 1:00 AM and checked after it is written. The newest {{ config('backup.keep') }} are kept. Download one now and then and keep it somewhere other than the server.</p>
+            <div class="card-header-icon"><i class="fas fa-database" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Database Backups</h3>
+                <p class="card-subtitle">An encrypted backup is made every night at 1:00 AM and checked after it is written. The newest {{ config('backup.keep') }} are kept. Download one now and then and keep it somewhere other than the server.</p>
+            </div>
         </div>
         <div class="card-body">
             @if(session('backup_msg'))
@@ -323,7 +307,7 @@
                 <button type="submit" class="btn-area-add"><i class="fas fa-database" aria-hidden="true"></i> Back Up Now</button>
             </form>
             @if(empty($backups))
-                <p style="color:#475569;font-size:13px;">No backups yet.</p>
+                <p style="color:var(--text-soft);font-size:13px;">No backups yet.</p>
             @else
                 <div style="overflow-x:auto;position:relative;">
                     <table class="backup-table">

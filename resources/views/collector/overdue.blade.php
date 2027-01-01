@@ -31,7 +31,7 @@
                     @endif
                 </span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -39,7 +39,7 @@
                 <span class="stat-value">{{ number_format($total_overdue_records) }}</span>
                 <span class="stat-change negative"><i class="fas fa-list"></i> Total entries</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#a04a00,#8a3f00);"><i class="fas fa-file-invoice"></i></div>
+            <div class="stat-icon orange"><i class="fas fa-file-invoice"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -47,7 +47,7 @@
                 <span class="stat-value">{{ number_format($total_farmers_overdue) }}</span>
                 <span class="stat-change negative"><i class="fas fa-users"></i> Unique farmers</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#7d3c98,#6c3483);"><i class="fas fa-users"></i></div>
+            <div class="stat-icon purple"><i class="fas fa-users"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -55,7 +55,7 @@
                 <span class="stat-value">&#8369;{{ number_format($highest_overdue, 0) }}</span>
                 <span class="stat-change negative"><i class="fas fa-arrow-up"></i> Single record</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-icon red"><i class="fas fa-arrow-up"></i></div>
         </div>
     </div>
 
@@ -66,29 +66,9 @@
             <input type="text" id="searchInput" placeholder="Search receipt #, farmer..."
                 value="{{ $search }}" onkeyup="overdueApplyFilters()">
         </div>
-        <button class="btn-filter" onclick="overdueToggleEl('areaFilter')">
-            <i class="fas fa-map-marker-alt"></i> Area
-        </button>
-        <button class="btn-date-range" onclick="overdueToggleEl('dateFilter')">
-            <i class="fas fa-calendar-alt"></i> Date Range
-        </button>
-    </div>
-
-    <div id="areaFilter" style="display:none;margin-bottom:14px;">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_area==='' ? 'active':'' }}" onclick="overdueSetArea('')">All Areas</button>
-            @foreach($areas as $a)
-            <button class="filter-chip {{ $filter_area===$a ? 'active':'' }}" onclick="overdueSetArea(this.dataset.area)" data-area="{{ $a }}">{{ $a }}</button>
-            @endforeach
-        </div>
-    </div>
-
-    <div class="date-filter" id="dateFilter" style="display:none;">
-        <div class="date-filter-inner">
-            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" onchange="overdueApplyFilters()"></div>
-            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to }}" onchange="overdueApplyFilters()"></div>
-            <button class="btn-clear" onclick="overdueClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
-        </div>
+        @include('partials.filter-menu', ['name' => 'Area', 'icon' => 'fa-map-marker-alt', 'current' => $filter_area, 'pick' => 'overdueSetArea',
+            'options' => ['' => 'All Areas'] + $areas])
+        @include('partials.date-menu', ['from' => $filter_from, 'to' => $filter_to, 'onchange' => 'overdueApplyFilters'])
     </div>
 
     <!-- Table -->
@@ -108,24 +88,24 @@
                         <td><strong>{{ $r->receipt_no }}</strong></td>
                         <td>
                             {{ $r->farmer_name ?? $r->farmer_id }}
-                            <div style="font-size:12px;color:#566566;">{{ $r->farmer_id }}</div>
+                            <div style="font-size:12px;color:var(--text-soft);">{{ $r->farmer_id }}</div>
                         </td>
                         <td>{{ $r->irrigation_area ?? '—' }}</td>
                         <td>
-                            <span style="color:#b42a1d;font-weight:600;">{{ $r->contribution_date }}</span>
+                            <span style="color:var(--red-text);font-weight:600;">{{ $r->contribution_date }}</span>
                         </td>
-                        <td class="td-amount" style="color:#b42a1d;font-weight:700;">
+                        <td class="td-amount" style="color:var(--red-text);font-weight:700;">
                             &#8369;{{ number_format($r->amount, 2) }}
                         </td>
                         <td>{{ $r->farmer_contact ?? '—' }}</td>
                         <td>
                             <div class="action-group">
-                                <button class="btn-icon btn-icon-edit" title="Mark as Paid"
-                                    onclick='overdueOpenMarkPaid(@json($r))' style="color:#166534;">
+                                <button class="btn-icon btn-icon-pay" title="Mark as Paid" aria-label="Mark as paid"
+                                    onclick='overdueOpenMarkPaid(@json($r))'>
                                     <i class="fas fa-check-circle"></i>
                                 </button>
-                                <button class="btn-icon" title="Move to Pending"
-                                    onclick='overdueMarkPending({{ $r->id }})' style="color:#8a5300;">
+                                <button class="btn-icon btn-icon-pending" title="Move to Pending" aria-label="Move to pending"
+                                    onclick='overdueMarkPending({{ $r->id }})'>
                                     <i class="fas fa-clock"></i>
                                 </button>
                                 <button class="btn-icon btn-icon-delete" title="Void"
@@ -135,7 +115,7 @@
                     </tr>
                 @empty
                     <tr><td colspan="8" class="no-records">
-                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;color:#166534;">
+                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;color:var(--brand-text);">
                             <i class="fas fa-check-circle" style="font-size:32px;margin-bottom:8px;"></i>
                             No overdue accounts. Great job!
                         </div>
@@ -158,8 +138,8 @@
         @csrf
         <input type="hidden" name="id" id="mp_id">
         <div class="modal-body" style="padding:18px 22px;">
-            <p style="font-size:14px;color:#2c3e50;margin-bottom:14px;">
-                Mark receipt <strong id="mp_receipt" style="color:#166534;"></strong> as Paid?
+            <p style="font-size:14px;color:var(--text);margin-bottom:14px;">
+                Mark receipt <strong id="mp_receipt" style="color:var(--brand-text);"></strong> as Paid?
             </p>
             <div class="form-field">
                 <label class="form-label" for="mp_method"><i class="fas fa-credit-card"></i> Payment Method</label>

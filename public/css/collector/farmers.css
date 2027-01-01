@@ -6,18 +6,18 @@ Shared components are in base.css.
     display: flex;
     gap: 11px;
     padding: 12px 18px;
-    border-bottom: 1px solid #f0f7f2;
+    border-bottom: 1px solid var(--line);
     transition: background .15s;
     cursor: default;
-    background: #fff;
+    background: var(--surface);
 }
 
 .notif-item:hover {
-    background: var(--green-50);
+    background: var(--surface-2);
 }
 
 .notif-item.unread {
-    background: #f0fdf4;
+    background: var(--surface-2);
 }
 
 .notif-icon {
@@ -32,98 +32,83 @@ Shared components are in base.css.
 }
 
 .notif-icon.success {
-    background: var(--green-100);
-    color: var(--green-700);
+    background: var(--green-soft);
+    color: var(--brand-text);
 }
 
 .notif-icon.error {
-    background: #fff1f2;
-    color: #be123c;
+    background: var(--red-soft);
+    color: var(--red-text);
 }
 
 .notif-icon.info {
-    background: #eff6ff;
-    color: #2563eb;
+    background: var(--blue-soft);
+    color: var(--blue-text);
 }
 
 .notif-text {
     font-size: 12.5px;
-    color: #1a2e1a;
+    color: var(--text);
     line-height: 1.5;
 }
 
 .notif-time {
     font-size: 10.5px;
-    color: var(--green-700);
+    color: var(--brand-text);
     margin-top: 3px;
 }
 
+/* Tabs on the left, Register Farmer on the right */
 .tab-bar {
     display: flex;
-    gap: 6px;
-    margin-bottom: 0;
-    padding: 12px 14px 0;
+    align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
-    background: #e8f5e9;
-    border-radius: 12px 12px 0 0;
-    border: 2px solid #a5d6a7;
-    border-bottom: none;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.10);
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tab-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tab-bar > :last-child:not(.tab-group) {
+    margin-left: auto;
 }
 
 .tab-btn {
-    padding: 10px 22px;
-    border: 2px solid #a5d6a7;
-    border-bottom: 3px solid transparent;
-    background: #c8e6c9;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 800;
-    color: #1b5e20 !important;
-    margin-bottom: -2px;
-    transition: all .2s;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
     white-space: nowrap;
-    font-family: 'Inter', sans-serif;
-    border-radius: 8px 8px 0 0;
-    -webkit-text-fill-color: #1b5e20;
-}
-
-.tab-btn i {
-    color: #1b5e20 !important;
-    -webkit-text-fill-color: #1b5e20;
+    cursor: pointer;
+    transition: var(--transition);
 }
 
 .tab-btn:hover {
-    background: #a5d6a7;
-    border-color: #66bb6a;
-    border-bottom-color: transparent;
+    background: var(--green-soft);
+    color: var(--brand-text);
 }
 
 .tab-btn.active {
-    background: #ffffff;
-    border-color: #43a047;
-    border-bottom: 3px solid #2e7d32;
-    font-weight: 900;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, .10);
-}
-
-.tab-btn.active i {
-    color: #2e7d32 !important;
-    -webkit-text-fill-color: #2e7d32;
-}
-
-/* The table card sits directly under .tab-bar here, so it becomes a plain wrapper and
-.tab-content.active draws the card border instead */
-.tab-bar + .table-card {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    border-radius: 0;
-    overflow: visible;
-    margin-bottom: 0;
+    background: var(--green-700);
+    color: #fff;
 }
 
 .tab-content {
@@ -132,13 +117,6 @@ Shared components are in base.css.
 
 .tab-content.active {
     display: block;
-    background: #ffffff;
-    border: 2px solid #a5d6a7;
-    border-top: none;
-    border-radius: 0 0 12px 12px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
-    margin-bottom: 20px;
 }
 
 .pending-tab-badge {
@@ -175,12 +153,12 @@ Shared components are in base.css.
 .filter-card-title {
     font-size: 14px;
     font-weight: 700;
-    color: var(--green-800);
+    color: var(--brand-text);
 }
 
 .filter-card-subtitle {
     font-size: 12px;
-    color: #456849;
+    color: var(--text-soft);
 }
 
 .btn-clear-filter {
@@ -188,9 +166,9 @@ Shared components are in base.css.
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #fff;
-    border: 1px solid #d1e8d9;
-    color: #456849;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--text-soft);
     padding: 6px 13px;
     border-radius: var(--radius-md);
     font-size: 12px;
@@ -200,9 +178,9 @@ Shared components are in base.css.
 }
 
 .btn-clear-filter:hover {
-    background: #fff5f5;
-    border-color: #fca5a5;
-    color: #dc2626;
+    background: var(--red-soft);
+    border-color: var(--red-line);
+    color: var(--red-text);
 }
 
 .filter-form {
@@ -221,7 +199,7 @@ Shared components are in base.css.
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--green-700);
+    color: var(--brand-text);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
@@ -229,31 +207,31 @@ Shared components are in base.css.
 }
 
 .btn-link-sm:hover {
-    color: var(--green-800);
+    color: var(--brand-text);
 }
 
 .badge-inactive {
-    background: #fff1f2;
-    color: #be123c;
-    border: 1px solid #fecdd3;
+    background: var(--red-soft);
+    color: var(--red-text);
+    border: 1px solid var(--red-line);
 }
 
 .badge-crop {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    background: var(--blue-soft);
+    color: var(--blue-text);
+    border: 1px solid var(--blue-line);
     text-transform: none;
 }
 
 .badge-approved {
     background: rgba(22, 163, 74, .14);
-    color: #15803d;
+    color: var(--brand-text);
     border: 1px solid rgba(22, 163, 74, .4);
 }
 
 .badge-rejected {
     background: rgba(239, 68, 68, .12);
-    color: #dc2626;
+    color: var(--red-text);
     border: 1px solid rgba(239, 68, 68, .4);
 }
 
@@ -264,8 +242,8 @@ Shared components are in base.css.
 .modal-tab-bar {
     display: flex;
     gap: 0;
-    background: #f0fdf4;
-    border-bottom: 2px solid #d1e8d9;
+    background: var(--surface-2);
+    border-bottom: 2px solid var(--line-strong);
     flex-shrink: 0;
     overflow-x: auto;
 }
@@ -286,35 +264,35 @@ Shared components are in base.css.
     cursor: pointer;
     font-size: 13px;
     font-weight: 700;
-    color: #456849;
-    font-family: 'Inter', sans-serif;
+    color: var(--text-soft);
+    font-family: inherit;
     white-space: nowrap;
     transition: all 0.18s ease;
 }
 
 .modal-tab-btn i {
     font-size: 13px;
-    color: #456849;
+    color: var(--text-soft);
     transition: color 0.18s ease;
 }
 
 .modal-tab-btn:hover {
     background: rgba(34, 197, 94, 0.07);
-    color: #15803d;
+    color: var(--brand-text);
 }
 
 .modal-tab-btn:hover i {
-    color: #166534;
+    color: var(--brand-text);
 }
 
 .modal-tab-btn.active {
-    color: #15803d;
+    color: var(--brand-text);
     border-bottom-color: #16a34a;
-    background: #fff;
+    background: var(--surface);
 }
 
 .modal-tab-btn.active i {
-    color: #166534;
+    color: var(--brand-text);
 }
 
 .modal-tab-panel {
@@ -372,12 +350,12 @@ Shared components are in base.css.
     text-align: center;
     font-size: 14px;
     font-weight: 900;
-    color: var(--green-700);
+    color: var(--brand-text);
     letter-spacing: 1px;
     text-transform: uppercase;
     margin-bottom: 20px;
     padding-bottom: 14px;
-    border-bottom: 2px solid #e2f0e8;
+    border-bottom: 2px solid var(--line);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -392,7 +370,7 @@ Shared components are in base.css.
 .form-doc-title span {
     font-size: 12px;
     font-weight: 500;
-    color: #456849;
+    color: var(--text-soft);
     text-transform: none;
     letter-spacing: 0;
 }
@@ -400,11 +378,11 @@ Shared components are in base.css.
 .form-section-label {
     font-size: 11px;
     font-weight: 800;
-    color: var(--green-700);
+    color: var(--brand-text);
     text-transform: uppercase;
     letter-spacing: 1px;
     padding: 8px 0 7px;
-    border-bottom: 1.5px solid #e2f0e8;
+    border-bottom: 1.5px solid var(--line);
     margin-bottom: 14px;
     display: flex;
     align-items: center;
@@ -439,7 +417,7 @@ Shared components are in base.css.
 .form-select.input-error {
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.10) !important;
-    background: #fff5f5 !important;
+    background: var(--red-soft) !important;
 }
 
 .land-table-wrap {
@@ -450,7 +428,7 @@ Shared components are in base.css.
 .land-table-label {
     font-size: 11px;
     font-weight: 700;
-    color: #456849;
+    color: var(--text-soft);
     text-transform: uppercase;
     letter-spacing: .6px;
     margin-bottom: 7px;
@@ -471,73 +449,73 @@ Shared components are in base.css.
 }
 
 .land-table thead th {
-    background: var(--green-100);
-    color: var(--green-700);
+    background: var(--green-soft);
+    color: var(--brand-text);
     font-size: 10.5px;
     font-weight: 700;
     padding: 8px 9px;
     text-align: center;
-    border: 1px solid #d1e8d9;
+    border: 1px solid var(--line-strong);
     text-transform: uppercase;
     letter-spacing: .4px;
 }
 
 .land-table tbody td {
-    border: 1px solid #e2f0e8;
+    border: 1px solid var(--line);
     padding: 4px 5px;
-    background: #fff;
+    background: var(--surface);
 }
 
 .land-table tbody tr:hover td {
-    background: var(--green-50);
+    background: var(--surface-2);
 }
 
 .land-input {
-    background: var(--green-50);
-    border: 1px solid #d1e8d9;
-    color: #1a2e1a;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
     border-radius: 5px;
     padding: 5px 7px;
     font-size: 12px;
     width: 100%;
     outline: none;
     transition: var(--transition);
-    font-family: 'Inter', sans-serif;
+    font-family: inherit;
 }
 
 .land-input:focus {
     border-color: var(--green-500);
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.10);
 }
 
 .kasugtanan-preview {
-    background: var(--green-50);
-    border: 1.5px solid #d1e8d9;
+    background: var(--surface-2);
+    border: 1.5px solid var(--line-strong);
     border-radius: 12px;
     padding: 24px;
     font-size: 13px;
     line-height: 1.75;
-    color: #1a2e1a;
+    color: var(--text);
 }
 
 .kp-title {
     text-align: center;
     font-size: 14px;
     font-weight: 900;
-    color: var(--green-800);
+    color: var(--brand-text);
     letter-spacing: 1.5px;
     text-transform: uppercase;
     margin-bottom: 12px;
     padding-bottom: 12px;
-    border-bottom: 2px solid var(--green-200);
+    border-bottom: 2px solid var(--green-line-soft);
 }
 
 .kp-date-line {
     text-align: right;
     margin-bottom: 18px;
     font-size: 12px;
-    color: #456849;
+    color: var(--text-soft);
 }
 
 .kp-date-line span {
@@ -546,37 +524,37 @@ Shared components are in base.css.
     min-width: 160px;
     padding-bottom: 2px;
     font-weight: 600;
-    color: #1a2e1a;
+    color: var(--text);
 }
 
 .kp-date-line small {
     display: block;
     font-size: 10px;
-    color: #456849;
+    color: var(--text-soft);
     margin-top: 2px;
 }
 
 .kp-to {
     font-weight: 700;
-    color: #1a2e1a;
+    color: var(--text);
     margin-bottom: 4px;
 }
 
 .kp-ia-name {
     font-weight: 800;
-    color: var(--green-700);
+    color: var(--brand-text);
     font-size: 14px;
     margin-bottom: 2px;
 }
 
 .kp-ia-loc {
-    color: #456849;
+    color: var(--text-soft);
     font-size: 12px;
     margin-bottom: 18px;
 }
 
 .kp-body {
-    color: #374537;
+    color: var(--text);
     font-size: 12.5px;
 }
 
@@ -610,12 +588,12 @@ Shared components are in base.css.
 
 .kp-sig-label {
     font-size: 11px;
-    color: #456849;
+    color: var(--text-soft);
 }
 
 .kp-sig-name {
     font-weight: 700;
-    color: #1a2e1a;
+    color: var(--text);
     font-size: 13px;
     margin-top: 2px;
 }
@@ -626,7 +604,7 @@ Shared components are in base.css.
 
 .kp-witnesses p {
     font-size: 12px;
-    color: #456849;
+    color: var(--text-soft);
     font-style: italic;
     margin-bottom: 30px;
 }
@@ -641,13 +619,13 @@ Shared components are in base.css.
     align-items: center;
     gap: 16px;
     padding: 16px 0;
-    border-bottom: 1.5px solid #e2f0e8;
+    border-bottom: 1.5px solid var(--line);
     margin-bottom: 16px;
 }
 
 .profile-id {
     font-size: 13px;
-    color: #456849;
+    color: var(--text-soft);
     margin-top: 2px;
 }
 
@@ -658,22 +636,22 @@ Shared components are in base.css.
 }
 
 .profile-row {
-    background: var(--green-50);
-    border: 1px solid #e2f0e8;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
     padding: 10px 12px;
     transition: var(--transition);
 }
 
 .profile-row:hover {
-    background: var(--green-100);
-    border-color: var(--green-300);
+    background: var(--green-soft);
+    border-color: var(--green-line);
 }
 
 .profile-row-label {
     font-size: 10px;
     font-weight: 700;
-    color: #456849;
+    color: var(--text-soft);
     text-transform: uppercase;
     letter-spacing: .5px;
     margin-bottom: 3px;
@@ -689,18 +667,18 @@ Shared components are in base.css.
 .profile-row-value {
     font-size: 13px;
     font-weight: 600;
-    color: #1a2e1a;
+    color: var(--text);
     word-break: break-word;
 }
 
 .profile-notes {
     margin-top: 12px;
-    background: var(--green-50);
-    border: 1px solid #d1e8d9;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-md);
     padding: 11px 13px;
     font-size: 13px;
-    color: #374537;
+    color: var(--text);
     display: flex;
     align-items: flex-start;
     gap: 10px;
@@ -716,29 +694,29 @@ Shared components are in base.css.
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    background: #fff5f5;
-    border: 1.5px solid #fecaca;
+    background: var(--red-soft);
+    border: 1.5px solid var(--red-line);
     border-radius: 10px;
     padding: 16px;
 }
 
 .delete-warning > i {
     font-size: 22px;
-    color: #dc2626;
+    color: var(--red-text);
     flex-shrink: 0;
     margin-top: 2px;
 }
 
 .delete-warning strong {
     display: block;
-    color: #1a2e1a;
+    color: var(--text);
     font-size: 14px;
     margin-bottom: 4px;
 }
 
 .delete-warning p {
     font-size: 13px;
-    color: #4b5563;
+    color: var(--text-soft);
     line-height: 1.55;
     margin-top: 5px;
 }
@@ -746,7 +724,6 @@ Shared components are in base.css.
 .tab-badge {
     background: #b42a1d;
     color: #fff;
-    -webkit-text-fill-color: #fff;
     font-size: 11.5px;
     font-weight: 800;
     border-radius: 10px;
@@ -788,32 +765,10 @@ Shared components are in base.css.
         grid-column: span 1;
     }
 
-    .tab-bar {
-        border-radius: 10px 10px 0 0;
-        padding: 10px 10px 0;
-        gap: 4px;
-    }
-
-    .tab-btn {
-        padding: 8px 14px;
-        font-size: 12px;
-    }
-
-    .tab-content.active {
-        padding: 14px;
-    }
-
     .modal-tab-btn {
         padding: 10px 14px;
         font-size: 12px;
     }
-}
-
-/* Focus ring for the tab bar and Register Farmer button */
-.tab-btn:focus-visible,
-.btn-register-top:focus-visible {
-    outline: 2px solid #2ecc71;
-    outline-offset: 2px;
 }
 
 /* Farmers page: action buttons, status badge and toolbar */
@@ -821,10 +776,10 @@ Shared components are in base.css.
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px;
     flex-wrap: wrap;
-    padding: 16px;
-    border-bottom: 1px solid #e2f0e8;
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
 }
 
 .action-buttons {
@@ -849,7 +804,7 @@ Shared components are in base.css.
 
 .btn-view {
     background: rgba(52, 152, 219, 0.10);
-    color: #1f5f8b;
+    color: var(--blue-text);
 }
 
 .btn-view:hover {
@@ -859,7 +814,7 @@ Shared components are in base.css.
 
 .btn-deactivate {
     background: rgba(230, 126, 34, 0.10);
-    color: #9c4a07;
+    color: var(--orange-text);
 }
 
 .btn-deactivate:hover {
@@ -869,7 +824,7 @@ Shared components are in base.css.
 
 .btn-activate {
     background: rgba(46, 204, 113, 0.10);
-    color: #166534;
+    color: var(--brand-text);
 }
 
 .btn-activate:hover {
@@ -889,12 +844,12 @@ Shared components are in base.css.
 
 .farmers-section .status-badge.active {
     background: rgba(46, 204, 113, 0.12);
-    color: #166534;
+    color: var(--brand-text);
 }
 
 .farmers-section .status-badge.inactive {
     background: rgba(149, 165, 166, 0.15);
-    color: #566566;
+    color: var(--text-soft);
 }
 
 @media (max-width: 768px) {
@@ -902,40 +857,8 @@ Shared components are in base.css.
         flex-direction: column;
         align-items: stretch;
     }
-}
 
-/* Pushes the Register Farmer button to the right end of the tab bar */
-.tab-bar {
-    justify-content: space-between;
-}
-
-/* Tab group and Register Farmer button */
-.tab-group {
-    display: inline-flex;
-    gap: 6px;
-}
-
-.btn-register-top {
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    background: linear-gradient(135deg, #15803d, #166534);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    box-shadow: 0 4px 14px rgba(46, 204, 113, 0.35);
-    transition: transform 0.2s, box-shadow 0.2s;
-    white-space: nowrap;
-    outline: none;
-}
-
-.btn-register-top:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(46, 204, 113, 0.45);
+    .table-toolbar .search-box {
+        flex: none;
+    }
 }

@@ -27,8 +27,8 @@ The **Kinaray-a** button at the top switches the page language.
 ### Register as a member
 
 1. Click **Register** at the top of the homepage, or open the registration page directly (`/farmer/register`, a link BFIA can share).
-2. Step 1: fill in your details. Fields marked with **\*** are required. Choose your Irrigation Area; its name fills in the association's name in the application, which you can change. You can type your name on the signature line, or leave it blank and sign the printed copy. The recommendation and board meeting blanks are optional.
-3. Click **Next**. Anything required that is still empty is marked in red. Read the membership agreement (*Kasugtanan sa Pagpamiembro*). The phone's **Back** button (or **Back** on the page) returns to step 1.
+2. Step 1: fill in your details. Fields marked with **\*** are required. Choose your Irrigation Area; its name fills in the association's name in the application, which you can change. You can type your name on the signature line, or leave it blank and sign the printed copy. The recommendation and board meeting blanks are optional. In the land table, the size that can't be irrigated is worked out from the other two sizes.
+3. Click **Next**. Anything required that is still empty is marked in red. Read the membership agreement (*Kasugtanan sa Pagpamiembro*) and fill in its blanks; the name, address and association come from step 1, and changing them here changes step 1 too. Signatures can be typed, or left blank and signed on the printed copy. The phone's **Back** button (or **Back** on the page) returns to step 1.
 4. Read the **Privacy Notice** (link in the box) and tick **I have read the Privacy Notice and agree**. You cannot submit without it.
 5. Click **Submit Registration**. Click only once; the button locks while it sends. A thank-you message confirms it was sent.
 
@@ -63,12 +63,9 @@ Shows today's and this month's collections, recent payments and quick links.
 
 ![Collector dashboard](screenshots/collector-dashboard.jpg)
 
-### Search
+### Top bar
 
-Click the **magnifying glass** at the top (or press **/**) and type at least 2 letters of a farmer's name, a Farmer ID (`F012`) or a receipt number (`C015`).
-* Click a farmer to see their payments, or **Record** to open the payment form with that farmer already picked.
-* Click a receipt to open it in Contributions.
-* Use the arrow keys to move through the results, Enter to open one, and Esc to close.
+The **moon** button switches to dark mode, and the **sun** button switches back to light. Your choice is remembered in that browser.
 
 The **bell** shows notifications, for example when a registration you submitted is approved or rejected. Click a notification to open it. Use **Mark all read** or **Delete all** to clear them.
 
@@ -120,7 +117,7 @@ Every page works on a phone. Tap the **☰** button to open the menu.
 ## Keyboard use
 
 * **Tab** moves between links, buttons and fields. The first Tab shows **Skip to main content**. (In Safari, turn on *Settings → Advanced → Press Tab to highlight each item*.)
-* **Enter** opens the dashboard cards, the notification bell and search results.
+* **Enter** opens the dashboard cards and the notification bell, and switches between light and dark.
 * **Esc** closes any pop-up window.
 
 ## Getting help

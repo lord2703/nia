@@ -9,7 +9,7 @@
         var el = e.target;
 
         // Enter/Space on a clickable <div>/<span> marked role="button" or role="link" (dashboard cards,
-        // notification bell, search results) works like a click, as it does on a real button.
+        // account menu) works like a click, as it does on a real button.
         if ((e.key === 'Enter' || e.key === ' ') && el.matches && el.matches('[role="button"], [role="link"]')
             && el.tagName !== 'BUTTON' && el.tagName !== 'A' && el.tagName !== 'INPUT') {
             e.preventDefault();

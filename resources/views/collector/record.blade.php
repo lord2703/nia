@@ -34,23 +34,15 @@
     style="display:none;">
 </div>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;">
-    <div></div>
-    <a href="{{ route('collector.contributions.index') }}" class="btn-plain-link"
-       style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#fff;border:1.5px solid #d1e8d9;color:#456849;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;">
-        <i class="fas fa-list"></i> View All Contributions
-    </a>
-</div>
-
 <div class="record-layout">
 
     {{-- ── FORM CARD ── --}}
     <div class="form-card">
-        <div class="form-card-header">
-            <div class="form-card-icon"><i class="fas fa-plus"></i></div>
+        <div class="card-header">
+            <div class="card-header-icon"><i class="fas fa-plus"></i></div>
             <div>
-                <div class="form-card-title">New Contribution Record</div>
-                <div class="form-card-subtitle">Fill in the details below to record a payment</div>
+                <div class="card-title">New Contribution Record</div>
+                <div class="card-subtitle">Fill in the details below to record a payment</div>
             </div>
         </div>
 
@@ -89,8 +81,7 @@
                         <i class="fas fa-user"></i> Farmer
                     </label>
 
-                    {{-- ?farmer_id= comes from the topbar search ("Record payment" on a farmer result). --}}
-                    @php $oldFarmer = $farmers->firstWhere('farmer_id', old('farmer_id', request()->query('farmer_id'))); @endphp
+                    @php $oldFarmer = $farmers->firstWhere('farmer_id', old('farmer_id')); @endphp
                     <input type="hidden" id="farmer_id" name="farmer_id" value="{{ $oldFarmer?->farmer_id }}">
 
                     <div style="position:relative;">
@@ -103,10 +94,10 @@
                             oninput="collFilterFarmer(this.value)"
                             onfocus="collOpenFarmerDd()"
                             onkeydown="collFarmerKeydown(event)">
-                        <i class="fas fa-search" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#5b6676;pointer-events:none;font-size:13px;"></i>
+                        <i class="fas fa-search" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-soft);pointer-events:none;font-size:13px;"></i>
 
                         <div id="collFarmerDd"
-                             style="display:none;position:absolute;top:100%;left:0;margin-top:2px;z-index:999;width:100%;background:#fff;border:1.5px solid #d1e8d9;border-radius:8px;max-height:200px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.12);">
+                             style="display:none;position:absolute;top:100%;left:0;margin-top:2px;z-index:999;width:100%;background:var(--surface);border:1.5px solid var(--line-strong);border-radius:8px;max-height:200px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.12);">
                         </div>
                     </div>
 
@@ -136,7 +127,7 @@
                     <div class="form-group">
                         <label class="form-label required" for="status">
                             <i class="fas fa-info-circle"></i> Status
-                            <span id="statusAutoHint" style="font-weight:600;color:#5b6676;text-transform:none;letter-spacing:0;">(auto-set from date)</span>
+                            <span id="statusAutoHint" style="font-weight:600;color:var(--text-soft);text-transform:none;letter-spacing:0;">(auto-set from date)</span>
                         </label>
                         <select name="status" id="status" class="form-input" required onchange="markStatusOverridden(); updatePreview()">
                             <option value="Paid"    {{ old('status','Paid')==='Paid'    ? 'selected' : '' }}>Paid</option>
@@ -171,7 +162,7 @@
                 </div>
 
                 {{-- Remarks --}}
-                <div class="form-group">
+                <div class="form-group remarks-group">
                     <label class="form-label" for="remarks">
                         <i class="fas fa-sticky-note"></i> Remarks
                     </label>
@@ -180,14 +171,14 @@
                 </div>
 
                 {{-- GCash QR uploaded on the admin Settings page; shown by updatePreview() when GCash is selected. --}}
-                <div id="gcashQrWrap" style="display:none;margin-bottom:12px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;text-align:center;">
-                    <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;margin-bottom:8px;">
+                <div id="gcashQrWrap" style="display:none;margin-bottom:12px;padding:14px;background:var(--surface-2);border:1px solid var(--green-line-soft);border-radius:10px;text-align:center;">
+                    <div style="font-size:11px;font-weight:700;color:var(--brand-text);text-transform:uppercase;margin-bottom:8px;">
                         <i class="fas fa-qrcode"></i> Scan to Pay via GCash
                     </div>
                     @if(!empty($gcash_qr_image))
-                        <img src="{{ $gcash_qr_image }}" alt="GCash QR" style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:8px;padding:6px;border:1px solid #d1e8d9;">
+                        <img src="{{ $gcash_qr_image }}" alt="GCash QR" style="width:140px;height:140px;object-fit:contain;background:var(--surface);border-radius:8px;padding:6px;border:1px solid var(--line-strong);">
                     @else
-                        <div style="font-size:12px;color:#5b6676;padding:10px;">No GCash QR code has been uploaded yet. Ask an admin to add one in Settings.</div>
+                        <div style="font-size:12px;color:var(--text-soft);padding:10px;">No GCash QR code has been uploaded yet. Ask an admin to add one in Settings.</div>
                     @endif
                 </div>
 
@@ -204,21 +195,23 @@
         </form>
     </div>{{-- /form-card --}}
 
-    {{-- ── SIDE PANEL ── --}}
-    <div class="side-panel">
-
-        {{-- Receipt Preview --}}
-        <div class="preview-card">
-            <div class="preview-card-header">
-                <i class="fas fa-eye"></i> Receipt Preview
+    {{-- ── RECEIPT PREVIEW ── --}}
+    <div class="preview-card">
+        <div class="card-header">
+            <div class="card-header-icon"><i class="fas fa-eye"></i></div>
+            <div>
+                <div class="card-title">Receipt Preview</div>
+                <div class="card-subtitle">Updates as you type</div>
             </div>
+        </div>
+        <div class="preview-body">
             <div class="receipt-preview">
                 <div class="rp-header">
                     <i class="fas fa-water rp-icon"></i>
                     <div class="rp-title">BFIA PORTAL</div>
                     <div class="rp-sub">Barbaza Farmers Irrigators Association</div>
                     <div class="rp-receipt-no" id="rv_receipt">{{ $next_receipt }}</div>
-                    <div style="font-size:10px;color:#5b6676;margin-top:2px;letter-spacing:1px;" id="rv_invoice">Invoice No. {{ $next_invoice }}</div>
+                    <div style="font-size:10px;color:var(--text-soft);margin-top:2px;letter-spacing:1px;" id="rv_invoice">Invoice No. {{ $next_invoice }}</div>
                 </div>
                 <div class="rp-body">
                     <div class="rp-row"><span class="rp-label">Farmer</span><span class="rp-val" id="rv_farmer">—</span></div>
@@ -236,58 +229,7 @@
                 </div>
             </div>
         </div>
-
-        {{-- Summary --}}
-        <div class="summary-card">
-            <div class="summary-header">
-                <i class="fas fa-chart-bar"></i> Today's Summary
-            </div>
-            <ul class="summary-list">
-                <li>
-                    <i class="fas fa-file-invoice" style="color:#166534;"></i>
-                    <span><strong>{{ $today_count }}</strong> payment(s) recorded today</span>
-                </li>
-                <li>
-                    <i class="fas fa-coins" style="color:#166534;"></i>
-                    <span><strong>&#8369;{{ number_format($today_amount, 2) }}</strong> collected today</span>
-                </li>
-                <li>
-                    <i class="fas fa-hourglass-half" style="color:#8a5300;"></i>
-                    <span><strong>{{ $pending_count }}</strong> pending payment(s) awaiting collection</span>
-                </li>
-                <li>
-                    <i class="fas fa-exclamation-circle" style="color:#dc2626;"></i>
-                    <span><strong>{{ $overdue_count }}</strong> overdue account(s) need follow-up</span>
-                </li>
-            </ul>
-        </div>
-
-        {{-- Tips --}}
-        <div class="tips-card">
-            <div class="tips-header">
-                <i class="fas fa-lightbulb"></i> Recording Tips
-            </div>
-            <ul class="tips-list">
-                <li>
-                    <i class="fas fa-check-circle"></i>
-                    <span>Always verify the <strong>Farmer ID</strong> before saving.</span>
-                </li>
-                <li>
-                    <i class="fas fa-check-circle"></i>
-                    <span>Select the correct <strong>Cropping Season</strong> for accurate reporting.</span>
-                </li>
-                <li>
-                    <i class="fas fa-check-circle"></i>
-                    <span>Use <strong>Cash</strong> or <strong>GCash</strong> for the payment method when applicable.</span>
-                </li>
-                <li>
-                    <i class="fas fa-check-circle"></i>
-                    <span>Receipt numbers are auto-generated — do not change unless needed.</span>
-                </li>
-            </ul>
-        </div>
-
-    </div>{{-- /side-panel --}}
+    </div>
 
 </div>{{-- /record-layout --}}
 

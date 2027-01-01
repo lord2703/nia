@@ -5,7 +5,7 @@ Contribution record management system for the Barbaza Farmers Irrigators Associa
 ## What it does
 
 - **Public homepage** (`/`): farmers look up their contribution status (by name or Farmer ID, or in private mode by Farmer ID plus the last 4 contact digits) and submit a membership registration with privacy consent. No login. The Privacy Notice and Terms of Use are at `/privacy`.
-- **Admin** (`/admin`): dashboard, farmers and registration approvals, CSV import of old records, contributions (mistakes are voided with a reason, never deleted), reports (PDF/CSV), audit trail, users, settings, encrypted database backups and personal data records for privacy requests.
+- **Admin** (`/admin`): dashboard, farmers and registration approvals, CSV import of old records, contributions (mistakes are voided with a reason, never deleted), reports (PDF/CSV), audit trail, users, settings and encrypted database backups.
 - **Collector** (`/collector`): record payments, update payment status, overdue follow-up, receipts and farmer registrations for admin review.
 
 Staff sign in at `/login`. **Forgot password?** emails a reset link.
@@ -52,7 +52,7 @@ Defined in `routes/console.php` (times are Philippine time):
 | `reminders:overdue`         | Mondays 08:00        | Emails farmers who have overdue contributions (Settings → Payment Reminders) |
 | `backup:run`                | Daily 01:00 (`--email` on Sundays) | Encrypted, verified database backup; keeps the newest `BACKUP_KEEP`. On Sundays it also emails the file to admins if Settings → Email Weekly Backup is on. See [docs/backup-and-recovery.md](docs/backup-and-recovery.md). |
 
-Keep `php artisan schedule:work` running, or add a cron entry for `php artisan schedule:run` every minute. On Railway, `nixpacks.toml` starts the scheduler next to the web server.
+Keep `php artisan schedule:work` running, or add a cron entry for `php artisan schedule:run` every minute. On Railway, `start-container.sh` starts the scheduler next to the web server when `RUN_SCHEDULER=true`.
 
 Each command can be run by hand, e.g. `php artisan reports:auto-generate --force`.
 
@@ -64,15 +64,17 @@ Set the `MAIL_*` values in `.env`. On hosts that block SMTP ports, set `MAIL_MAI
 
 Work through [docs/go-live-checklist.md](docs/go-live-checklist.md) on deployment day. It covers the accounts, region, database user, environment, live-site checks and sign-offs.
 
-`nixpacks.toml` builds and starts the app on Railway (or any Nixpacks host). It installs dependencies, runs the migrations, caches the config, routes and views, then starts the web server and the scheduler together.
+Railway builds the app with Railpack, which detects Laravel, reads the PHP version from `composer.json` and serves `public/` with FrankenPHP. `start-container.sh` then runs the migrations, caches the config, routes and views, and starts the web server (and the scheduler when `RUN_SCHEDULER=true`).
+
+**Railway's Free plan is for demos only.** Services sleep when idle, there is one volume (used by MySQL, so uploads and backups saved on the app are lost on every redeploy) and the scheduled jobs should stay off. Use a paid plan for real records.
 
 1. Create a MySQL database on the host (an Asia region such as Singapore, on the private network, with its own database user rather than `root`) and a new service from this repository.
-2. Set the environment variables below on the service. The build caches the config, so redeploy after changing any of them.
+2. Set the environment variables below on the service before the first deploy (`DB_CONNECTION` decides which database driver is installed). The config is cached at start, so redeploy after changing any of them.
 3. Attach a volume at `/app/storage/app` so generated reports and uploaded files survive redeploys.
 4. Deploy, then sign in with the seeded admin account (run `php artisan db:seed --force` once if the database is empty) and change every default password.
 5. Add a custom domain if needed. The host provides HTTPS. The app trusts the host's proxy and sends secure cookies when `APP_ENV=production`.
 
-On shared hosting or a VPS, point the web root at `public/` and run the same commands as `[phases.build]` in `nixpacks.toml`. Then add the scheduler cron entry from "Scheduled jobs" above.
+On shared hosting or a VPS, point the web root at `public/` and run `composer install --no-dev --optimize-autoloader`, then the four `php artisan` setup commands at the top of `start-container.sh`. Then add the scheduler cron entry from "Scheduled jobs" above.
 
 **The web root must be `public/`, never the project folder.** Otherwise `.env` (keys and passwords), `.git` and the logs could be downloaded. The root `.htaccess` sends every request into `public/` as a safety net on Apache. With Laragon, open *Menu → Apache → sites-enabled → auto.nia.test.conf* and set both `DocumentRoot` and `<Directory>` to `C:/laragon/www/nia/public`, or delete the file and let Laragon recreate it now that `public/` exists.
 
@@ -84,6 +86,7 @@ On shared hosting or a VPS, point the web root at `public/` and run the same com
 | `APP_DEBUG` | `false` (this hides error details from visitors) |
 | `APP_KEY` | Output of `php artisan key:generate --show`. Keep it secret and never change it after go-live. |
 | `APP_URL` | The public address, e.g. `https://bfia.example.com` |
+| `DB_CONNECTION` | `mysql` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | From the host's MySQL service |
 | `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | `brevo` on Railway (SMTP is blocked), or `smtp` with the `MAIL_*` settings |
 | `BREVO_API_KEY` | Brevo API key when `MAIL_MAILER=brevo`. Create it with sending permission only. |
@@ -91,7 +94,8 @@ On shared hosting or a VPS, point the web root at `public/` and run the same com
 | `BACKUP_KEEP` | How many nightly backups to keep (default `14`) |
 | `ERROR_ALERT_EMAIL` | Maintainer's email for unexpected-error alerts (blank = no alerts) |
 | `LOG_LEVEL` | `error` (or `warning`) |
-| `PHP_CLI_SERVER_WORKERS` | `4`. Already set in `nixpacks.toml`. |
+| `COMPOSER_NO_DEV` | `1` (Railway: leaves out the development packages) |
+| `RUN_SCHEDULER` | `true` to run the scheduled jobs on Railway. Leave it out on the Free plan. |
 
 Logs are written to `storage/logs/laravel-YYYY-MM-DD.log` and kept for 14 days. The scheduler writes to `storage/logs/scheduler.log`. `/up` returns 200 while the app is running, so you can use it for uptime checks.
 

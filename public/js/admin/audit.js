@@ -1,5 +1,5 @@
 // Admin Audit Trail page.
-var activeModule = 'all';
+var activeModule = '';
 
 // Delete/export URLs and the CSRF token come from #auditPageData inside the page content,
 // so they are re-read after every navigate.js swap.
@@ -13,21 +13,8 @@ function initAuditPageData() {
 initAuditPageData();
 document.addEventListener('page:loaded', initAuditPageData);
 
-function auditToggleEl(id) {
-    var el = document.getElementById(id);
-    if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
-}
-
-function setModule(mod, btn) {
+function setModule(mod) {
     activeModule = mod;
-    document.querySelectorAll('#moduleFilterWrap .filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    btn.classList.add('active');
-    auditApplyFilters();
-}
-
-function auditClearDateFilter() {
-    document.getElementById('dateFrom').value = '';
-    document.getElementById('dateTo').value = '';
     auditApplyFilters();
 }
 
@@ -41,7 +28,7 @@ function auditApplyFilters() {
     document.querySelectorAll('#auditTable tbody tr[data-id]').forEach(function (row) {
         var rowDate = (row.dataset.timestamp || '').split(' ')[0];
         var show = (!search || row.textContent.toUpperCase().includes(search))
-            && (activeModule === 'all' || row.dataset.module === activeModule)
+            && (!activeModule || row.dataset.module === activeModule)
             && (!dateFrom || rowDate >= dateFrom)
             && (!dateTo || rowDate <= dateTo);
         row.style.display = show ? '' : 'none';
@@ -136,14 +123,13 @@ function auditPartialUpdate(url) {
             window.history.pushState({ url: url.toString() }, '', url.toString());
 
             // The client-side search/date/module filters are reset for the new rows.
-            activeModule = 'all';
+            activeModule = '';
             ['searchInput', 'dateFrom', 'dateTo'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.value = '';
             });
-            document.querySelectorAll('#moduleFilterWrap .filter-chip').forEach(function (c, i) {
-                c.classList.toggle('active', i === 0);
-            });
+            FilterMenu.choose(document.querySelector('[data-filter-menu][data-name="Module"]'), '');
+            FilterMenu.sync();
             updateDeleteSelected();
         })
         .catch(function () {

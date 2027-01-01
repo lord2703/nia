@@ -19,7 +19,7 @@
 
     // Moves the big logo onto the small one in the sidebar. False on phones, where the sidebar is off screen.
     function flyLogo(mark) {
-        var target = document.querySelector('.sidebar .logo-container') || document.querySelector('.sidebar-logo');
+        var target = document.querySelector('.sidebar-logo');
         if (!target || reducedMotion) return false;
         var to = target.getBoundingClientRect();
         if (to.right <= 0) return false;

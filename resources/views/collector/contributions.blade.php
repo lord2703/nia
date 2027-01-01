@@ -11,17 +11,6 @@
 @endif
 
 <section class="contributions-section">
-    <div class="section-header" style="justify-content:flex-end;">
-        <div style="display:flex;gap:10px;">
-            <a href="{{ route('collector.record.index') }}" class="btn-add-contribution">
-                <i class="fas fa-plus"></i> Record Payment
-            </a>
-            <a data-live-results href="{{ route('collector.contributions.export', request()->query()) }}" class="btn-export">
-                <i class="fas fa-download"></i> Export
-            </a>
-        </div>
-    </div>
-
     <!-- Stats -->
     <div class="stats-grid">
         <div class="stat-card">
@@ -30,7 +19,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_paid, 0) }}</span>
                 <span class="stat-change positive"><i class="fas fa-check-circle"></i> Paid</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#15803d,#166534);"><i class="fas fa-coins"></i></div>
+            <div class="stat-icon green"><i class="fas fa-coins"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -38,7 +27,7 @@
                 <span class="stat-value">{{ number_format($total_records) }}</span>
                 <span class="stat-change"><i class="fas fa-list"></i> All entries</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#1f5f8b,#174a6e);"><i class="fas fa-database"></i></div>
+            <div class="stat-icon blue"><i class="fas fa-database"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -46,7 +35,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_pending, 0) }}</span>
                 <span class="stat-change warning"><i class="fas fa-hourglass-half"></i> {{ $pending_count }} {{ Str::plural('record', $pending_count) }}</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#a04a00,#8a3f00);"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-icon orange"><i class="fas fa-hourglass-half"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -54,7 +43,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_overdue, 0) }}</span>
                 <span class="stat-change negative"><i class="fas fa-exclamation-circle"></i> {{ $overdue_count }} {{ Str::plural('record', $overdue_count) }}</span>
             </div>
-            <div class="stat-icon" style="background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
         </div>
     </div>
 
@@ -65,42 +54,18 @@
             <input type="text" id="searchInput" placeholder="Receipt #, farmer name..."
                 value="{{ $search }}" aria-label="Search contributions" autocomplete="off" data-live-search="search">
         </div>
-        <button class="btn-filter" onclick="collContribToggleEl('statusFilter')">
-            <i class="fas fa-filter"></i> Status
-        </button>
-        <button class="btn-filter" onclick="collContribToggleEl('seasonFilter')">
-            <i class="fas fa-seedling"></i> Season
-        </button>
-        <button class="btn-date-range" onclick="collContribToggleEl('dateFilter')">
-            <i class="fas fa-calendar-alt"></i> Date Range
-        </button>
-    </div>
-
-    <div id="statusFilter" style="display:none;margin-bottom:14px;">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_status === '' ? 'active' : '' }}" onclick="collContribSetStatus('all',this)">All</button>
-            <button class="filter-chip {{ $filter_status === 'Paid' ? 'active' : '' }}" onclick="collContribSetStatus('Paid',this)">Paid</button>
-            <button class="filter-chip {{ $filter_status === 'Pending' ? 'active' : '' }}" onclick="collContribSetStatus('Pending',this)">Pending</button>
-            <button class="filter-chip {{ $filter_status === 'Overdue' ? 'active' : '' }}" onclick="collContribSetStatus('Overdue',this)">Overdue</button>
-        </div>
-    </div>
-
-    <div id="seasonFilter" style="display:none;margin-bottom:14px;">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="filter-chip {{ $filter_season === '' ? 'active' : '' }}"
-                onclick="collContribSetSeason('',this)">All Seasons</button>
-            @foreach($seasons as $s)
-            <button class="filter-chip {{ $filter_season === $s ? 'active' : '' }}"
-                onclick="collContribSetSeason('{{ $s }}',this)">{{ $s }}</button>
-            @endforeach
-        </div>
-    </div>
-
-    <div class="date-filter" id="dateFilter" style="display:none;">
-        <div class="date-filter-inner">
-            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from }}" data-live-search="from"></div>
-            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to }}" data-live-search="to"></div>
-            <button class="btn-clear" onclick="collContribClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
+        @include('partials.filter-menu', ['name' => 'Status', 'icon' => 'fa-filter', 'current' => $filter_status, 'pick' => 'collContribSetStatus',
+            'options' => ['' => 'All', 'Paid' => 'Paid', 'Pending' => 'Pending', 'Overdue' => 'Overdue']])
+        @include('partials.filter-menu', ['name' => 'Season', 'icon' => 'fa-seedling', 'current' => $filter_season, 'pick' => 'collContribSetSeason',
+            'options' => ['' => 'All Seasons'] + array_combine($seasons, $seasons)])
+        @include('partials.date-menu', ['from' => $filter_from, 'to' => $filter_to])
+        <div class="toolbar-actions">
+            <a data-live-results href="{{ route('collector.contributions.export', request()->query()) }}" class="btn-secondary">
+                <i class="fas fa-download"></i> Export
+            </a>
+            <a href="{{ route('collector.record.index') }}" class="btn-primary">
+                <i class="fas fa-plus"></i> Record Payment
+            </a>
         </div>
     </div>
 
@@ -122,15 +87,15 @@
                         <td><strong>{{ $c->receipt_no }}</strong></td>
                         <td>
                             {{ $c->farmer_name ?? $c->farmer_id }}
-                            <div style="font-size:12px;color:#566566;">{{ $c->farmer_id }}</div>
+                            <div style="font-size:12px;color:var(--text-soft);">{{ $c->farmer_id }}</div>
                         </td>
                         <td>
                             @if($c->cropping_season)
-                                <span style="font-size:12px;background:rgba(46,204,113,.12);color:#166534;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap;">
+                                <span style="font-size:12px;background:rgba(46,204,113,.12);color:var(--brand-text);padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap;">
                                     {{ $c->cropping_season }}
                                 </span>
                             @else
-                                <span style="color:#5b6676;">—</span>
+                                <span style="color:var(--text-soft);">—</span>
                             @endif
                         </td>
                         <td>{{ $c->contribution_date }}</td>
@@ -202,8 +167,8 @@
         @csrf
         <input type="hidden" name="id" id="us_id">
         <div class="modal-body" style="padding:18px 22px;">
-            <p style="color:#456849;margin-bottom:14px;font-size:13px;">
-                Receipt: <strong id="us_receipt" style="color:#1a2e1a;"></strong>
+            <p style="color:var(--text-soft);margin-bottom:14px;font-size:13px;">
+                Receipt: <strong id="us_receipt" style="color:var(--text);"></strong>
             </p>
             <div class="form-field">
                 <label class="form-label" for="us_status"><i class="fas fa-toggle-on"></i> New Status</label>

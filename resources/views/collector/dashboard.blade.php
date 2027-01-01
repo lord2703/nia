@@ -133,8 +133,8 @@
         @csrf
         <input type="hidden" name="id" id="us_id">
         <div class="modal-body">
-            <p style="color:#456849;margin-bottom:14px;font-size:13px;">
-                Receipt: <strong id="us_receipt" style="color:#1a2e1a;"></strong>
+            <p style="color:var(--text-soft);margin-bottom:14px;font-size:13px;">
+                Receipt: <strong id="us_receipt" style="color:var(--text);"></strong>
             </p>
             <div class="form-field">
                 <label class="form-label" for="us_status"><i class="fas fa-toggle-on"></i> New Status</label>

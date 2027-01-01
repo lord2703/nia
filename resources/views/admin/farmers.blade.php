@@ -34,22 +34,22 @@
 
 <section class="farmers-section">
 
-    <div class="farmers-card" style="padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+    <div class="farmers-card page-tabs">
+        <div class="tab-list">
             <button class="quick-tab-btn {{ !in_array(request('tab'), ['pending', 'history']) ? 'active' : '' }}" onclick="switchTab('tab-all', this)">
                 <i class="fas fa-users"></i> All Farmers
             </button>
             <button class="quick-tab-btn {{ request('tab') === 'pending' ? 'active' : '' }}" onclick="switchTab('tab-pending', this)">
                 <i class="fas fa-hourglass-half"></i> Pending Registrations
                 @if(isset($pending_reg_count) && $pending_reg_count > 0)
-                    <span style="background: #b42a1d; color: #fff; font-size: 10px; font-weight: 800; border-radius: 10px; padding: 1px 6px; margin-left: 2px;">{{ $pending_reg_count }}</span>
+                    <span class="nav-badge">{{ $pending_reg_count }}</span>
                 @endif
             </button>
             <button class="quick-tab-btn {{ request('tab') === 'history' ? 'active' : '' }}" onclick="switchTab('tab-history', this)">
                 <i class="fas fa-history"></i> Registration History
             </button>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div class="toolbar-actions">
             @include('partials.import-dialog', ['type' => 'farmers', 'help' => 'name, irrigation_area (area code, e.g. IA-001) and contact are required. Leave farmer_id blank to get the next ID automatically. Dates can be YYYY-MM-DD or MM/DD/YYYY.'])
             <a href="{{ route('admin.farmers.create') }}" class="btn-add-farmer">
                 <i class="fas fa-plus"></i> Add Farmer
@@ -59,17 +59,13 @@
 
     @include('partials.import-result')
 
-    <div class="farmers-card" style="overflow: hidden;">
+    <div class="farmers-card">
 
         <div class="tab-content {{ !in_array(request('tab'), ['pending', 'history']) ? 'active' : '' }}" id="tab-all">
-            <div style="display: flex; gap: 10px; padding: 14px; flex-wrap: wrap; align-items: center;">
+            <div class="card-toolbar">
                 <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search by name, ID, area..." value="{{ request('search') }}" onkeyup="farmersApplyFilters()"></div>
-                <button class="btn-filter" onclick="farmersToggleEl('statusFilterAll')"><i class="fas fa-filter"></i> Status</button>
-            </div>
-            <div id="statusFilterAll" style="display: none; padding: 0 14px 14px; gap: 8px; flex-wrap: wrap;">
-                <button class="filter-chip active" onclick="setFarmerStatus('all', this)">All</button>
-                <button class="filter-chip" onclick="setFarmerStatus('Active', this)">Active</button>
-                <button class="filter-chip" onclick="setFarmerStatus('Inactive', this)">Inactive</button>
+                @include('partials.filter-menu', ['name' => 'Status', 'icon' => 'fa-filter', 'current' => '', 'pick' => 'setFarmerStatus',
+                    'options' => ['' => 'All', 'Active' => 'Active', 'Inactive' => 'Inactive']])
             </div>
             <div class="table-container">
                 <table class="data-table" id="farmersTable">
@@ -99,8 +95,6 @@
                                 <div class="action-buttons">
                                     <button class="btn-action btn-view" onclick='openFarmerView(@json($f))' aria-label="View {{ $f->name }}" title="View"><i class="fas fa-eye" aria-hidden="true"></i></button>
                                     <button class="btn-action btn-edit" onclick='openFarmerEdit(@json($f))' aria-label="Edit {{ $f->name }}" title="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
-                                    {{-- Data access request (RA 10173): everything stored about this farmer, printable. --}}
-                                    <a class="btn-action btn-view" href="{{ route('admin.farmers.dataRecord', ['farmer_id' => $f->farmer_id]) }}" target="_blank" rel="noopener" aria-label="Personal data record of {{ $f->name }}" title="Personal data record"><i class="fas fa-file-alt" aria-hidden="true"></i></a>
                                     <form method="POST" action="{{ route('admin.farmers.destroy') }}" style="display: inline;" data-name="{{ $f->name }}" data-contributions="{{ $f->contributions_count }}" onsubmit="return farmersConfirmDelete(this)">
                                         @csrf
                                         <input type="hidden" name="farmer_id" value="{{ $f->farmer_id }}">
@@ -111,7 +105,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="no-records" style="text-align: center; padding: 48px 20px; color: #566566;">
+                            <td colspan="8" class="no-records" style="text-align: center; padding: 48px 20px; color: var(--text-soft);">
                                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
                                 <i class="fas fa-user-slash" style="font-size: 40px; margin-bottom: 12px; opacity: 0.25;"></i>
                                 No farmers found.
@@ -127,7 +121,7 @@
         <div class="tab-content {{ request('tab') === 'pending' ? 'active' : '' }}" id="tab-pending">
             <div style="padding: 20px;">
                 @if($pending_registrations->isEmpty())
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px; color: #5b6676;">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px; color: var(--text-soft);">
                     <i class="fas fa-check-circle" style="font-size: 40px; opacity: 0.3; margin-bottom: 12px;"></i>
                     <p>No pending registrations.</p>
                 </div>
@@ -137,14 +131,14 @@
                     $sc = ['pending' => '#f59e0b', 'approved' => '#16a34a', 'rejected' => '#e74c3c'];
                     $borderColor = $sc[$reg->review_status] ?? '#94a3b8';
                 @endphp
-                <div class="pending-card" style="background: #fff; border: 1px solid #e2f0e8; border-left: 4px solid {{ $borderColor }}; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+                <div class="pending-card" style="background: var(--surface); border: 1px solid var(--line); border-left: 4px solid {{ $borderColor }}; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
                         <div>
-                            <div style="font-size: 15px; font-weight: 800; color: #1a2e1a;">
+                            <div style="font-size: 15px; font-weight: 800; color: var(--text);">
                                 {{ $reg->name }}
-                                <span style="font-size: 12px; font-weight: 600; color: #475569;">({{ $reg->farmer_id }})</span>
+                                <span style="font-size: 12px; font-weight: 600; color: var(--text-soft);">({{ $reg->farmer_id }})</span>
                             </div>
-                            <div style="font-size: 11px; color: #5b6676; margin-top: 3px; display: flex; align-items: center; gap: 10px;">
+                            <div style="font-size: 11px; color: var(--text-soft); margin-top: 3px; display: flex; align-items: center; gap: 10px;">
                                 <span>
                                     <i class="fas fa-{{ $reg->submitted_by ? 'user-tie' : 'globe' }}"></i>
                                     {{ $reg->submitted_by ? ($reg->submittedBy?->full_name ?? 'Collector') : 'Self-Registered' }}
@@ -152,14 +146,14 @@
                                 <span><i class="fas fa-clock"></i> {{ \App\Helpers\DateHelper::local($reg->submitted_at)->format('M d, Y g:i A') }}</span>
                             </div>
                         </div>
-                        <span style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: {{ $reg->review_status === 'approved' ? '#dcfce7' : ($reg->review_status === 'rejected' ? '#fff1f2' : '#fff7ed') }}; color: {{ $reg->review_status === 'approved' ? '#166534' : ($reg->review_status === 'rejected' ? '#be123c' : '#c2410c') }};">
+                        <span style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: {{ $reg->review_status === 'approved' ? 'var(--green-soft)' : ($reg->review_status === 'rejected' ? 'var(--red-soft)' : 'var(--orange-soft)') }}; color: {{ $reg->review_status === 'approved' ? 'var(--brand-text)' : ($reg->review_status === 'rejected' ? 'var(--red-text)' : 'var(--orange-text)') }};">
                             {{ ucfirst($reg->review_status ?? 'pending') }}
                         </span>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; font-size: 12px;">
-                        <div><span style="font-weight: 700; color: #475569; display: block; font-size: 11px;">Contact</span>{{ $reg->contact }}</div>
-                        <div><span style="font-weight: 700; color: #475569; display: block; font-size: 11px;">Irrigation Area</span>{{ $reg->irrigation_area }}</div>
-                        <div><span style="font-weight: 700; color: #475569; display: block; font-size: 11px;">Farm Size</span>{{ $reg->farm_size ? number_format($reg->farm_size, 2) . ' ha' : '—' }}</div>
+                        <div><span style="font-weight: 700; color: var(--text-soft); display: block; font-size: 11px;">Contact</span>{{ $reg->contact }}</div>
+                        <div><span style="font-weight: 700; color: var(--text-soft); display: block; font-size: 11px;">Irrigation Area</span>{{ $reg->irrigation_area }}</div>
+                        <div><span style="font-weight: 700; color: var(--text-soft); display: block; font-size: 11px;">Farm Size</span>{{ $reg->farm_size ? number_format($reg->farm_size, 2) . ' ha' : '—' }}</div>
                     </div>
                     @if($reg->review_status === 'pending')
                     <form id="approveForm{{ $reg->id }}" method="POST" action="{{ route('admin.farmers.approve') }}"
@@ -168,11 +162,11 @@
                         @csrf
                         <input type="hidden" name="reg_id" value="{{ $reg->id }}">
                         <button type="button" class="btn-show-form" onclick='openViewRegForm(@json($reg))'
-                            style="padding: 7px 14px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            style="padding: 7px 14px; background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--line-strong); border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="fas fa-file-alt"></i> Show Form
                         </button>
                         <input type="text" name="review_note" placeholder="Optional review note..."
-                            style="flex: 1; min-width: 180px; padding: 7px 12px; border: 1.5px solid #d1e8d9; border-radius: 8px; font-size: 12px; font-family: inherit; outline: none;">
+                            style="flex: 1; min-width: 180px; padding: 7px 12px; border: 1.5px solid var(--line-strong); border-radius: 8px; font-size: 12px; font-family: inherit; outline: none;">
                         <button type="submit"
                             style="padding: 7px 16px; background: linear-gradient(135deg, #15803d, #166534); color: #fff; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
                             data-name="{{ $reg->name }}" onclick="return confirm('Approve registration for ' + this.dataset.name + '?')">
@@ -185,7 +179,7 @@
                     </form>
                     @else
                     <button type="button" class="btn-show-form" onclick='openViewRegForm(@json($reg))'
-                        style="padding: 7px 14px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        style="padding: 7px 14px; background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--line-strong); border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fas fa-file-alt"></i> Show Form
                     </button>
                     @endif
@@ -197,8 +191,8 @@
 
         <div class="tab-content {{ request('tab') === 'history' ? 'active' : '' }}" id="tab-history">
 
-            <div id="historyBulkBar" style="display: none; align-items: center; gap: 10px; padding: 10px 14px; background: #fff8f0; border-bottom: 1px solid #fde68a; flex-wrap: wrap;">
-                <span id="historySelectedCount" style="font-size: 13px; font-weight: 700; color: #92400e;">0 selected</span>
+            <div id="historyBulkBar" style="display: none; align-items: center; gap: 10px; padding: 10px 14px; background: var(--orange-soft); border-bottom: 1px solid var(--orange-line); flex-wrap: wrap;">
+                <span id="historySelectedCount" style="font-size: 13px; font-weight: 700; color: var(--orange-text);">0 selected</span>
                 <form method="POST" action="{{ route('admin.farmers.deleteHistory') }}" style="display: inline;" onsubmit="return prepareHistoryDelete(this)">
                     @csrf
                     <input type="hidden" name="ids" id="historyDeleteIds">
@@ -273,14 +267,23 @@
     </div>
 </section>
 
+{{-- The agreement's wording for the Paper Form tab; RegisterForm.paperFormHtml() fills in its blanks. --}}
+<template id="agreementTemplate">@include('partials.registration.agreement')</template>
+
 <div class="modal-overlay" id="viewFarmerModal" onclick="if(event.target === this) farmersCloseModal('viewFarmerModal')">
 <div class="modal-content modal-sm" style="max-width: 560px;">
     <div class="modal-header">
         <h3><i class="fas fa-eye"></i> Farmer Details</h3>
         <button class="btn-close" onclick="farmersCloseModal('viewFarmerModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
+    <div class="view-tabs">
+        <button type="button" data-view-tab="details" aria-pressed="true" onclick="farmersShowTab('viewFarmerModal', 'details')"><i class="fas fa-list" aria-hidden="true"></i> Details</button>
+        <button type="button" data-view-tab="paper" aria-pressed="false" onclick="farmersShowTab('viewFarmerModal', 'paper')"><i class="fas fa-file-alt" aria-hidden="true"></i> Paper Form</button>
+    </div>
     <div class="modal-body" id="viewFarmerBody" tabindex="0" role="region" aria-label="Farmer details"></div>
+    <iframe class="paper-view" title="Membership form" sandbox="allow-same-origin" hidden></iframe>
     <div class="modal-footer">
+        <button type="button" class="btn-submit" onclick="farmersPrintPaper('viewFarmerModal')"><i class="fas fa-print"></i> Print Form</button>
         <button class="btn-cancel" onclick="farmersCloseModal('viewFarmerModal')"><i class="fas fa-times"></i> Close</button>
     </div>
 </div>
@@ -357,6 +360,15 @@
                 <div class="form-group"><label for="ef_recommended">Ginrekomenda ni</label><input type="text" name="recommended_by" id="ef_recommended" maxlength="100" autocomplete="off"></div>
                 <div class="form-group"><label for="ef_board_date">Miting sang Hunta Direkta</label><input type="date" name="board_meeting_date" id="ef_board_date" autocomplete="off"></div>
             </div>
+            <div class="form-row">
+                <div class="form-group"><label for="ef_agreement_date">Petsa sang Kasugtanan</label><input type="date" name="agreement_date" id="ef_agreement_date" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_agreement_town">Banwa (Kasugtanan)</label><input type="text" maxlength="100" name="agreement_town" id="ef_agreement_town" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_irrigation_system">Irrigation System</label><input type="text" maxlength="100" name="irrigation_system" id="ef_irrigation_system" autocomplete="off"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label for="ef_spouse_signature">Pirma sang Bana/Asawa</label><input type="text" maxlength="100" name="spouse_signature" id="ef_spouse_signature" autocomplete="off"></div>
+                <div class="form-group"><label for="ef_witness_signature">Pirma sang Saksi/Tag-iya</label><input type="text" maxlength="100" name="witness_signature" id="ef_witness_signature" autocomplete="off"></div>
+            </div>
             <div id="ef_land" style="margin-bottom:16px;">
                 @include('partials.registration.land-table')
             </div>
@@ -402,8 +414,14 @@
         <h3><i class="fas fa-file-alt"></i> Submitted Registration Form</h3>
         <button class="btn-close" onclick="farmersCloseModal('viewRegFormModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
+    <div class="view-tabs">
+        <button type="button" data-view-tab="details" aria-pressed="true" onclick="farmersShowTab('viewRegFormModal', 'details')"><i class="fas fa-list" aria-hidden="true"></i> Details</button>
+        <button type="button" data-view-tab="paper" aria-pressed="false" onclick="farmersShowTab('viewRegFormModal', 'paper')"><i class="fas fa-file-alt" aria-hidden="true"></i> Paper Form</button>
+    </div>
     <div class="modal-body" id="viewRegFormBody"></div>
+    <iframe class="paper-view" title="Membership form" sandbox="allow-same-origin" hidden></iframe>
     <div class="modal-footer">
+        <button type="button" class="btn-submit" onclick="farmersPrintPaper('viewRegFormModal')"><i class="fas fa-print"></i> Print Form</button>
         <button class="btn-cancel" onclick="farmersCloseModal('viewRegFormModal')"><i class="fas fa-times"></i> Close</button>
     </div>
 </div>

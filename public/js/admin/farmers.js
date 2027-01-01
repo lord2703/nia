@@ -17,6 +17,26 @@ function switchTab(tabId, btn) {
     if (btn) btn.classList.add('active');
 }
 
+// ── Paper Form tab of the two view windows ────────────────────
+var farmersViewed = {}; // window id → the farmer or registration it shows
+
+function farmersShowTab(modalId, tab) {
+    var modal = document.getElementById(modalId);
+    var frame = modal.querySelector('.paper-view');
+    var paper = tab === 'paper';
+    if (paper) frame.srcdoc = RegisterForm.paperFormHtml(farmersViewed[modalId]);
+    frame.hidden = !paper;
+    modal.querySelector('.modal-body').hidden = paper;
+    modal.querySelector('.modal-content').classList.toggle('shows-paper', paper);
+    modal.querySelectorAll('[data-view-tab]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.viewTab === tab));
+    });
+}
+
+function farmersPrintPaper(modalId) {
+    printHtmlInPopup(RegisterForm.paperFormHtml(farmersViewed[modalId]), 'width=840,height=920');
+}
+
 // ── View / edit modals ────────────────────────────────────────
 function farmersSahi(f) {
     return [f.sahi_aktwal ? 'Aktwal nga nagapanguma' : '', f.sahi_ginasuhulan ? 'May ginasuhulan' : ''].filter(Boolean).join(', ');
@@ -63,6 +83,11 @@ function openFarmerView(f) {
         ['Pirma sang Aplikante', f.applicant_signature],
         ['Ginrekomenda ni', f.recommended_by],
         ['Miting sang Hunta Direkta', f.board_meeting_date],
+        ['Petsa sang Kasugtanan', f.agreement_date],
+        ['Banwa (Kasugtanan)', f.agreement_town],
+        ['Irrigation System', f.irrigation_system],
+        ['Pirma sang Bana/Asawa', f.spouse_signature],
+        ['Pirma sang Saksi/Tag-iya', f.witness_signature],
         ['Membership', f.membership_status],
         ['Total Paid', '₱' + Number(f.total_paid || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })],
     ];
@@ -74,6 +99,8 @@ function openFarmerView(f) {
     html += '<div><span style="font-size:11px;font-weight:700;color:#566566;display:block;">Status</span>'
         + '<span class="status-badge ' + farmersEsc(status.toLowerCase()) + '">' + farmersEsc(status) + '</span></div>';
     document.getElementById('viewFarmerBody').innerHTML = html + '</div>' + farmersLandHtml(f.land_parcels);
+    farmersViewed.viewFarmerModal = f;
+    farmersShowTab('viewFarmerModal', 'details');
     document.getElementById('viewFarmerModal')?.classList.add('active');
 }
 
@@ -108,6 +135,11 @@ function openFarmerEdit(f) {
     set('ef_signature', f.applicant_signature);
     set('ef_recommended', f.recommended_by);
     set('ef_board_date', f.board_meeting_date);
+    set('ef_agreement_date', f.agreement_date);
+    set('ef_agreement_town', f.agreement_town);
+    set('ef_irrigation_system', f.irrigation_system);
+    set('ef_spouse_signature', f.spouse_signature);
+    set('ef_witness_signature', f.witness_signature);
     document.getElementById('ef_sahi_aktwal').checked = !!f.sahi_aktwal;
     document.getElementById('ef_sahi_ginasuhulan').checked = !!f.sahi_ginasuhulan;
 
@@ -193,8 +225,15 @@ function openViewRegForm(reg) {
         + fld('Pirma sang Aplikante', reg.applicant_signature)
         + fld('Ginrekomenda ni', reg.recommended_by)
         + fld('Miting sang Hunta Direkta', reg.board_meeting_date)
+        + fld('Petsa sang Kasugtanan', reg.agreement_date)
+        + fld('Banwa (Kasugtanan)', reg.agreement_town)
+        + fld('Irrigation System', reg.irrigation_system)
+        + fld('Pirma sang Bana/Asawa', reg.spouse_signature)
+        + fld('Pirma sang Saksi/Tag-iya', reg.witness_signature)
         + fld('Review Note', reg.review_note)
         + '</div>' + farmersLandHtml(reg.land_parcels) + '</div>';
+    farmersViewed.viewRegFormModal = reg;
+    farmersShowTab('viewRegFormModal', 'details');
     document.getElementById('viewRegFormModal')?.classList.add('active');
 }
 
@@ -252,11 +291,9 @@ function rejectReg(regId) {
 }
 
 // ── All Farmers filters ───────────────────────────────────────
-var farmersStatusFilter = 'all';
+var farmersStatusFilter = '';
 
-function setFarmerStatus(status, btn) {
-    document.querySelectorAll('#statusFilterAll .filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
+function setFarmerStatus(status) {
     farmersStatusFilter = status;
     farmersApplyFilters();
 }
@@ -265,15 +302,9 @@ function farmersApplyFilters() {
     var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
     document.querySelectorAll('#farmersTable tbody tr[data-status]').forEach(function (row) {
         var show = (!search || row.textContent.toUpperCase().includes(search))
-            && (farmersStatusFilter === 'all' || row.dataset.status === farmersStatusFilter);
+            && (!farmersStatusFilter || row.dataset.status === farmersStatusFilter);
         row.style.display = show ? '' : 'none';
     });
-}
-
-function farmersToggleEl(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
 }
 
 // ── Registration history bulk delete ──────────────────────────
@@ -311,7 +342,7 @@ function prepareHistoryDelete() {
 function initFarmersPage() {
     if (!document.getElementById('farmersTable')) return;
     initSpouseFieldToggle('ef_civil_status', 'ef_spouse');
-    farmersStatusFilter = 'all';
+    farmersStatusFilter = '';
     // Links such as the dashboard's "Farmer" button arrive with ?search=F001.
     if (document.getElementById('searchInput')?.value) farmersApplyFilters();
 }

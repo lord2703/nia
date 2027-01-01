@@ -34,7 +34,7 @@
                 @endif
             </button>
         </div>
-        <a href="{{ route('collector.farmers.create') }}" class="btn-register-top">
+        <a href="{{ route('collector.farmers.create') }}" class="btn-primary">
             <i class="fas fa-user-plus"></i> Register Farmer
         </a>
     </div>
@@ -48,11 +48,8 @@
                     <i class="fas fa-search"></i>
                     <input type="text" id="searchInput" placeholder="Search by name, ID, area..." value="{{ request('search') }}" aria-label="Search farmers" autocomplete="off" data-live-search="search">
                 </div>
-                <div id="statusFilter" style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="filter-chip {{ !request('status')?'active':'' }}" onclick="collFarmerSetFilter('status','',this)">All</button>
-                    <button class="filter-chip {{ request('status')==='Active'?'active':'' }}" onclick="collFarmerSetFilter('status','Active',this)">Active</button>
-                    <button class="filter-chip {{ request('status')==='Inactive'?'active':'' }}" onclick="collFarmerSetFilter('status','Inactive',this)">Inactive</button>
-                </div>
+                @include('partials.filter-menu', ['name' => 'Status', 'icon' => 'fa-filter', 'current' => request('status', ''), 'pick' => 'collFarmerSetStatus',
+                    'options' => ['' => 'All', 'Active' => 'Active', 'Inactive' => 'Inactive']])
             </div>
             <div class="live-results" data-live-results>
             <div class="table-container">
@@ -119,7 +116,7 @@
                             <td>{{ $reg->irrigation_area }}</td>
                             <td style="font-size:12px;">{{ \App\Helpers\DateHelper::local($reg->submitted_at)->format('M d, Y') }}</td>
                             <td><span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:{{ $bgs[$reg->review_status]??'rgba(0,0,0,.05)' }};color:{{ $colors[$reg->review_status]??'#7f8c8d' }};">{{ ucfirst($reg->review_status) }}</span></td>
-                            <td style="font-size:12px;color:#475569;">{{ $reg->review_note ?: '—' }}</td>
+                            <td style="font-size:12px;color:var(--text-soft);">{{ $reg->review_note ?: '—' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="no-records">No submissions yet.</td></tr>
@@ -140,8 +137,8 @@
         <button class="btn-modal-close" onclick="collFarmersCloseModal('viewFarmerModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div id="viewFarmerBody" tabindex="0" role="region" aria-label="Farmer details" style="padding:18px 22px;"></div>
-    <div style="padding:12px 22px;border-top:1px solid #e2f0e8;display:flex;justify-content:flex-end;">
-        <button class="btn-plain-close" onclick="collFarmersCloseModal('viewFarmerModal')" style="padding:8px 18px;background:rgba(0,0,0,.06);color:#4a5568;border:1px solid rgba(0,0,0,.10);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
+    <div style="padding:12px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;">
+        <button class="btn-plain-close" onclick="collFarmersCloseModal('viewFarmerModal')" style="padding:8px 18px;background:rgba(0,0,0,.06);color:var(--text-soft);border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
             <i class="fas fa-times"></i> Close
         </button>
     </div>

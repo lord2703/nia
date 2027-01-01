@@ -1,0 +1,227 @@
+/* Filter drop-downs: partials/filter-menu (a list) and partials/date-menu (a calendar). The calendar itself uses datepicker.css. */
+.filter-menu {
+    position: relative;
+    flex: none;
+    min-width: 0;
+}
+
+.filter-menu.is-open {
+    z-index: 30;
+}
+
+/* Some toolbars sit inside a card that clips its corners; it must not clip the open list. */
+.table-card:has(.filter-menu.is-open),
+.farmers-card:has(.filter-menu.is-open) {
+    overflow: visible;
+}
+
+.filter-menu .btn-filter {
+    width: 100%;
+}
+
+.filter-menu-label {
+    overflow: hidden;
+    max-width: 230px;
+    text-overflow: ellipsis;
+}
+
+.filter-menu .filter-menu-chevron {
+    font-size: 10px;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+}
+
+.filter-menu.is-open .filter-menu-chevron {
+    transform: rotate(180deg);
+}
+
+/* A filter that is on */
+.filter-menu .btn-filter.is-set,
+.filter-menu.is-open .btn-filter {
+    border-color: var(--green-600);
+    background: var(--green-soft);
+}
+
+.filter-menu-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    box-sizing: border-box;
+    min-width: max(100%, 190px);
+    max-height: 320px;
+    padding: 6px;
+    scroll-margin: 80px 0 12px;
+    overflow-y: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 2px 6px rgba(16, 40, 28, 0.08), 0 16px 40px rgba(16, 40, 28, 0.2);
+}
+
+.filter-menu-panel[hidden] {
+    display: none;
+}
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filter-option i {
+    visibility: hidden;
+    color: var(--brand-text);
+    font-size: 12px;
+}
+
+.filter-option:hover,
+.filter-option:focus-visible {
+    background: var(--green-soft);
+    color: var(--brand-text);
+}
+
+.filter-option[aria-checked="true"] {
+    color: var(--brand-text);
+    font-weight: 700;
+}
+
+.filter-option[aria-checked="true"] i {
+    visibility: visible;
+}
+
+/* ── Date range ── */
+.date-menu-panel {
+    width: 320px;
+    max-width: calc(100vw - 16px);
+    max-height: none;
+    padding: 14px;
+}
+
+.date-menu-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.date-menu-fields > div {
+    min-width: 0;
+}
+
+.date-menu-fields label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-soft);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* The calendar is right below, so these need no icon of their own. */
+.date-menu-fields input[type="date"],
+html.dp-on .date-menu-fields input[type="date"]:not(:disabled):not([readonly]) {
+    box-sizing: border-box;
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 8px;
+    background-color: var(--surface-2);
+    background-image: none !important;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: text;
+}
+
+.date-menu-hint {
+    margin: 10px 0 6px;
+    color: var(--text-soft);
+    font-size: 12px;
+}
+
+.dp.dp-inline,
+html.dark-mode .dp.dp-inline {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.dp-inline .dp-week .dp-day {
+    height: 29px;
+}
+
+.dp .dp-day.is-between {
+    border-radius: 0;
+    background: var(--dp-hover);
+    color: var(--dp-brand-strong);
+}
+
+.date-menu-foot {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+}
+
+.date-menu-foot button {
+    height: 32px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--brand-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.date-menu-foot button:hover {
+    background: var(--green-soft);
+}
+
+.date-menu-foot .date-menu-clear {
+    margin-left: auto;
+    color: var(--red-text);
+}
+
+.date-menu-foot .date-menu-clear:hover {
+    background: var(--red-soft);
+}
+
+/* Phones: the search field has its own row and the filters share the next one. */
+@media (max-width: 768px) {
+    .filter-menu {
+        flex: 1 1 auto;
+    }
+
+    .filter-menu .btn-filter {
+        padding: 0 10px;
+    }
+}
+
+@media print {
+    .filter-menu {
+        display: none;
+    }
+}

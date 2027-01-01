@@ -4,12 +4,6 @@ function overdueCloseModal(id) {
     document.getElementById(id)?.classList.remove('active');
 }
 
-function overdueToggleEl(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
-}
-
 // Search and dates narrow the rows already on the page.
 function overdueApplyFilters() {
     var search = (document.getElementById('searchInput')?.value || '').toUpperCase();
@@ -24,15 +18,7 @@ function overdueApplyFilters() {
     });
 }
 
-function overdueClearDateFilter() {
-    ['dateFrom', 'dateTo'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.value = '';
-    });
-    overdueApplyFilters();
-}
-
-// Area chips reload the list with ?area= (filtered on the server).
+// The Area filter reloads the list with ?area= (filtered on the server).
 function overdueSetArea(area) {
     var url = new URL(window.location.href);
     if (area) url.searchParams.set('area', area);

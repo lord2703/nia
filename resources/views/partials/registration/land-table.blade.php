@@ -1,4 +1,5 @@
-{{-- "Listahan sang duta nga gina-uma" from the paper form. Totals are added up by register-form.js. --}}
+{{-- "Listahan sang duta nga gina-uma" from the paper form. register-form.js adds up the totals and works out the
+     not-irrigated size (FarmerHelper::landParcels() does the same when saving). --}}
 <link rel="stylesheet" href="@asset('css/shared/land-table.css')">
 @php
     $landText = ['ia_name' => 100, 'sector_no' => 50, 'turnout_no' => 50, 'lot_no' => 50];
@@ -27,7 +28,7 @@
                 <td><input type="text" name="land_parcels[{{ $i }}][{{ $key }}]" value="{{ old("land_parcels.$i.$key") }}" maxlength="{{ $max }}" autocomplete="off" aria-label="{{ $key }} {{ $i + 1 }}"></td>
                 @endforeach
                 @foreach($landSizes as $key)
-                <td><input type="number" step="0.01" min="0" name="land_parcels[{{ $i }}][{{ $key }}]" value="{{ old("land_parcels.$i.$key") }}" data-land-size="{{ $key }}" autocomplete="off" aria-label="{{ $key }} {{ $i + 1 }}"></td>
+                <td><input type="number" step="0.01" min="0" name="land_parcels[{{ $i }}][{{ $key }}]" value="{{ old("land_parcels.$i.$key") }}" data-land-size="{{ $key }}" @if($key === 'not_irrigated') readonly tabindex="-1" title="Kalaparon sang lote minus ang mairigahan" @endif autocomplete="off" aria-label="{{ $key }} {{ $i + 1 }}"></td>
                 @endforeach
                 <td><input type="text" name="land_parcels[{{ $i }}][reason]" value="{{ old("land_parcels.$i.reason") }}" maxlength="200" autocomplete="off" aria-label="reason {{ $i + 1 }}"></td>
             </tr>
@@ -44,6 +45,7 @@
         </tfoot>
     </table>
 </div>
+<p class="parcel-table-error" data-land-error role="alert" hidden></p>
 @if($landError)
 <p class="parcel-table-error">{{ $errors->first($landError) }}</p>
 @endif

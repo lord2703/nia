@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Session;
 // farmers.total_paid is kept in sync by App\Observers\ContributionObserver.
 class ContributionController extends Controller
 {
-    const STATUSES = ['Paid', 'Pending', 'Overdue'];
+    // The statuses the list can be filtered by.
+    const STATUSES = ['Paid', 'Pending', 'Overdue', Contribution::VOIDED];
 
     public function index(Request $request)
     {

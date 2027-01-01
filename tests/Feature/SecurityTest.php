@@ -233,7 +233,7 @@ class SecurityTest extends TestCase
         $this->assertSame($quote, $collector->fresh()->full_name);
 
         $this->actingAsStaff('admin');
-        foreach (['dashboard', 'farmers', 'farmers?tab=pending', 'farmers?tab=history', 'contributions', 'reports', 'audit', 'users', 'farmers/data-record?farmer_id=F001'] as $page) {
+        foreach (['dashboard', 'farmers', 'farmers?tab=pending', 'farmers?tab=history', 'contributions', 'reports', 'audit', 'users'] as $page) {
             $this->get('/admin/' . $page)->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('<img src=x', false)
                 ->assertDontSee($quote, false);
         }

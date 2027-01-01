@@ -5,12 +5,6 @@
 @section('content')
 
 <section class="receipts-section">
-    <div class="section-header">
-        <a href="{{ route('collector.record.index') }}" class="btn-add-receipt">
-            <i class="fas fa-plus"></i> Add New Receipt
-        </a>
-    </div>
-
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-info">
@@ -18,7 +12,7 @@
                 <span class="stat-value">{{ number_format($total_receipts) }}</span>
                 <span class="stat-change"><i class="fas fa-list"></i> All records</span>
             </div>
-            <div class="stat-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-receipt"></i></div>
+            <div class="stat-icon blue"><i class="fas fa-receipt"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -26,7 +20,7 @@
                 <span class="stat-value">&#8369;{{ number_format($total_amount, 0) }}</span>
                 <span class="stat-change positive"><i class="fas fa-coins"></i> All time</span>
             </div>
-            <div class="stat-icon" style="background:#f0fdf4;color:#166534;"><i class="fas fa-coins"></i></div>
+            <div class="stat-icon green"><i class="fas fa-coins"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -34,7 +28,7 @@
                 <span class="stat-value">{{ number_format($paid_receipts) }}</span>
                 <span class="stat-change positive"><i class="fas fa-check-circle"></i> Receipts</span>
             </div>
-            <div class="stat-icon" style="background:#f0fdf4;color:#166534;"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
         </div>
         <div class="stat-card">
             <div class="stat-info">
@@ -42,7 +36,7 @@
                 <span class="stat-value">{{ number_format($pending_count + $overdue_count) }}</span>
                 <span class="stat-change negative"><i class="fas fa-exclamation-circle"></i> Need action</span>
             </div>
-            <div class="stat-icon" style="background:#fff7ed;color:#c2410c;"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-icon orange"><i class="fas fa-exclamation-circle"></i></div>
         </div>
     </div>
 
@@ -53,28 +47,13 @@
             <input type="text" id="searchInput" placeholder="Search receipt #, farmer..."
                 value="{{ $search ?? '' }}" aria-label="Search receipts" autocomplete="off" data-live-search="search">
         </div>
-        <button class="btn-filter" onclick="receiptsToggleEl('statusFilter')">
-            <i class="fas fa-filter"></i> Status
-        </button>
-        <button class="btn-date-range" onclick="receiptsToggleEl('dateFilter')">
-            <i class="fas fa-calendar-alt"></i> Date Range
-        </button>
-    </div>
-
-    <div id="statusFilter" style="display:none;margin-bottom:14px;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="filter-chip {{ ($filter_status ?? '') === '' ? 'active' : '' }}" onclick="receiptsSetStatus('all',this)">All</button>
-            <button class="filter-chip {{ ($filter_status??'')==='Paid' ? 'active':'' }}" onclick="receiptsSetStatus('Paid',this)">Paid</button>
-            <button class="filter-chip {{ ($filter_status??'')==='Pending' ? 'active':'' }}" onclick="receiptsSetStatus('Pending',this)">Pending</button>
-            <button class="filter-chip {{ ($filter_status??'')==='Overdue' ? 'active':'' }}" onclick="receiptsSetStatus('Overdue',this)">Overdue</button>
-        </div>
-    </div>
-
-    <div class="date-filter" id="dateFilter" style="display:none;">
-        <div class="date-filter-inner">
-            <div class="date-group"><label for="dateFrom">From</label><input type="date" id="dateFrom" value="{{ $filter_from ?? '' }}" data-live-search="from"></div>
-            <div class="date-group"><label for="dateTo">To</label><input type="date" id="dateTo" value="{{ $filter_to ?? '' }}" data-live-search="to"></div>
-            <button class="btn-clear" onclick="receiptsClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
+        @include('partials.filter-menu', ['name' => 'Status', 'icon' => 'fa-filter', 'current' => $filter_status ?? '', 'pick' => 'receiptsSetStatus',
+            'options' => ['' => 'All', 'Paid' => 'Paid', 'Pending' => 'Pending', 'Overdue' => 'Overdue']])
+        @include('partials.date-menu', ['from' => $filter_from ?? '', 'to' => $filter_to ?? ''])
+        <div class="toolbar-actions">
+            <a href="{{ route('collector.record.index') }}" class="btn-primary">
+                <i class="fas fa-plus"></i> Add New Receipt
+            </a>
         </div>
     </div>
 
@@ -95,17 +74,17 @@
                         <td><strong>{{ $r->receipt_no }}</strong></td>
                         <td>
                             {{ $r->farmer_name ?? $r->farmer_id }}
-                            <div style="font-size:11px;color:#566566;">{{ $r->farmer_id }}</div>
+                            <div style="font-size:11px;color:var(--text-soft);">{{ $r->farmer_id }}</div>
                         </td>
                         <td>{{ $r->irrigation_area ?? '—' }}</td>
                         <td>{{ $r->contribution_date }}</td>
                         <td>
                             @if($r->cropping_season)
-                                <span style="font-size:11px;background:#f0fdf4;color:#166534;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap;border:1px solid #bbf7d0;">
+                                <span style="font-size:11px;background:var(--surface-2);color:var(--brand-text);padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap;border:1px solid var(--green-line-soft);">
                                     {{ $r->cropping_season }}
                                 </span>
                             @else
-                                <span style="color:#5b6676;">—</span>
+                                <span style="color:var(--text-soft);">—</span>
                             @endif
                         </td>
                         <td class="td-amount">&#8369;{{ number_format($r->amount, 2) }}</td>
@@ -122,7 +101,7 @@
                             <i class="fas fa-inbox" style="font-size:28px;display:block;margin-bottom:8px;opacity:.3;"></i>
                             No receipts found.
                             <div style="margin-top:10px;">
-                                <a href="{{ route('collector.record.index') }}" style="color:#166534;font-weight:700;text-decoration:none;">
+                                <a href="{{ route('collector.record.index') }}" style="color:var(--brand-text);font-weight:700;text-decoration:none;">
                                     <i class="fas fa-plus"></i> Record a new payment
                                 </a>
                             </div>

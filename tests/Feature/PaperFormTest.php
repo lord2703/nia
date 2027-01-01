@@ -97,10 +97,12 @@ class PaperFormTest extends TestCase
     public function test_the_blanks_in_the_application_can_be_filled_in_and_edited(): void
     {
         $this->makeFarmer();
-        $blanks = ['association_name' => 'Capoyuan', 'applicant_signature' => 'Pedro Penduko', 'recommended_by' => 'Ana Reyes', 'board_meeting_date' => '2026-12-05'];
+        $blanks = ['association_name' => 'Capoyuan', 'applicant_signature' => 'Pedro Penduko', 'recommended_by' => 'Ana Reyes', 'board_meeting_date' => '2026-12-05',
+            'agreement_date' => '2026-12-06', 'agreement_town' => 'Barbaza', 'irrigation_system' => 'Dalanas', 'spouse_signature' => 'Maria Penduko', 'witness_signature' => 'Jose Cruz'];
 
         $this->get('/farmer/register')->assertSee('name="association_name"', false)->assertSee('name="applicant_signature"', false)
-            ->assertSee('name="recommended_by"', false)->assertSee('name="board_meeting_date"', false);
+            ->assertSee('name="recommended_by"', false)->assertSee('name="board_meeting_date"', false)->assertSee('name="agreement_date"', false)
+            ->assertSee('name="irrigation_system"', false)->assertSee('name="witness_signature"', false)->assertSee('Petsa ng Kapanganakan');
         $this->post('/farmer/register', $this->form($blanks))->assertSessionHasNoErrors();
         $reg = PendingRegistration::where('name', 'Pedro Penduko')->firstOrFail();
         $this->assertSame($blanks, $reg->only(array_keys($blanks)));
@@ -119,6 +121,17 @@ class PaperFormTest extends TestCase
         $this->assertSame(['Capoyuan', 'Ben Cruz', null], [$farmer->association_name, $farmer->recommended_by, $farmer->board_meeting_date]);
 
         $this->post('/farmer/register', $this->form(['board_meeting_date' => 'soon']))->assertSessionHasErrors('board_meeting_date');
+    }
+
+    public function test_admin_can_open_the_paper_form_of_farmers_and_registrations(): void
+    {
+        $this->makeFarmer();
+        $this->actingAsStaff('admin');
+
+        foreach (['/admin/farmers', '/admin/farmers?tab=pending'] as $page) {
+            $this->get($page)->assertOk()->assertSee('id="agreementTemplate"', false)->assertSee('KASUGTANAN SA PAGPAMIEMBRO')
+                ->assertSee("farmersShowTab('viewFarmerModal', 'paper')", false)->assertSee("farmersPrintPaper('viewRegFormModal')", false);
+        }
     }
 
     public function test_farm_size_comes_from_the_table_only_when_left_empty(): void
@@ -178,12 +191,26 @@ class PaperFormTest extends TestCase
         $this->post('/farmer/register', $this->form(['name' => ['x']]))->assertStatus(400);
     }
 
+    public function test_the_size_that_cannot_be_irrigated_is_worked_out(): void
+    {
+        $this->makeFarmer();
+        $send = fn (array $row) => $this->from('/farmer/register')->post('/farmer/register', $this->form(['land_parcels' => [$row]]));
+
+        $send(['area' => '2.3', 'irrigated' => '1.1', 'not_irrigated' => '99'])->assertSessionHasNoErrors();
+        $this->assertSame('1.2', PendingRegistration::latest('id')->first()->land_parcels[0]['not_irrigated'], 'a typed size is ignored');
+        $send(['area' => '200', 'irrigated' => '200'])->assertSessionHasNoErrors();
+        $this->assertSame('0', PendingRegistration::latest('id')->first()->land_parcels[0]['not_irrigated']);
+        $send(['area' => '2'])->assertSessionHasNoErrors();
+        $this->assertSame([['area' => '2']], PendingRegistration::latest('id')->first()->land_parcels);
+        $send(['area' => '1', 'irrigated' => '2'])->assertSessionHasErrors('land_parcels.0.irrigated');
+    }
+
     public function test_code_in_the_land_table_shows_as_text(): void
     {
         $this->makeFarmer('F001', ['land_parcels' => [['lot_no' => '<script>alert(1)</script>']]]);
         $this->actingAsStaff('admin');
 
-        $this->get('/admin/farmers/data-record?farmer_id=F001')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
+        $this->get('/admin/farmers')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
     }
 
     public function test_edit_farmer_saves_the_new_fields_and_can_clear_them(): void
@@ -241,14 +268,8 @@ class PaperFormTest extends TestCase
         $this->assertEquals(300, Farmer::find('F001')->total_paid);
     }
 
-    public function test_personal_data_record_and_privacy_notice_include_the_new_details(): void
+    public function test_privacy_notice_includes_the_new_details(): void
     {
-        $this->makeFarmer('F001', ['position_in_ia' => 'Member', 'other_livelihood' => 'Pangisda', 'spouse_age' => 30, 'sahi_aktwal' => true,
-            'land_parcels' => [['lot_no' => '99', 'area' => '1.25']]]);
-        $this->actingAsStaff('admin');
-
-        $this->get('/admin/farmers/data-record?farmer_id=F001')->assertOk()->assertSee('Pangisda')->assertSee('Aktwal nga nagapanguma')
-            ->assertSee('Lot: 99')->assertSee('Size: 1.25');
         $this->get('/privacy')->assertSee('other sources of livelihood')->assertSee('how much can be irrigated');
     }
 

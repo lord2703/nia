@@ -11,7 +11,7 @@ Shared components are in base.css.
 .form-input:hover,
 .form-select:hover {
     border-color: var(--green-400);
-    background: #fff;
+    background: var(--surface);
 }
 
 .alert > div {
@@ -35,59 +35,56 @@ Shared components are in base.css.
 }
 
 .alert-success i:first-child {
-    color: var(--green-700);
+    color: var(--brand-text);
 }
 
 .alert-error i:first-child {
     color: #ef4444;
 }
 
+/* The form and the receipt preview are the same height. */
 .record-layout {
     display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 24px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
 }
 
-.form-card {
-    background: #ffffff;
-    border: 1px solid #e2f0e8;
+.record-layout .card-header {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+}
+
+.record-layout .card-header-icon {
+    flex-shrink: 0;
+}
+
+.form-card,
+.preview-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: var(--shadow-sm);
 }
 
-.form-card-header {
+.form-card,
+.form-card form,
+.preview-card {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 18px 22px;
-    border-bottom: 1px solid #e2f0e8;
-    background: var(--green-50);
+    flex-direction: column;
 }
 
-.form-card-icon {
-    width: 42px;
+.form-card form,
+.form-body,
+.remarks-group,
+.remarks-group textarea {
+    flex: 1;
+}
+
+/* One height for text, date and dropdown fields, so each pair lines up */
+.form-body input.form-input,
+.form-body select.form-input {
     height: 42px;
-    background: var(--green-600);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 17px;
-}
-
-.form-card-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--green-800);
-}
-
-.form-card-subtitle {
-    font-size: 12px;
-    color: #456849;
-    margin-top: 2px;
 }
 
 .form-body {
@@ -95,7 +92,7 @@ Shared components are in base.css.
     display: flex;
     flex-direction: column;
     gap: 18px;
-    background: #fff;
+    background: var(--surface);
 }
 
 .form-row {
@@ -119,7 +116,7 @@ Shared components are in base.css.
     left: 13px;
     font-size: 14px;
     font-weight: 700;
-    color: var(--green-700);
+    color: var(--brand-text);
     pointer-events: none;
     z-index: 1;
 }
@@ -131,8 +128,8 @@ Shared components are in base.css.
 .farmer-preview {
     display: flex;
     gap: 12px;
-    background: var(--green-50);
-    border: 1px solid #d1e8d9;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-md);
     padding: 13px 16px;
     animation: fadeIn 0.3s ease;
@@ -158,7 +155,7 @@ Shared components are in base.css.
 }
 
 .preview-item > i {
-    color: var(--green-700);
+    color: var(--brand-text);
     font-size: 14px;
     flex-shrink: 0;
 }
@@ -166,7 +163,7 @@ Shared components are in base.css.
 .preview-label {
     display: block;
     font-size: 10px;
-    color: #456849;
+    color: var(--text-soft);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -175,7 +172,7 @@ Shared components are in base.css.
     display: block;
     font-size: 13px;
     font-weight: 700;
-    color: #1a2e1a;
+    color: var(--text);
     margin-top: 2px;
 }
 
@@ -183,9 +180,9 @@ Shared components are in base.css.
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #fff;
-    color: #456849;
-    border: 1.5px solid #d1e8d9;
+    background: var(--surface);
+    color: var(--text-soft);
+    border: 1.5px solid var(--line-strong);
     padding: 10px 20px;
     border-radius: var(--radius-md);
     font-size: 13px;
@@ -196,76 +193,65 @@ Shared components are in base.css.
 }
 
 .btn-reset:hover {
-    background: var(--green-50);
-    border-color: var(--green-300);
-    color: var(--green-700);
+    background: var(--surface-2);
+    border-color: var(--green-line);
+    color: var(--brand-text);
 }
 
-.side-panel {
+/* A paper slip on a tinted backdrop, as tall as the form beside it */
+.preview-body {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.preview-card {
-    background: #ffffff;
-    border: 1px solid #e2f0e8;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
-}
-
-.preview-card-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 13px 18px;
-    background: var(--green-50);
-    border-bottom: 1px solid #e2f0e8;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--green-800);
-}
-
-.preview-card-header i {
-    color: var(--green-700);
+    flex: 1;
+    padding: 18px;
+    background: var(--surface-2);
 }
 
 .receipt-preview {
-    background: #fff;
-    color: #1a1a1a;
-    padding: 20px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    color: var(--text);
     font-family: 'Courier New', monospace;
 }
 
 .rp-header {
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+    border-bottom: 2px dashed var(--line-strong);
     text-align: center;
-    margin-bottom: 14px;
 }
 
 .rp-icon {
     font-size: 22px;
-    color: var(--green-700);
+    color: var(--brand-text);
     display: block;
+    width: 100%;
     margin-bottom: 6px;
+    text-align: center;
 }
 
 .rp-title {
     font-size: 15px;
     font-weight: 900;
-    color: var(--green-700);
+    color: var(--brand-text);
     letter-spacing: 2px;
 }
 
 .rp-sub {
     font-size: 10px;
-    color: #666;
+    color: var(--text-soft);
     margin-top: 2px;
 }
 
 .rp-divider {
     border: none;
-    border-top: 2px dashed #d1e8d9;
+    border-top: 2px dashed var(--line-strong);
     margin: 12px 0;
 }
 
@@ -273,9 +259,12 @@ Shared components are in base.css.
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px 0;
-    font-size: 12px;
-    border-bottom: 1px dotted #e2f0e8;
+    flex: 1 0 auto;
+    gap: 12px;
+    max-height: 60px;
+    padding: 9px 0;
+    font-size: 13px;
+    border-bottom: 1px dotted var(--line);
 }
 
 .rp-row:last-of-type {
@@ -283,24 +272,26 @@ Shared components are in base.css.
 }
 
 .rp-row span:first-child {
-    color: #456849;
+    color: var(--text-soft);
 }
 
 .rp-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
     font-weight: 700;
-    color: #1a2e1a;
+    color: var(--text);
 }
 
 .rv-paid {
-    color: var(--green-700) !important;
+    color: var(--brand-text) !important;
 }
 
 .rv-pending {
-    color: #b23c0a !important;
+    color: var(--orange-text) !important;
 }
 
 .rv-overdue {
-    color: #dc2626 !important;
+    color: var(--red-text) !important;
 }
 
 .rp-total {
@@ -311,155 +302,47 @@ Shared components are in base.css.
     margin-top: 4px;
     font-size: 14px;
     font-weight: 900;
-    border-top: 2px dashed #d1e8d9;
+    border-top: 2px dashed var(--line-strong);
 }
 
-.rp-amount {
-    color: var(--green-700);
-    font-size: 16px;
-}
-
-.tips-card {
-    background: #ffffff;
-    border: 1px solid #e2f0e8;
-    border-radius: var(--radius-lg);
-    padding: 18px;
-    box-shadow: var(--shadow-sm);
-}
-
-.tips-header {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--green-800);
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.tips-header i {
-    color: #a16207;
-}
-
-.tips-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
-
-.tips-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    font-size: 12.5px;
-    color: #456849;
-    line-height: 1.6;
-}
-
-.tips-list li i {
-    color: var(--green-700);
-    font-size: 11px;
-    margin-top: 3px;
-    flex-shrink: 0;
-}
-
-.tips-list li span {
-    flex: 1;
-    min-width: 0;
-}
-
-.tips-list li strong {
-    color: #1a2e1a;
-}
-
-.summary-card {
-    background: #ffffff;
-    border: 1px solid #e2f0e8;
-    border-radius: var(--radius-lg);
-    padding: 18px;
-    box-shadow: var(--shadow-sm);
-}
-
-.summary-header {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--green-800);
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.summary-header i {
-    color: var(--green-700);
-}
-
-.summary-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.summary-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    font-size: 12.5px;
-    color: #456849;
-    line-height: 1.6;
-}
-
-.summary-list li i {
-    font-size: 13px;
-    margin-top: 2px;
-    flex-shrink: 0;
-    width: 16px;
-    text-align: center;
-}
-
-.summary-list li span {
-    flex: 1;
-    min-width: 0;
-}
-
-.summary-list li strong {
-    color: #1a2e1a;
+.rp-row .rp-amount {
+    color: var(--brand-text);
+    font-size: 20px;
 }
 
 .rp-receipt-no {
     font-size: 13px;
     font-weight: 800;
-    color: var(--green-700);
+    color: var(--brand-text);
     margin-top: 6px;
     letter-spacing: 1px;
 }
 
 .rp-label {
-    color: #456849;
+    color: var(--text-soft);
 }
 
 .rp-val {
     font-weight: 700;
-    color: #1a2e1a;
+    color: var(--text);
+}
+
+/* Amount and status sit at the foot of the slip. */
+.rp-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
 }
 
 .rp-amount-row {
-    border-top: 2px dashed #d1e8d9;
-    margin-top: 6px;
-    padding-top: 8px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 2px dashed var(--line-strong);
 }
 
 @media (max-width: 1100px) {
     .record-layout {
         grid-template-columns: 1fr;
-    }
-
-    .side-panel {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
     }
 }
 
@@ -470,15 +353,5 @@ Shared components are in base.css.
 
     .form-group.full {
         grid-column: span 1;
-    }
-
-    .side-panel {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
-    .side-panel {
-        grid-template-columns: 1fr;
     }
 }

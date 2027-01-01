@@ -14,18 +14,10 @@ function receiptsPrintReceipt() {
     collectorPrintReceipt();
 }
 
-function receiptsToggleEl(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
-}
-
-// Status chips reload the page with ?status= (Collector\ReceiptController::index()).
-function receiptsSetStatus(val, btn) {
-    document.querySelectorAll('#statusFilter .filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    btn.classList.add('active');
+// The Status filter reloads the page with ?status= (Collector\ReceiptController::index()).
+function receiptsSetStatus(val) {
     var url = new URL(window.location.href);
-    if (val && val !== 'all') url.searchParams.set('status', val);
+    if (val) url.searchParams.set('status', val);
     else url.searchParams.delete('status');
     url.searchParams.delete('page');
     if (typeof window.navigate === 'function') {
@@ -33,18 +25,6 @@ function receiptsSetStatus(val, btn) {
     } else {
         window.location.href = url.toString();
     }
-}
-
-function receiptsApplyFilters() {
-    LiveSearch.load();
-}
-
-function receiptsClearDateFilter() {
-    ['dateFrom', 'dateTo'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.value = '';
-    });
-    receiptsApplyFilters();
 }
 
 function collReceiptsGoPage(page) {

@@ -23,15 +23,9 @@ function collContribOpenUpdateStatus(c) {
 }
 
 // ── Filters ───────────────────────────────────────────────────
-function collContribToggleEl(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
-}
-
 function collContribSetParam(key, val) {
     var url = new URL(window.location.href);
-    if (val && val !== 'all') url.searchParams.set(key, val);
+    if (val) url.searchParams.set(key, val);
     else url.searchParams.delete(key);
     url.searchParams.delete('page');
     if (typeof window.navigate === 'function') {
@@ -41,28 +35,12 @@ function collContribSetParam(key, val) {
     }
 }
 
-function collContribSetStatus(val, btn) {
-    document.querySelectorAll('#statusFilter .filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    btn.classList.add('active');
+function collContribSetStatus(val) {
     collContribSetParam('status', val);
 }
 
-function collContribSetSeason(val, btn) {
-    document.querySelectorAll('#seasonFilter .filter-chip').forEach(function (c) { c.classList.remove('active'); });
-    btn.classList.add('active');
+function collContribSetSeason(val) {
     collContribSetParam('season', val);
-}
-
-function collContribApplyFilters() {
-    LiveSearch.load();
-}
-
-function collContribClearDateFilter() {
-    ['dateFrom', 'dateTo'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.value = '';
-    });
-    collContribApplyFilters();
 }
 
 function collContribGoPage(page) {

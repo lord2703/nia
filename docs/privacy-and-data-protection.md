@@ -22,7 +22,7 @@ For BFIA officers and the Data Protection Officer (DPO). It describes what perso
 | Address, contact number, email | Farmers | Contact, notices | Staff only |
 | Date and place of birth, civil status, spouse and spouse's age, children, education, occupation, other livelihood, name typed as signature | Farmers | Membership form | Staff only. *Age, marital status and education count as **sensitive personal information** under RA 10173 Sec. 3(l).* |
 | Farm size, crop, land table (lots, sizes, irrigation), how the farmer farms, tenurial status, land owner name and address, position in the IA | Farmers | Rates and membership | Staff only |
-| Consent date (`privacy_consent_at`) | Farmers | Proof of consent | Staff (shown on the Personal data record) |
+| Consent date (`privacy_consent_at`) | Farmers | Proof of consent | Kept in the database; not shown on any page |
 | Username, name, email, sign-in times, IP address | Staff | Accounts, security | Admins |
 | Audit trail | Staff actions | Accountability | Admins |
 
@@ -58,13 +58,11 @@ Review the records against this table once a year (suggested: every January) and
 1. Receive the request (in person, by letter, or by email to the DPO).
 2. **Check identity**, for example a valid ID, compared with the record.
 3. Act within **15 working days** (a suggested internal target):
-   * **Access / copy / portability:** Farmers → **Personal data record** icon → Print / Save as PDF. Give it to the member.
+   * **Access / copy / portability:** Farmers → **View** → **Paper Form** → **Print Form** (or save as PDF), plus their payments from **Contributions** (search the Farmer ID and print the list). Give both to the member.
    * **Correction:** Farmers → Edit.
    * **Erasure / blocking:** delete the farmer and their registration history, unless the records must be kept (section 4). If so, tell the member why and when they will be deleted.
    * **Objection:** stop the processing the member objects to, for example remove their email address so they get no more emails.
 4. Write down each request: date, member, request, action, date completed.
-
-The audit trail records each opening of a Personal data record.
 
 ## 6. Security measures (summary)
 
@@ -102,7 +100,7 @@ When records, files or devices are no longer needed (section 4), dispose of them
 | What | How |
 |------|-----|
 | Records in the system | Delete them in the portal (section 4). They disappear from the live database at once, and from the nightly backups after 14 days as old backups are replaced. |
-| Downloaded backups and exports (CSV, PDF reports, personal data records) | Delete the file, then empty the Recycle Bin / Trash. On a shared Google Drive, also empty its trash. |
+| Downloaded backups and exports (CSV, PDF reports, printed or saved member forms) | Delete the file, then empty the Recycle Bin / Trash. On a shared Google Drive, also empty its trash. |
 | Emails with backups or reports attached | Delete them and empty the mailbox's deleted-items folder. |
 | USB drives, old computers, phones | Before giving away, selling or throwing away: use the device's full reset with "clean the drive" (Windows: *Reset this PC → Remove everything → Clean the drive*), or physically destroy the drive. A normal delete or quick format is not enough. |
 | Paper (membership forms, printed reports, receipts past retention) | Shred (cross-cut) or burn. Don't throw whole pages in the trash. |

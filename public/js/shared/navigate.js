@@ -12,7 +12,7 @@
     var MIN_SKELETON_MS = 250;
     var CSS_TIMEOUT_MS = 3000;
     // Files and popups, not pages.
-    var NOT_A_PAGE = /\/(export|template|data-record)$|\/backup\/|\/ajax\//;
+    var NOT_A_PAGE = /\/(export|template)$|\/backup\/|\/ajax\//;
     var AREA_PATH = new URL(document.body.dataset.baseUrl || '/', window.location.origin).pathname.replace(/\/$/, '')
         + '/' + document.body.dataset.role + '/';
 
@@ -61,6 +61,20 @@
     function dropOtherPageStyles(keep) {
         document.head.querySelectorAll('link[data-page-css]').forEach(function (link) {
             if (keep.indexOf(hrefOf(link)) === -1) link.remove();
+        });
+    }
+
+    // True when the portal was updated after this tab loaded: a stylesheet or script of the new page has another ?v=.
+    function assetsChanged(doc) {
+        var SEL = 'link[rel="stylesheet"][href], script[src]';
+        function address(el) {
+            return new URL(el.getAttribute('href') || el.getAttribute('src'), window.location.href);
+        }
+        var loaded = {};
+        document.querySelectorAll(SEL).forEach(function (el) { loaded[address(el).pathname] = address(el).search; });
+        return Array.from(doc.querySelectorAll(SEL)).some(function (el) {
+            var a = address(el);
+            return a.pathname in loaded && loaded[a.pathname] !== a.search;
         });
     }
 
@@ -221,6 +235,13 @@
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var fresh = doc.querySelector(CONTENT_SEL);
         if (!fresh) return Promise.resolve(false);
+
+        // The old styles would garble the new page, so the browser loads it in full. Not after a save: its message
+        // may only be in this response.
+        if (!opts.saved && assetsChanged(doc)) {
+            window.location.href = target.href;
+            return Promise.resolve(true);
+        }
 
         return Promise.all([loadPageStyles(fresh), ready]).then(function (done) {
             if (request !== inFlight) return true;

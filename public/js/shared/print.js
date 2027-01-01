@@ -71,6 +71,7 @@ var MEMBERSHIP_CSS = [
     'body { margin: 0; background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif; }',
     '.page { padding: 0.45in 0.7in 0.25in; font-size: 10pt; line-height: 1.32; break-after: page; }',
     '.page:last-child { break-after: auto; }',
+    '@media screen { .page { min-width: 740px; } }', // on a phone it scrolls sideways instead of squeezing
     '.title { margin: 0 0 12px; font-size: 12.5pt; font-weight: 700; text-align: center; }',
     '.pledge { margin: 0; text-indent: 36px; }',
     '.sign { width: 3in; margin: 20px 0 8px auto; border-top: 1px solid #111; padding-top: 3px; text-align: center; }',
@@ -99,16 +100,21 @@ var MEMBERSHIP_CSS = [
     '.rg-paper-head { margin-bottom: 8px; text-align: center; }',
     '.rg-paper-title { margin: 0; font-size: 12.5pt; font-weight: 700; }',
     '.rg-paper-date { width: 2in; margin: 0 0 10px auto; text-align: center; }',
-    '.rg-paper-date-line { display: block; height: 20px; border-bottom: 1px solid #111; }',
+    '.rg-paper-date-line { display: block; font-weight: 700; height: 20px; border-bottom: 1px solid #111; }',
     '.rg-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 22px; break-inside: avoid; }',
     '.rg-signature { min-width: 0; text-align: center; }',
-    '.rg-signature-line { margin-bottom: 4px; border-bottom: 1px solid #111; }',
+    '.rg-signature-line { min-height: 17px; font-weight: 700; margin-bottom: 4px; border-bottom: 1px solid #111; }',
     '.rg-paper .rg-paper-consent { margin: 16px 0 0; }',
 ].join('\n');
 
 // Both pages of the paper membership form, filled in with what has been typed so far, ready for signing.
 // paper is the agreement already on the page; its text comes from the page's own elements, so it is already escaped.
 function printMembershipForm(d, paper) {
+    printHtmlInPopup(membershipFormHtml(d, paper), 'width=840,height=920');
+}
+
+// The same two pages as HTML, also shown on screen in Admin → Farmers.
+function membershipFormHtml(d, paper) {
     var f = function (label, value, cls) {
         return '<div class="f' + (cls ? ' ' + cls : '') + '"><b>' + label + '</b><span>' + printEsc(value) + '</span></div>';
     };
@@ -116,8 +122,9 @@ function printMembershipForm(d, paper) {
         return '<span><span class="box">' + (on ? '&#10003;' : '') + '</span>' + label + '</span>';
     };
     var total = function (key) {
-        var sum = d.land.reduce(function (all, row) { return all + (parseFloat(row[key]) || 0); }, 0);
-        return sum ? String(Math.round(sum * 100) / 100) : '';
+        var typed = d.land.filter(function (row) { return row[key]; });
+        var sum = typed.reduce(function (all, row) { return all + (parseFloat(row[key]) || 0); }, 0);
+        return typed.length ? String(Math.round(sum * 100) / 100) : '';
     };
     var rows = d.land.map(function (row) {
         return '<tr>' + ['ia_name', 'sector_no', 'turnout_no', 'lot_no', 'area', 'irrigated', 'not_irrigated', 'reason'].map(function (key) {
@@ -138,7 +145,7 @@ function printMembershipForm(d, paper) {
         + '<div class="ln">' + f('Ngalan sang Mangunguma:', d.name) + '</div>'
         + '<div class="ln">' + f('Posisyon sa IA:', d.position_in_ia) + '</div>'
         + '<div class="ln">' + f('Puloy-an (Address):', d.address) + '</div>'
-        + '<div class="ln">' + f('Duog nga Natawhan:', d.birthplace) + f('Petsa:', d.date_of_birth) + '</div>'
+        + '<div class="ln">' + f('Duog nga Natawhan:', d.birthplace) + f('Petsa ng Kapanganakan:', d.date_of_birth) + '</div>'
         + '<div class="ln">' + f('Edad:', d.age, 'short') + f('Estado:', d.civil_status) + f('Trabaho:', d.occupation) + '</div>'
         + '<div class="ln">' + f('Edukasyon:', d.education) + '</div>'
         + '<div class="ln">' + f('Ngalan sang Asawa:', d.spouse_name) + f('Edad:', d.spouse_age, 'short') + f('Pila ang Kabataan:', d.num_children, 'short') + '</div>'
@@ -154,9 +161,9 @@ function printMembershipForm(d, paper) {
         + '<div class="head">Ginrekomenda ni:</div><div class="role">' + by(d.recommended_by) + 'Chairman, Membership, Education and Training Committee</div>'
         + '<p class="approve">Ini nga aplikasyon gina-aprobahan sang Hunta Direkta sang <strong>' + (printEsc(d.ia_name) || '_______________') + '</strong> Irrigators&rsquo; Association, Inc. sa ila miting nga ginhiwat sang ' + meeting + '.</p>'
         + '</section>';
-    printHtmlInPopup('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Aplikasyon kag Kasugtanan sa Pagpamiembro</title>'
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Aplikasyon kag Kasugtanan sa Pagpamiembro</title>'
         + '<style>' + MEMBERSHIP_CSS + '</style></head><body>' + application
-        + '<section class="page">' + paper.outerHTML + '</section></body></html>', 'width=840,height=920');
+        + '<section class="page">' + paper.outerHTML + '</section></body></html>';
 }
 
 // data: receipt_no, invoice_no, farmer_name, farmer_id, irrigation_area, contribution_date, cropping_season,

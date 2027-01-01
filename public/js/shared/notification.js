@@ -18,9 +18,9 @@ function notifLink(link) {
     return document.body.dataset.baseUrl.replace(/\/+$/, '') + '/' + String(link || '').replace(/^\/+/, '');
 }
 
-function getBellEl()  { return document.getElementById('notifBellAdmin') || document.getElementById('notifBell'); }
-function getCountEl() { return document.getElementById('adminNotifCount') || document.getElementById('notifCount'); }
-function getListEl()  { return document.getElementById('adminNotifList') || document.getElementById('notifList'); }
+function getBellEl()  { return document.getElementById('notifBell'); }
+function getCountEl() { return document.getElementById('notifCount'); }
+function getListEl()  { return document.getElementById('notifList'); }
 
 // The dropdown gets .is-empty when there is nothing listed, which hides "Delete all / Mark all read".
 function setNotifList(html, empty) {
@@ -83,30 +83,11 @@ window.addEventListener('online', function () {
     if (getBellEl()) fetchAdminNotifications();
 });
 
-// Phones: a topbar dropdown (this one and the search panel in search.js) spans the screen just under its button.
-// It is position: fixed in the CSS, but the admin topbar's backdrop-filter makes "fixed" relative to the topbar,
-// so the panel's real position is measured and corrected. Desktop: the stylesheet places it.
-const DROPDOWN_PHONE = window.matchMedia('(max-width: 768px)');
-
-function placeUnderButton(panel, btn) {
-    if (!panel || !btn) return;
-    panel.style.top = panel.style.left = panel.style.right = panel.style.width = '';
-    if (!DROPDOWN_PHONE.matches) return;
-    panel.style.top = '0px';
-    panel.style.left = '0px';
-    panel.style.right = 'auto';
-    panel.style.width = (document.documentElement.clientWidth - 24) + 'px';
-    const origin = panel.getBoundingClientRect();
-    panel.style.top = (btn.getBoundingClientRect().bottom + 8 - origin.top) + 'px';
-    panel.style.left = (12 - origin.left) + 'px';
-}
-
 function setNotifOpen(open) {
     const bell = getBellEl();
     if (!bell) return;
     const btn = bell.querySelector('.notif-bell-btn');
     bell.classList.toggle('open', open);
-    if (open) placeUnderButton(bell.querySelector('.notif-dropdown'), btn || bell);
     btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) fetchAdminNotifications();
 }

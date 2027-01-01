@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Collector;
 use App\Http\Controllers\Controller;
 use App\Helpers\AuditHelper;
 use App\Models\Contribution;
+use App\Models\IrrigationArea;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,13 +50,12 @@ class OverdueController extends Controller
         $penalty_amount = round($total_overdue_amount * $late_penalty / 100, 2);
         $overdue_count         = $total_overdue_records;
 
-        $areas = DB::table('contributions as c')
-            ->leftJoin('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
-            ->where('c.status', 'Overdue')
-            ->whereNotNull('f.irrigation_area')
-            ->distinct()
-            ->orderBy('f.irrigation_area')
-            ->pluck('f.irrigation_area');
+        // Every active area, and any other that still has overdue records: code => "code – name".
+        $areas = IrrigationArea::where('status', 'active')
+            ->orWhereIn('area_code', DB::table('contributions as c')->join('farmers as f', 'c.farmer_id', '=', 'f.farmer_id')
+                ->where('c.status', 'Overdue')->select('f.irrigation_area'))
+            ->orderBy('area_code')->get()
+            ->mapWithKeys(fn ($a) => [$a->area_code => $a->area_name ? "{$a->area_code} – {$a->area_name}" : $a->area_code])->all();
 
         return view('collector.overdue', compact(
             'overdue_list', 'total_overdue_amount', 'total_overdue_records',

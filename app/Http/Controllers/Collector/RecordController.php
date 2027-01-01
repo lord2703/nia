@@ -16,12 +16,7 @@ class RecordController extends Controller
 {
     public function index()
     {
-        $farmers       = Farmer::where('status', 'Active')->orderBy('name')->get(['farmer_id', 'name']);
-        $pending_count = Contribution::where('status', 'Pending')->count();
-        $overdue_count = Contribution::where('status', 'Overdue')->count();
-
-        $today_count  = Contribution::notVoided()->whereBetween('created_at', DateHelper::todayRange())->count();
-        $today_amount = Contribution::whereBetween('created_at', DateHelper::todayRange())->where('status', 'Paid')->sum('amount');
+        $farmers = Farmer::where('status', 'Active')->orderBy('name')->get(['farmer_id', 'name']);
 
         $next_receipt = ReceiptHelper::peekNext();
         $next_invoice = InvoiceHelper::peekNext();
@@ -30,8 +25,7 @@ class RecordController extends Controller
         $gcash_qr_image = SystemSetting::get('gcash_qr_image');
 
         return view('collector.record', compact(
-            'farmers', 'pending_count', 'overdue_count', 'today_count', 'today_amount',
-            'next_receipt', 'next_invoice', 'gcash_qr_image'
+            'farmers', 'next_receipt', 'next_invoice', 'gcash_qr_image'
         ));
     }
 

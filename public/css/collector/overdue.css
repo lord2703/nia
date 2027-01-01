@@ -3,28 +3,28 @@ Styles for the Overdue page.
 Shared components are in base.css.
 ══════════════════════════════════════════════════════════════ */
 .stat-icon.yellow {
-    background: #fefce8;
-    color: #ca8a04;
+    background: var(--orange-soft);
+    color: var(--orange-text);
 }
 
 .data-table tbody tr[data-urgency="critical"] {
-    background: #fff5f5;
+    background: var(--red-soft);
 }
 
 .data-table tbody tr[data-urgency="critical"]:hover {
-    background: #fee2e2;
+    background: var(--red-soft);
 }
 
 .data-table tbody tr[data-urgency="high"] {
-    background: #fff7ed;
+    background: var(--orange-soft);
 }
 
 .data-table tbody tr[data-urgency="high"]:hover {
-    background: #ffedd5;
+    background: var(--orange-soft);
 }
 
 .td-remarks {
-    color: #456849;
+    color: var(--text-soft);
     font-size: 12px;
     max-width: 140px;
     overflow: hidden;
@@ -33,7 +33,7 @@ Shared components are in base.css.
 }
 
 .td-contact {
-    color: var(--green-700);
+    color: var(--brand-text);
     text-decoration: none;
     font-size: 13px;
     display: inline-flex;
@@ -43,7 +43,7 @@ Shared components are in base.css.
 }
 
 .td-contact:hover {
-    color: var(--green-900);
+    color: var(--brand-text);
 }
 
 .td-contact i {
@@ -65,22 +65,22 @@ Shared components are in base.css.
 }
 
 .badge-critical {
-    background: #fff1f2;
-    color: #be123c;
-    border: 1px solid #fecdd3;
+    background: var(--red-soft);
+    color: var(--red-text);
+    border: 1px solid var(--red-line);
     animation: pulseBadge 2s ease-in-out infinite;
 }
 
 .badge-high {
-    background: #fff7ed;
-    color: #c2410c;
-    border: 1px solid #fed7aa;
+    background: var(--orange-soft);
+    color: var(--orange-text);
+    border: 1px solid var(--orange-line);
 }
 
 .badge-medium {
-    background: #fefce8;
-    color: #854d0e;
-    border: 1px solid #fef08a;
+    background: var(--orange-soft);
+    color: var(--orange-text);
+    border: 1px solid var(--orange-line);
 }
 
 @keyframes pulseBadge {
@@ -94,30 +94,30 @@ Shared components are in base.css.
 }
 
 .btn-icon-pay {
-    background: var(--green-100);
-    color: var(--green-700);
-    border: 1px solid var(--green-300);
+    background: var(--green-soft);
+    color: var(--brand-text);
+    border: 1px solid var(--green-line);
 }
 
 .btn-icon-pending {
-    background: #fff7ed;
-    color: #b23c0a;
-    border: 1px solid #fed7aa;
+    background: var(--orange-soft);
+    color: var(--orange-text);
+    border: 1px solid var(--orange-line);
 }
 
 .btn-icon-pay:hover {
-    background: var(--green-200);
-    color: var(--green-800);
+    background: var(--green-line-soft);
+    color: var(--brand-text);
 }
 
 .btn-icon-pending:hover {
-    background: #ffedd5;
-    color: #c2410c;
+    background: var(--orange-soft);
+    color: var(--orange-text);
 }
 
 .empty-state span {
     font-size: 13px;
-    color: #456849;
+    color: var(--text-soft);
 }
 
 .btn-modal-pay {
@@ -143,8 +143,8 @@ Shared components are in base.css.
 }
 
 .mark-paid-info {
-    background: var(--green-50);
-    border: 1px solid #d1e8d9;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-md);
     padding: 14px 16px;
 }
@@ -155,7 +155,7 @@ Shared components are in base.css.
     align-items: center;
     padding: 6px 0;
     font-size: 13px;
-    border-bottom: 1px solid #e2f0e8;
+    border-bottom: 1px solid var(--line);
 }
 
 .mark-paid-info .mpi-row:last-child {
@@ -163,17 +163,17 @@ Shared components are in base.css.
 }
 
 .mark-paid-info .mpi-label {
-    color: #456849;
+    color: var(--text-soft);
     font-weight: 600;
 }
 
 .mark-paid-info .mpi-value {
     font-weight: 700;
-    color: #1a2e1a;
+    color: var(--text);
 }
 
 .mark-paid-info .mpi-amount {
-    color: var(--green-700);
+    color: var(--brand-text);
     font-size: 16px;
 }
 
@@ -181,29 +181,29 @@ Shared components are in base.css.
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    background: #fff7ed;
-    border: 1.5px solid #fed7aa;
+    background: var(--orange-soft);
+    border: 1.5px solid var(--orange-line);
     border-radius: var(--radius-md);
     padding: 16px;
 }
 
 .pending-info > i {
     font-size: 22px;
-    color: #b23c0a;
+    color: var(--orange-text);
     flex-shrink: 0;
     margin-top: 2px;
 }
 
 .pending-info strong {
     display: block;
-    color: #1a2e1a;
+    color: var(--text);
     font-size: 14px;
     margin-bottom: 6px;
 }
 
 .pending-info p {
     font-size: 13px;
-    color: #4b5563;
+    color: var(--text-soft);
     line-height: 1.5;
 }
 
@@ -211,29 +211,29 @@ Shared components are in base.css.
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    background: #fff5f5;
-    border: 1.5px solid #fecaca;
+    background: var(--red-soft);
+    border: 1.5px solid var(--red-line);
     border-radius: var(--radius-md);
     padding: 16px;
 }
 
 .delete-warn > i {
     font-size: 22px;
-    color: #dc2626;
+    color: var(--red-text);
     flex-shrink: 0;
     margin-top: 2px;
 }
 
 .delete-warn strong {
     display: block;
-    color: #1a2e1a;
+    color: var(--text);
     font-size: 14px;
     margin-bottom: 6px;
 }
 
 .delete-warn p {
     font-size: 13px;
-    color: #4b5563;
+    color: var(--text-soft);
     line-height: 1.5;
     margin-top: 6px;
 }

@@ -117,3 +117,18 @@ html.dark-mode .parcel-table input:focus-visible {
 html.dark-mode .parcel-table-error {
     color: #f5a59c;
 }
+
+/* Worked out from the two boxes before it (register-form.js). */
+.parcel-table input[readonly] {
+    background: #f6f9f7;
+    cursor: default;
+}
+
+.parcel-table input[aria-invalid="true"] {
+    background: #fdecea;
+    color: #b42318;
+}
+
+html.dark-mode .parcel-table input[readonly] {
+    background: rgba(255, 255, 255, 0.05);
+}

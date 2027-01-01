@@ -25,9 +25,9 @@ Totals for contributions, active farmers, collection rate and delinquent account
 
 ![Farmers](screenshots/admin-farmers.jpg)
 
-* **All Farmers**: search, filter, view, edit and delete members. The icons in each row are **View**, **Edit**, **Personal data record** (see [Privacy requests](#privacy-requests)) and **Delete**.
+* **All Farmers**: search, filter, view, edit and delete members. The icons in each row are **View** (with the same **Paper Form** tab), **Edit** and **Delete**.
 * **Add Farmer**: opens the two-step membership form on its own page (the same form as the public site). Tick the consent box to confirm the farmer signed the paper form. What you type is kept if the page is refreshed, the browser's Back button returns from step 2 to step 1, and **Cancel** asks before clearing the form.
-* **Pending Registrations**: applications from the public site and from collectors. Click **Show Form** to read the full application, add an optional note, then **Approve** or **Reject**. The farmer is emailed (if they gave an email) and the collector is notified. If two admins click at the same time, the farmer is still created only once.
+* **Pending Registrations**: applications from the public site and from collectors. Click **Show Form** to read the full application (**Paper Form** shows it laid out like the printed form, and **Print Form** prints it), add an optional note, then **Approve** or **Reject**. The farmer is emailed (if they gave an email) and the collector is notified. If two admins click at the same time, the farmer is still created only once.
 
 ![Pending registrations](screenshots/admin-pending.jpg)
 
@@ -89,7 +89,7 @@ Everyone has their own account. Never share the admin login; create a second adm
 
 ![Settings](screenshots/admin-settings.jpg)
 
-The page is split into tabs. The tab you are on stays in the address, so a refresh or the Back button returns to it.
+The page is split into tabs. Dark mode is not here: use the moon/sun button in the top bar. The tab you are on stays in the address, so a refresh or the Back button returns to it.
 
 | Tab | Section | What it controls |
 |-----|---------|------------------|
@@ -97,12 +97,11 @@ The page is split into tabs. The tab you are on stays in the address, so a refre
 | Contributions | Contribution Settings | Default rate per hectare, grace period, late penalty, fiscal year |
 | Security | Security | Max login attempts, idle sign-out time, **Public "Check Status" lookup**: *by name or Farmer ID* (anyone can search the member list), or *Farmer ID + last 4 digits of contact number* (more private; members must know both) |
 | Notifications | Notifications | Email Notifications (all farmer emails), Payment Reminders (weekly overdue email), Delinquency Alerts, Auto-generate Monthly Reports, Email Weekly Backup |
-| Appearance | Appearance | Dark mode (per browser) |
 | Irrigation Areas | Irrigation Areas | Add, deactivate and remove areas |
 | Contributions | GCash Payment QR Code | QR shown when a GCash payment is recorded |
 | Backups | Database Backups | Back Up Now, list and download backups |
 
-Click **Save Changes** at the top after editing the Organisation, Contributions, Security or Notifications tabs. It saves all four together, so you can edit several before saving. Dark mode applies at once, and Irrigation Areas, the GCash QR and backups have their own buttons.
+Click **Save Changes** at the top after editing the Organisation, Contributions, Security or Notifications tabs. It saves all four together, so you can edit several before saving. Irrigation Areas, the GCash QR and backups have their own buttons.
 
 ## Backups
 
@@ -120,7 +119,7 @@ If a backup fails, an alert appears in the bell and the maintainer is emailed.
 
 Under the Data Privacy Act, a member can ask for a copy of their data, a correction, or deletion.
 
-* **Copy:** in **Farmers**, click the **Personal data record** icon. A printable page opens with everything the system holds about that member. Print it or save it as PDF and give it to the member. This is recorded in the audit trail.
+* **Copy:** in **Farmers**, click **View**, open **Paper Form** and click **Print Form** (or save it as PDF). For their payments, search their Farmer ID in **Contributions** and print the list. Give both to the member.
 * **Correction:** use **Edit** on the farmer.
 * **Deletion:** use **Delete** (and delete their registration history) once BFIA no longer needs the records. Check the retention rules in [privacy-and-data-protection.md](privacy-and-data-protection.md) first.
 

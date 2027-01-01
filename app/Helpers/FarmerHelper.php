@@ -19,6 +19,7 @@ class FarmerHelper
         'owner_name', 'owner_address', 'membership_fee_paid', 'receipt_no', 'date_of_payment',
         'spouse_age', 'other_livelihood', 'sahi_aktwal', 'sahi_ginasuhulan', 'land_parcels',
         'association_name', 'applicant_signature', 'recommended_by', 'board_meeting_date',
+        'agreement_date', 'agreement_town', 'irrigation_system', 'spouse_signature', 'witness_signature',
     ];
 
     // Rows in the paper form's land table.
@@ -94,7 +95,7 @@ class FarmerHelper
         ];
     }
 
-    // The blanks in the wording of the paper application.
+    // The blanks in the wording of the paper application and agreement.
     public static function applicationRules(): array
     {
         return [
@@ -102,6 +103,11 @@ class FarmerHelper
             'applicant_signature' => ['nullable', 'string', 'max:100'],
             'recommended_by'      => ['nullable', 'string', 'max:100'],
             'board_meeting_date'  => ['nullable', 'date'],
+            'agreement_date'      => ['nullable', 'date'],
+            'agreement_town'      => ['nullable', 'string', 'max:100'],
+            'irrigation_system'   => ['nullable', 'string', 'max:100'],
+            'spouse_signature'    => ['nullable', 'string', 'max:100'],
+            'witness_signature'   => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -117,13 +123,19 @@ class FarmerHelper
             'land_parcels.*.turnout_no'    => ['nullable', 'string', 'max:50'],
             'land_parcels.*.lot_no'        => ['nullable', 'string', 'max:50'],
             'land_parcels.*.area'          => $size,
-            'land_parcels.*.irrigated'     => $size,
+            'land_parcels.*.irrigated'     => [...$size, function ($attribute, $value, $fail) {
+                $area = request(str_replace('.irrigated', '.area', $attribute));
+                if (is_numeric($area) && is_numeric($value) && (float) $value > (float) $area) {
+                    $fail('The irrigated size cannot be larger than the size of the lot.');
+                }
+            }],
             'land_parcels.*.not_irrigated' => $size,
             'land_parcels.*.reason'        => ['nullable', 'string', 'max:200'],
         ];
     }
 
     // Keeps the table's known columns and drops rows left empty; null when nothing was filled in.
+    // The size that can't be irrigated is always the lot's size minus the irrigated size, when both are given.
     public static function landParcels($rows): ?array
     {
         $kept = [];
@@ -134,6 +146,9 @@ class FarmerHelper
                 if ($value !== '') {
                     $clean[$column] = $value;
                 }
+            }
+            if (is_numeric($clean['area'] ?? null) && is_numeric($clean['irrigated'] ?? null)) {
+                $clean['not_irrigated'] = (string) max(0, round((float) $clean['area'] - (float) $clean['irrigated'], 2));
             }
             if ($clean) {
                 $kept[] = $clean;

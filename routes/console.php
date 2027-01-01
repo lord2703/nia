@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
 // Commands in app/Console/Commands, run by "php artisan schedule:work"
-// (started next to the web server in nixpacks.toml) or a cron entry for "php artisan schedule:run".
+// (started by start-container.sh when RUN_SCHEDULER=true) or a cron entry for "php artisan schedule:run".
 Schedule::command('reports:auto-generate')->dailyAt('00:05')->timezone(DateHelper::zone());
 Schedule::command('membership:check-overdue')->dailyAt('00:10')->timezone(DateHelper::zone());
 Schedule::command('reminders:overdue')->weeklyOn(1, '08:00')->timezone(DateHelper::zone());

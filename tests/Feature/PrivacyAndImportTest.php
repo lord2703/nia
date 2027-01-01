@@ -106,15 +106,12 @@ class PrivacyAndImportTest extends TestCase
         $this->get('/admin/import/contributions/template')->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
 
-    public function test_personal_data_record_shows_everything_and_is_logged(): void
+    public function test_there_is_no_personal_data_record(): void
     {
-        $this->makeFarmer('F001', ['birthplace' => 'Iloilo']);
-        Contribution::create(['receipt_no' => 'C010', 'farmer_id' => 'F001', 'contribution_date' => '2026-09-01', 'amount' => 100, 'status' => 'Paid']);
+        $this->makeFarmer('F001');
         $this->actingAsStaff('admin');
 
-        $this->get('/admin/farmers/data-record?farmer_id=F001')->assertOk()
-            ->assertSee('Personal Data Record')->assertSee('Iloilo')->assertSee('C010');
-        $this->assertDatabaseHas('audit_logs', ['action' => 'Export Farmer Data']);
-        $this->get('/admin/farmers/data-record?farmer_id=NOPE')->assertNotFound();
+        $this->get('/admin/farmers')->assertOk()->assertDontSee('data-record', false);
+        $this->get('/admin/farmers/data-record?farmer_id=F001')->assertNotFound();
     }
 }

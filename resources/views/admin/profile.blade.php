@@ -23,8 +23,11 @@
 <section class="settings-section profile-grid">
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Profile Information</h3>
-            <p class="card-subtitle">Update your name and email address</p>
+            <div class="card-header-icon"><i class="fas fa-user-edit" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Profile Information</h3>
+                <p class="card-subtitle">Update your name and email address</p>
+            </div>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('admin.profile.update') }}">
@@ -49,7 +52,7 @@
                         <input id="pf_role" type="text" value="{{ ucwords(str_replace('_', ' ', $user->role)) }}" readonly class="input-readonly">
                     </div>
                 </div>
-                <div style="margin-top: 16px;">
+                <div class="form-footer">
                     <button type="submit" class="btn-save-settings"><i class="fas fa-save"></i> Update Profile</button>
                 </div>
             </form>
@@ -58,8 +61,11 @@
 
     <div class="settings-card">
         <div class="card-header">
-            <h3 class="card-title">Change Password</h3>
-            <p class="card-subtitle">Keep your account secure with a strong password</p>
+            <div class="card-header-icon red"><i class="fas fa-key" aria-hidden="true"></i></div>
+            <div>
+                <h3 class="card-title">Change Password</h3>
+                <p class="card-subtitle">Keep your account secure with a strong password</p>
+            </div>
         </div>
         <div class="card-body">
             {{-- A normal browser submit, which is what password managers look for to offer saving the new password. --}}
@@ -81,7 +87,7 @@
                         <input id="pf_confirm_password" type="password" name="confirm_password" required minlength="8">
                     </div>
                 </div>
-                <div style="margin-top: 16px;">
+                <div class="form-footer">
                     <button type="submit" class="btn-save-settings"><i class="fas fa-key"></i> Change Password</button>
                 </div>
             </form>

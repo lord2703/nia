@@ -360,7 +360,8 @@
     }
 
     function isDateInput(el) {
-        return el && el.tagName === 'INPUT' && el.type === 'date' && !el.disabled && !el.readOnly;
+        return el && el.tagName === 'INPUT' && el.type === 'date' && !el.disabled && !el.readOnly
+            && !el.hasAttribute('data-own-calendar'); // partials/date-menu draws one itself
     }
 
     document.addEventListener('click', function (e) {

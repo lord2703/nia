@@ -1,10 +1,8 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-        <div class="logo-container">
-            <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA Logo" class="sidebar-logo">
-        </div>
+        <img src="{{ asset('images/nia-logo.png') }}" alt="BFIA Logo" class="sidebar-logo">
         <h2 class="sidebar-title">BFIA Portal</h2>
-        <div class="sidebar-role-badge"><i class="fas fa-shield-alt"></i> Admin Panel</div>
+        <div class="sidebar-subtitle">Admin Panel</div>
     </div>
 
     <nav class="sidebar-nav" aria-label="Main navigation">
@@ -17,7 +15,7 @@
            class="nav-item {{ request()->routeIs('admin.farmers*') ? 'active' : '' }}">
             <i class="fas fa-users"></i><span>Farmers</span>
             @if(isset($pending_reg_count) && $pending_reg_count > 0)
-                <span class="nav-badge-red">{{ $pending_reg_count }}</span>
+                <span class="nav-badge">{{ $pending_reg_count }}</span>
             @endif
         </a>
         <a href="{{ route('admin.contributions.index') }}"
@@ -42,24 +40,14 @@
            class="nav-item {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
             <i class="fas fa-cog"></i><span>Settings</span>
         </a>
-    </nav>
 
-    <div class="sidebar-footer">
-        <a href="{{ route('admin.profile.index') }}" class="sidebar-user-strip"
-           style="text-decoration:none;display:flex;align-items:center;gap:10px;
-                  background:rgba(255,255,255,0.07);border-radius:10px;
-                  border:1px solid rgba(255,255,255,0.10);margin-bottom:8px;padding:9px 11px;">
-            <div class="sidebar-user-avatar">
-                {{ strtoupper(substr(session('admin_name', 'A'), 0, 1)) }}
-            </div>
-            <div class="sidebar-user-info" style="flex:1;min-width:0;">
-                <div class="sidebar-user-name">{{ Str::limit(session('admin_name', 'Admin'), 16) }}</div>
-                <div class="sidebar-user-role">{{ ucfirst(session('admin_role', 'admin')) }}</div>
-            </div>
-            <i class="fas fa-chevron-right" style="color:rgba(255,255,255,0.75);font-size:11px;"></i>
+        <div class="nav-section-label">Account</div>
+        <a href="{{ route('admin.profile.index') }}"
+           class="nav-item {{ request()->routeIs('admin.profile*') ? 'active' : '' }}">
+            <i class="fas fa-user-circle"></i><span>Profile</span>
         </a>
-        <a href="{{ route('logout') }}" class="nav-item-logout" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+        <a href="{{ route('logout') }}" class="nav-item danger" data-logout onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
             <i class="fas fa-sign-out-alt"></i><span>Logout</span>
         </a>
-    </div>
+    </nav>
 </aside>

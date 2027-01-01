@@ -18,17 +18,17 @@
         @foreach($reports as $r)
         <div class="report-card" data-report-id="{{ $r['id'] }}" data-badge="{{ $r['badge'] }}" data-has-season="{{ $r['has_season']?'1':'0' }}">
             <div class="report-card-header">
-                <div class="report-icon-wrap color-{{ $r['color'] }}"><i class="{{ $r['icon'] }}"></i></div>
+                <div class="report-icon-wrap"><i class="{{ $r['icon'] }}"></i></div>
+                <span class="report-badge">{{ $r['badge'] }}</span>
                 <button class="btn-download" onclick="quickDownload('{{ $r['id'] }}')" title="Quick CSV"><i class="fas fa-download"></i></button>
             </div>
-            <span class="report-badge badge-{{ $r['color'] }}">{{ $r['badge'] }}</span>
             <h3 class="report-title">{{ $r['title'] }}</h3>
             <p class="report-desc">{{ $r['description'] }}</p>
-            <p style="font-size:12px;color:#566566;margin:4px 0 8px;"><i class="fas fa-chart-bar"></i> {{ $r['stat'] }}</p>
+            <p class="report-stat"><i class="fas fa-chart-bar"></i> {{ $r['stat'] }}</p>
             <div class="report-card-footer">
                 <span class="last-gen">
                     <i class="fas fa-clock"></i> Last:
-                    @if($r['last_gen']==='—') <em style="color:#5b6676;">Never</em>
+                    @if($r['last_gen']==='—') <em style="color:var(--text-soft);">Never</em>
                     @else {{ \App\Helpers\DateHelper::local($r['last_gen'])->format('M d, Y H:i') }}
                     @endif
                 </span>
@@ -40,7 +40,7 @@
         @endforeach
     </div>
 
-    <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:#566566;">
+    <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:var(--text-soft);">
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
         <i class="fas fa-folder-open" style="font-size:50px;color:rgba(46,204,113,0.3);margin-bottom:15px;"></i>
         <p>No reports match your filter.</p>

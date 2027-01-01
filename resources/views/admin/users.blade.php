@@ -23,32 +23,23 @@
 
 <section class="users-section">
 
-    <div class="users-top-bar">
-        <div class="users-tabs-group">
-            <button class="utab-btn active" onclick="switchUsersTab('upane-all', this)">
-                <i class="fas fa-users"></i> All Users
-            </button>
-        </div>
-        <button class="btn-add-user-top"
-                onclick="document.getElementById('addUserModal').classList.add('active')">
-            <i class="fas fa-plus"></i> Add User
-        </button>
-    </div>
-
-    {{-- ══ ALL USERS TAB ══ --}}
+    {{-- ══ ALL USERS ══ --}}
     <div class="users-tab-pane active" id="upane-all">
-        <div class="users-filter-bar">
-            <div class="users-search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" aria-label="Search users" placeholder="Search users…" onkeyup="usersApplyFilters()">
-            </div>
-            <div class="role-chip-group">
-                <button class="role-chip active" onclick="setRole('all', this)">All</button>
-                <button class="role-chip" onclick="setRole('admin', this)">Admin</button>
-                <button class="role-chip" onclick="setRole('collector', this)">Collector</button>
-            </div>
-        </div>
         <div class="table-card">
+            <div class="card-toolbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" aria-label="Search users" placeholder="Search users…" onkeyup="usersApplyFilters()">
+                </div>
+                <div class="role-chip-group">
+                    <button class="role-chip active" onclick="setRole('all', this)">All</button>
+                    <button class="role-chip" onclick="setRole('admin', this)">Admin</button>
+                    <button class="role-chip" onclick="setRole('collector', this)">Collector</button>
+                </div>
+                <button class="btn-add-user-top" onclick="document.getElementById('addUserModal').classList.add('active')">
+                    <i class="fas fa-plus"></i> Add User
+                </button>
+            </div>
             <div class="table-container">
                 <table class="data-table" id="usersTable">
                     <thead>
@@ -72,14 +63,14 @@
                                 @if(!empty($u_areas))
                                     <div style="display:flex;flex-wrap:wrap;gap:4px;">
                                         @foreach($u_areas as $ac)
-                                            <span style="background:rgba(46,204,113,.12);color:#166534;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">{{ $ac }}</span>
+                                            <span style="background:rgba(46,204,113,.12);color:var(--brand-text);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">{{ $ac }}</span>
                                         @endforeach
                                     </div>
                                 @else
                                     <span style="font-size:12px;color:#9c4a07;"><i class="fas fa-exclamation-circle"></i> None assigned</span>
                                 @endif
                             @else
-                                <span style="color:#5b6676;">—</span>
+                                <span style="color:var(--text-soft);">—</span>
                             @endif
                         </td>
                         <td><span class="status-badge {{ $u->status }}">{{ ucfirst($u->status) }}</span></td>
@@ -87,15 +78,13 @@
                             @if($u->last_login)
                                 {{ \App\Helpers\DateHelper::local($u->last_login)->format('M d, Y g:i A') }}
                             @else
-                                <span style="color:#5b6676;font-size:13px;">Never</span>
+                                <span style="color:var(--text-soft);font-size:13px;">Never</span>
                             @endif
                         </td>
                         <td>
                             {{-- Built first: @json() splits its argument on commas, which would drop its safe-encoding flags. --}}
                             @php($uData = array_merge($u->toArray(), ['assigned_areas' => $u_areas]))
                             <div class="action-buttons">
-                                <button class="btn-action btn-view" title="View"
-                                    onclick='openViewUser(@json($uData))' aria-label="View"><i class="fas fa-eye" aria-hidden="true"></i></button>
                                 <button class="btn-action btn-edit" title="Edit"
                                     onclick='openEditUser(@json($uData))' aria-label="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
                                 @if(!$is_self)
@@ -167,19 +156,6 @@
                 <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Create User</button>
             </div>
         </form>
-    </div>
-</div>
-</div>
-
-{{-- ══ VIEW USER MODAL ══ --}}
-<div class="modal-overlay" id="viewUserModal">
-<div class="modal-content modal-sm">
-    <div class="modal-header"><h3><i class="fas fa-eye"></i> User Details</h3>
-        <button class="btn-close" onclick="usersCloseModal('viewUserModal')" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
-    </div>
-    <div class="modal-body" id="viewUserBody"></div>
-    <div class="modal-footer">
-        <button class="btn-cancel" onclick="usersCloseModal('viewUserModal')"><i class="fas fa-times"></i> Close</button>
     </div>
 </div>
 </div>

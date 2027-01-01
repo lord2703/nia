@@ -95,14 +95,14 @@
         });
 
         dd.innerHTML = !matched.length
-            ? '<div style="padding:10px 14px;color:#5b6676;font-size:13px;text-align:center;">No farmers found</div>'
+            ? '<div style="padding:10px 14px;color:var(--text-soft);font-size:13px;text-align:center;">No farmers found</div>'
             : matched.map(function (f) {
                 return '<div class="coll-dd-item" data-id="' + collectorEsc(f.id) + '" data-name="' + collectorEsc(f.name) + '"'
                     + ' style="padding:9px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f9f4;display:flex;align-items:center;justify-content:space-between;"'
                     + ' onmousedown="collSelectFarmer(this.dataset.id, this.dataset.name)"'
                     + ' onmouseover="this.style.background=\'#f0fdf4\'" onmouseout="this.style.background=\'#fff\'">'
-                    + '<span style="font-weight:600;color:#1e293b;">' + collectorEsc(f.name) + '</span>'
-                    + '<span style="font-size:11px;color:#5b6676;background:#f1f5f9;padding:2px 7px;border-radius:10px;">' + collectorEsc(f.id) + '</span>'
+                    + '<span style="font-weight:600;color:var(--text);">' + collectorEsc(f.name) + '</span>'
+                    + '<span style="font-size:11px;color:var(--text-soft);background:var(--surface-3);padding:2px 7px;border-radius:10px;">' + collectorEsc(f.id) + '</span>'
                     + '</div>';
             }).join('');
         dd.style.display = 'block';

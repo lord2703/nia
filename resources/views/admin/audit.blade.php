@@ -7,70 +7,41 @@
 
 <section class="audit-section">
     <div class="section-header">
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div id="auditStatPills" class="stat-pills">
+            <button type="button" class="stat-pill {{ $type === 'all' ? 'active' : '' }}" onclick="auditFilterByType('all')">
+                <i class="fas fa-list" style="color: var(--brand-text);"></i>{{ number_format($totalLogs) }} Total
+            </button>
+            <button type="button" class="stat-pill {{ $type === 'actions' ? 'active' : '' }}" onclick="auditFilterByType('actions')">
+                <i class="fas fa-cogs" style="color: #1f5f8b;"></i>{{ number_format($actionLogs) }} {{ Str::plural('Action', $actionLogs) }}
+            </button>
+            <button type="button" class="stat-pill {{ $type === 'logins' ? 'active' : '' }}" onclick="auditFilterByType('logins')">
+                <i class="fas fa-sign-in-alt" style="color: var(--brand-text);"></i>{{ number_format($loginLogs) }} {{ Str::plural('Login', $loginLogs) }}
+            </button>
+            @if($failedLogins > 0)
+            <button type="button" class="stat-pill {{ $type === 'failed' ? 'active' : '' }}" onclick="auditFilterByType('failed')">
+                <i class="fas fa-exclamation-circle" style="color: var(--red-text);"></i>{{ number_format($failedLogins) }} Failed
+            </button>
+            @endif
+        </div>
+        <div class="toolbar-actions">
             <button class="btn-delete-selected" id="btnDeleteSelected" onclick="deleteSelected()">
                 <i class="fas fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
             </button>
             <button class="btn-delete-all" onclick="deleteAll()"><i class="fas fa-trash-alt"></i> Delete All</button>
-            <a href="{{ route('admin.audit.export') }}" class="btn-export" style="text-decoration: none;">
+            <a href="{{ route('admin.audit.export') }}" class="btn-export">
                 <i class="fas fa-download"></i> Export
             </a>
         </div>
     </div>
 
-    <div id="auditStatPills" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
-        <button type="button" class="stat-pill {{ $type === 'all' ? 'active' : '' }}" onclick="auditFilterByType('all')">
-            <i class="fas fa-list" style="color: #166534;"></i>{{ number_format($totalLogs) }} Total
-        </button>
-        <button type="button" class="stat-pill {{ $type === 'actions' ? 'active' : '' }}" onclick="auditFilterByType('actions')">
-            <i class="fas fa-cogs" style="color: #1f5f8b;"></i>{{ number_format($actionLogs) }} {{ Str::plural('Action', $actionLogs) }}
-        </button>
-        <button type="button" class="stat-pill {{ $type === 'logins' ? 'active' : '' }}" onclick="auditFilterByType('logins')">
-            <i class="fas fa-sign-in-alt" style="color: #166534;"></i>{{ number_format($loginLogs) }} {{ Str::plural('Login', $loginLogs) }}
-        </button>
-        @if($failedLogins > 0)
-        <button type="button" class="stat-pill {{ $type === 'failed' ? 'active' : '' }}" onclick="auditFilterByType('failed')">
-            <i class="fas fa-exclamation-circle" style="color: #b42a1d;"></i>{{ number_format($failedLogins) }} Failed
-        </button>
-        @endif
-    </div>
-
     <div class="table-controls">
         <div class="search-box">
-            <i class="fas fa-search search-box-icon"></i>
+            <i class="fas fa-search"></i>
             <input type="text" id="searchInput" aria-label="Search audit logs" placeholder="Search audit logs…" onkeyup="auditApplyFilters()">
         </div>
-        <button class="btn-date-range" onclick="auditToggleEl('dateFilter')"><i class="fas fa-calendar-alt"></i> Date Range</button>
-        <button class="btn-filter-toggle" onclick="auditToggleEl('moduleFilterWrap')"><i class="fas fa-filter"></i> Module</button>
-    </div>
-
-    <div class="date-filter" id="dateFilter" style="display: none;">
-        <div class="date-filter-inner">
-            <div class="date-group">
-                <label for="dateFrom">From</label>
-                <input type="date" id="dateFrom" onchange="auditApplyFilters()">
-            </div>
-            <div class="date-group">
-                <label for="dateTo">To</label>
-                <input type="date" id="dateTo" onchange="auditApplyFilters()">
-            </div>
-            <button class="btn-clear" onclick="auditClearDateFilter()"><i class="fas fa-times"></i> Clear</button>
-        </div>
-    </div>
-
-    <div id="moduleFilterWrap" style="display: none; margin-bottom: 14px;">
-        <div class="filter-panel">
-            <div class="filter-group">
-                <span class="filter-group-label">Module</span>
-                <div class="filter-chips">
-                    <button class="filter-chip active" onclick="setModule('all', this)">All</button>
-                    <button class="filter-chip" onclick="setModule('System', this)">System (Login)</button>
-                    @foreach($modules as $mod)
-                        <button class="filter-chip" onclick="setModule('{{ $mod }}', this)">{{ $mod }}</button>
-                    @endforeach
-                </div>
-            </div>
-        </div>
+        @include('partials.date-menu', ['onchange' => 'auditApplyFilters'])
+        @include('partials.filter-menu', ['name' => 'Module', 'icon' => 'fa-filter', 'current' => '', 'pick' => 'setModule',
+            'options' => ['' => 'All', 'System' => 'System (Login)'] + collect($modules)->mapWithKeys(fn ($m) => [$m => $m])->all()])
     </div>
 
     <div id="auditTableWrap">
@@ -147,7 +118,7 @@
     </div>
     @endif
 
-    <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px; color: #566566;">
+    <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px; color: var(--text-soft);">
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
         <i class="fas fa-clipboard-list" style="font-size: 50px; color: rgba(46, 204, 113, 0.3); margin-bottom: 15px;"></i>
         <p style="font-size: 16px; font-weight: 500;">No audit logs match your filter.</p>
@@ -162,16 +133,16 @@
 </section>
 
 <div class="modal-overlay" id="deleteModal" onclick="if(event.target === this) closeDeleteModal()">
-    <div class="modal-content">
+    <div class="modal-content modal-sm">
         <div class="modal-header">
-            <h3><i class="fas fa-exclamation-triangle" style="color: #b42a1d;"></i> Confirm Deletion</h3>
+            <h3><i class="fas fa-exclamation-triangle" style="color: var(--red-text);"></i> Confirm Deletion</h3>
             <button class="btn-close" onclick="closeDeleteModal()" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
-        <div style="padding: 20px 24px;">
-            <p id="deleteModalMsg" style="font-size: 15px; color: #2c3e50; margin: 0 0 6px;"></p>
-            <p style="font-size: 13px; color: #566566; margin: 0;">This action <strong>cannot be undone</strong>.</p>
+        <div class="modal-body">
+            <p id="deleteModalMsg" style="font-size: 15px; color: var(--text); margin: 0 0 6px;"></p>
+            <p style="font-size: 13px; color: var(--text-soft); margin: 0;">This action <strong>cannot be undone</strong>.</p>
         </div>
-        <div style="padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(0, 0, 0, 0.07);">
+        <div class="modal-footer">
             <button class="btn-cancel" onclick="closeDeleteModal()"><i class="fas fa-times"></i> Cancel</button>
             <button class="btn-confirm-delete" id="btnConfirmDelete" onclick="auditConfirmDelete()"><i class="fas fa-trash"></i> Delete</button>
         </div>

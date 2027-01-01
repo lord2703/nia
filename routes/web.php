@@ -52,7 +52,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/farmers/add',         [Admin\FarmerController::class, 'store'])->name('farmers.store');
     Route::post('/farmers/edit',        [Admin\FarmerController::class, 'update'])->name('farmers.update');
     Route::post('/farmers/delete',      [Admin\FarmerController::class, 'destroy'])->name('farmers.destroy');
-    Route::get('/farmers/data-record',  [Admin\FarmerController::class, 'dataRecord'])->name('farmers.dataRecord');
     Route::post('/farmers/approve',     [Admin\FarmerController::class, 'approve'])->name('farmers.approve');
     Route::post('/farmers/reject',      [Admin\FarmerController::class, 'reject'])->name('farmers.reject');
     Route::post('/farmers/edit-history',   [Admin\FarmerController::class, 'editHistory'])->name('farmers.editHistory');
@@ -107,9 +106,6 @@ Route::prefix('collector')->name('collector.')->middleware('collector')->group(f
     Route::get('/ajax/get-notifications',        [Collector\NotificationController::class, 'get'])->middleware('session.readonly')->name('notifications.get');
     Route::post('/ajax/mark-notifications-read', [Collector\NotificationController::class, 'markRead'])->name('notifications.markRead');
     Route::post('/ajax/delete-notifications',    [Collector\NotificationController::class, 'destroy'])->name('notifications.destroy');
-
-    // Topbar search dropdown
-    Route::get('/ajax/search', [Collector\SearchController::class, 'index'])->name('search');
 
     // Contributions
     Route::get('/contributions',               [Collector\ContributionController::class, 'index'])->name('contributions.index');

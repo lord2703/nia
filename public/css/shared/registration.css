@@ -640,6 +640,10 @@ html.dark-mode .rg {
     width: 170px;
 }
 
+.rg .rg-fill-wide {
+    width: 340px;
+}
+
 .rg-pledge-sign {
     width: 280px;
     max-width: 100%;
@@ -769,10 +773,9 @@ html.dark-mode .rg {
     color: var(--rg-muted);
 }
 
-.rg-paper-date-line {
-    display: block;
-    height: 26px;
-    border-bottom: 1.5px solid var(--rg-ink);
+.rg .rg-paper-date .rg-fill {
+    width: 100%;
+    margin-bottom: 5px;
 }
 
 .rg .rg-paper-consent {
@@ -789,11 +792,6 @@ html.dark-mode .rg {
 .rg-signature {
     text-align: center;
     min-width: 0;
-}
-
-.rg-signature-line {
-    margin-bottom: 7px;
-    border-bottom: 1.5px solid var(--rg-ink);
 }
 
 .rg-signature-role {

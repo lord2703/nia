@@ -15,36 +15,6 @@
     ];
 @endphp
 <div id="dashboardPageData" data-dashboard="{{ json_encode($dashboardData) }}" style="display:none;"></div>
-<div class="quick-links-bar">
-    <a href="{{ route('admin.farmers.index') }}" class="quick-link-btn blue">
-        <i class="fas fa-users"></i> All Farmers
-    </a>
-    @if(isset($pending_reg_count) && $pending_reg_count > 0)
-    <a href="{{ route('admin.farmers.index', ['tab' => 'pending']) }}" class="quick-link-btn orange">
-        <i class="fas fa-hourglass-half"></i> Pending Registrations
-        <span class="nav-badge-red">{{ $pending_reg_count }}</span>
-    </a>
-    @endif
-    <a href="{{ route('admin.contributions.index') }}" class="quick-link-btn green">
-        <i class="fas fa-coins"></i> All Contributions
-    </a>
-    @if($overdue_count > 0)
-    <a href="{{ route('admin.contributions.index', ['status' => 'Overdue']) }}" class="quick-link-btn red">
-        <i class="fas fa-exclamation-circle"></i> Overdue ({{ $overdue_count }})
-    </a>
-    @endif
-    @if($pending_count > 0)
-    <a href="{{ route('admin.contributions.index', ['status' => 'Pending']) }}" class="quick-link-btn orange">
-        <i class="fas fa-clock"></i> Pending ({{ $pending_count }})
-    </a>
-    @endif
-    <a href="{{ route('admin.reports.index') }}" class="quick-link-btn purple">
-        <i class="fas fa-file-alt"></i> Reports
-    </a>
-    <a href="{{ route('admin.audit.index') }}" class="quick-link-btn blue">
-        <i class="fas fa-clipboard-list"></i> Audit Trail
-    </a>
-</div>
 
 <div class="stats-grid">
     <div class="stat-card" role="link" tabindex="0" onclick="window.location='{{ route('admin.contributions.index') }}'">

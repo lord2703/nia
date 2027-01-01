@@ -15,7 +15,7 @@ class SettingsTabsTest extends TestCase
         $this->actingAsStaff('admin');
 
         $page = $this->get('/admin/settings')->assertOk();
-        foreach (['Organisation Details', 'Contribution Settings', 'GCash Payment QR Code', 'Irrigation Areas', 'Security', 'Notifications', 'Appearance', 'Database Backups'] as $section) {
+        foreach (['Organisation Details', 'Contribution Settings', 'GCash Payment QR Code', 'Irrigation Areas', 'Security', 'Notifications', 'Database Backups'] as $section) {
             $page->assertSee('<h3 class="card-title">' . $section, false);
         }
         $page->assertSee('settings-tab active" id="settingsTab-organisation"', false)

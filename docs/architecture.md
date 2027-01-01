@@ -11,7 +11,7 @@ This is for the developer who maintains the system. It covers the stack, the dat
 | Pages | Server-rendered Blade templates, plain CSS and JavaScript | No build step or Node toolchain to maintain. Pages load fast on slow rural connections. |
 | Charts | Chart.js 4 (cdnjs) | Dashboard charts only. |
 | Email | Brevo HTTP API, or any SMTP server | Hosts like Railway block SMTP ports. Brevo's free tier covers the association's volume. |
-| Hosting | Railway via `nixpacks.toml` (any PHP host works) | One service runs the web server and the scheduler. Managed MySQL and automatic HTTPS. |
+| Hosting | Railway via `start-container.sh` (any PHP host works) | One service runs the web server and, with `RUN_SCHEDULER=true`, the scheduler. Managed MySQL and automatic HTTPS. |
 
 ## 2. Architecture
 

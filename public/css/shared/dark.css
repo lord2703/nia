@@ -1,0 +1,111 @@
+/* ══════════════════════════════════════════════════════════════
+Dark mode for what the colour variables in shell.css can't reach: form fields and colours
+written in style attributes. Shared by the admin and collector portals; loads after shell.css.
+══════════════════════════════════════════════════════════════ */
+
+/* ── Form fields ── */
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+    border-color: var(--line-strong) !important;
+    background-color: var(--surface-3) !important;
+    color: var(--text) !important;
+}
+
+html.dark-mode .search-box input {
+    background: transparent !important;
+}
+
+html.dark-mode input[readonly],
+html.dark-mode .input-readonly {
+    background: var(--surface-2) !important;
+    color: var(--text-soft) !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+    color: #8fa09a;
+}
+
+html.dark-mode select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+html.dark-mode input:focus-visible,
+html.dark-mode select:focus-visible,
+html.dark-mode textarea:focus-visible {
+    outline-color: #6fdc9c !important;
+}
+
+html.dark-mode .search-box input:focus-visible {
+    outline: none !important;
+}
+
+html.dark-mode .search-box:focus-within {
+    border-color: #6fdc9c !important;
+    box-shadow: 0 0 0 3px rgba(111, 220, 156, 0.18);
+}
+
+/* ── Colours in style attributes ──
+   The light theme's dark text colours are too dim on dark cards, so they switch to light shades. */
+html.dark-mode [style*="color: #566566"]:not([style*="background"]),
+html.dark-mode [style*="color:#566566"]:not([style*="background"]),
+html.dark-mode [style*="color: #5b6676"]:not([style*="background"]),
+html.dark-mode [style*="color:#5b6676"]:not([style*="background"]),
+html.dark-mode [style*="color: #475569"]:not([style*="background"]),
+html.dark-mode [style*="color:#475569"]:not([style*="background"]),
+html.dark-mode [style*="color: #4a5568"]:not([style*="background"]),
+html.dark-mode [style*="color:#4a5568"]:not([style*="background"]) {
+    color: var(--text-soft) !important;
+}
+
+html.dark-mode [style*="color: #2c3e50"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#2c3e50"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #1a2e1a"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#1a2e1a"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #1e293b"]:not([style*="background"]),
+html.dark-mode [style*="color:#1e293b"]:not([style*="background"]),
+html.dark-mode [style*="color: #0f172a"]:not([style*="background"]),
+html.dark-mode [style*="color:#0f172a"]:not([style*="background"]),
+html.dark-mode [style*="color: #334155"]:not([style*="background"]),
+html.dark-mode [style*="color:#334155"]:not([style*="background"]) {
+    color: var(--text) !important;
+}
+
+html.dark-mode [style*="color: #15803d"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#15803d"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #166534"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#166534"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #456849"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#456849"]:not([style*="background: #"]):not([style*="background:#"]) {
+    color: var(--brand-text) !important;
+}
+
+html.dark-mode [style*="color: #b42a1d"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#b42a1d"]:not([style*="background: #"]):not([style*="background:#"]) {
+    color: var(--red-text) !important;
+}
+
+html.dark-mode [style*="color: #1f5f8b"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#1f5f8b"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #0a4d8c"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#0a4d8c"]:not([style*="background: #"]):not([style*="background:#"]) {
+    color: var(--blue-text) !important;
+}
+
+html.dark-mode [style*="color: #9c4a07"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#9c4a07"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #8a5300"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#8a5300"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color: #e67e22"]:not([style*="background: #"]):not([style*="background:#"]),
+html.dark-mode [style*="color:#e67e22"]:not([style*="background: #"]):not([style*="background:#"]) {
+    color: var(--orange-text) !important;
+}
+
+/* Printed-form panels (membership agreement) turn dark so the light dark-mode text reads. */
+html.dark-mode .paper {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}

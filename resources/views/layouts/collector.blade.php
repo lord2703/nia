@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('partials.theme-boot')
     <title>@yield('title', 'BFIA Portal') | BFIA Portal</title>
 
     <link rel="stylesheet" href="{{ asset('css/fontawesome/css/all.min.css') }}">
@@ -17,10 +18,11 @@
     <link rel="stylesheet" href="@asset('css/collector/profile.css')">
     <link rel="stylesheet" href="@asset('css/collector/receipts.css')">
     <link rel="stylesheet" href="@asset('css/collector/record.css')">
-    <link rel="stylesheet" href="@asset('css/shared/topbar-search.css')">
-    <link rel="stylesheet" href="@asset('css/collector/layout.css')">
+    <link rel="stylesheet" href="@asset('css/shared/shell.css')">
+    <link rel="stylesheet" href="@asset('css/shared/dark.css')">
     <link rel="stylesheet" href="@asset('css/shared/skeleton.css')">
     <link rel="stylesheet" href="@asset('css/shared/datepicker.css')">
+    <link rel="stylesheet" href="@asset('css/shared/filter-menu.css')">
     <script src="@asset('js/shared/skeleton.js')"></script>
     @if (session('login_welcome'))
         <link rel="stylesheet" href="@asset('css/shared/login-welcome.css')">
@@ -30,8 +32,8 @@
 <body data-role="collector" data-base-url="{{ url('/') }}" data-notif-url="{{ url('collector/ajax') }}" data-nav-target=".page-body">
 @include('partials.login-welcome')
 <a href="#mainContent" class="skip-link">Skip to main content</a>
-<div class="collector-bg"></div>
-<div class="collector-overlay"></div>
+<div class="app-bg"></div>
+<div class="app-overlay"></div>
 
 <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
     <i class="fas fa-bars"></i>
@@ -43,7 +45,9 @@
 <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none;">@csrf</form>
 
 <main class="main-content" id="mainContent" tabindex="-1">
-    @include('collector.partials.topbar')
+    @include('partials.topbar', ['role' => 'Collector', 'links' => [
+        [route('collector.profile.index'), 'fa-user-circle', 'Profile'],
+    ]])
 
     <div class="page-body">
         <script>Skeleton.boot();</script>
@@ -60,12 +64,13 @@
 <script src="@asset('js/shared/print.js')"></script>
 <script src="@asset('js/shared/register-form.js')"></script>
 <script src="@asset('js/shared/notification.js')"></script>
-<script src="@asset('js/shared/search.js')"></script>
 <script src="@asset('js/shared/submit-once.js')"></script>
 <script src="@asset('js/shared/datepicker.js')"></script>
+<script src="@asset('js/shared/filter-menu.js')"></script>
 <script src="@asset('js/shared/live-search.js')"></script>
 <script src="@asset('js/shared/keyboard.js')"></script>
 <script src="@asset('js/shared/navigate.js')"></script>
+<script src="@asset('js/shared/shell.js')"></script>
 <script src="@asset('js/collector/layout.js')"></script>
 </body>
 </html>

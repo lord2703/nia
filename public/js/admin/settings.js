@@ -3,14 +3,12 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     initNumberInputGuards();
-    initDarkModeToggle();
     setTimeout(loadIrrigationAreas, 80);
 });
 
 // Re-run after navigate.js swaps a page in.
 document.addEventListener('page:loaded', function () {
     initNumberInputGuards();
-    initDarkModeToggle();
     setTimeout(loadIrrigationAreas, 80);
 });
 
@@ -78,24 +76,6 @@ function initNumberInputGuards() {
         inp.addEventListener('input', function () {
             if (parseFloat(this.value) < 0) this.value = 0;
         });
-    });
-}
-
-// ── Dark mode toggle (Appearance card); layouts/admin.blade.php applies it on load ──
-function initDarkModeToggle() {
-    var dm = localStorage.getItem('darkMode') === 'enabled';
-    document.documentElement.classList.toggle('dark-mode', dm);
-    var t = document.getElementById('darkModeToggle');
-    if (!t) return;
-    t.checked = dm;
-    t.addEventListener('change', function () {
-        if (this.checked) {
-            document.documentElement.classList.add('dark-mode');
-            localStorage.setItem('darkMode', 'enabled');
-        } else {
-            document.documentElement.classList.remove('dark-mode');
-            localStorage.setItem('darkMode', 'disabled');
-        }
     });
 }
 

@@ -16,6 +16,11 @@ function initDashboardPageData() {
 initDashboardPageData();
 document.addEventListener('page:loaded', initDashboardPageData);
 
+// The chart is a canvas, so the light/dark switch (shell.js) has to redraw it.
+document.addEventListener('theme:changed', function () {
+    if (document.getElementById('mainChart') && window.redrawDashboardChart) window.redrawDashboardChart();
+});
+
 function initDashboardCharts(data) {
     if (typeof Chart === 'undefined') {
         setTimeout(function () { initDashboardCharts(data); }, 50);
@@ -31,9 +36,10 @@ function initDashboardCharts(data) {
     var statusCounts  = data.statusCounts  || [0, 0, 0];
 
     var activeChart = null;
+    var activeType = 'trend';
 
     var tip = {
-        backgroundColor: 'rgba(10, 77, 140, 0.92)',
+        backgroundColor: 'rgba(20, 83, 45, 0.94)',
         titleColor: '#fff',
         bodyColor: '#fff',
         borderColor: '#2ecc71',
@@ -41,18 +47,25 @@ function initDashboardCharts(data) {
         padding: 10
     };
 
-    var axes = {
-        y: {
-            beginAtZero: true,
-            grid: { color: 'rgba(0, 0, 0, 0.05)' },
-            ticks: {
-                color: '#4a5568',
-                font: { size: 11 },
-                callback: function (v) { return '\u20B1' + Number(v).toLocaleString(); }
-            }
-        },
-        x: { grid: { display: false }, ticks: { color: '#4a5568', font: { size: 11 } } }
-    };
+    // Text and line colours of the current theme (the variables in css/shared/shell.css).
+    function themeColor(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function buildAxes() {
+        return {
+            y: {
+                beginAtZero: true,
+                grid: { color: themeColor('--line') },
+                ticks: {
+                    color: themeColor('--text-soft'),
+                    font: { size: 11 },
+                    callback: function (v) { return '\u20B1' + Number(v).toLocaleString(); }
+                }
+            },
+            x: { grid: { display: false }, ticks: { color: themeColor('--text-soft'), font: { size: 11 } } }
+        };
+    }
 
     function pesoFmt(ctx) {
         return ' \u20B1' + Number(ctx.parsed.y).toLocaleString('en-PH', { minimumFractionDigits: 2 });
@@ -85,7 +98,7 @@ function initDashboardCharts(data) {
                     legend: { display: false },
                     tooltip: Object.assign({}, tip, { callbacks: { label: pesoFmt } })
                 },
-                scales: axes
+                scales: buildAxes()
             }
         };
     }
@@ -105,7 +118,7 @@ function initDashboardCharts(data) {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'top', labels: { font: { size: 12, weight: '600' }, padding: 14 } },
+                    legend: { position: 'top', labels: { color: themeColor('--text'), font: { size: 12, weight: '600' }, padding: 14 } },
                     tooltip: Object.assign({}, tip, {
                         callbacks: {
                             label: function (ctx) {
@@ -114,7 +127,7 @@ function initDashboardCharts(data) {
                         }
                     })
                 },
-                scales: axes
+                scales: buildAxes()
             }
         };
     }
@@ -124,7 +137,7 @@ function initDashboardCharts(data) {
         if (!total) {
             return {
                 type: 'doughnut',
-                data: { labels: ['No Data'], datasets: [{ data: [1], backgroundColor: ['rgba(0,0,0,0.08)'], borderWidth: 1 }] },
+                data: { labels: ['No Data'], datasets: [{ data: [1], backgroundColor: [themeColor('--line')], borderWidth: 0 }] },
                 options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
             };
         }
@@ -132,14 +145,14 @@ function initDashboardCharts(data) {
             type: 'doughnut',
             data: {
                 labels: ['Paid', 'Pending', 'Overdue'],
-                datasets: [{ data: statusCounts, backgroundColor: ['#2ecc71', '#f39c12', '#e74c3c'], borderColor: '#fff', borderWidth: 3, hoverOffset: 10 }]
+                datasets: [{ data: statusCounts, backgroundColor: ['#2ecc71', '#f39c12', '#e74c3c'], borderColor: themeColor('--surface'), borderWidth: 3, hoverOffset: 10 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: '65%',
                 plugins: {
-                    legend: { position: 'bottom', labels: { padding: 18, font: { size: 13, weight: '600' } } },
+                    legend: { position: 'bottom', labels: { color: themeColor('--text'), padding: 18, font: { size: 13, weight: '600' } } },
                     tooltip: Object.assign({}, tip, {
                         callbacks: {
                             label: function (ctx) {
@@ -157,6 +170,7 @@ function initDashboardCharts(data) {
     var builders = { trend: buildTrend, seasonal: buildSeasonal, delinquency: buildDelinquency };
 
     window.switchChart = function (type) {
+        activeType = type;
         ['Trend', 'Seasonal', 'Delinquency'].forEach(function (t) {
             var btn = document.getElementById('btn' + t);
             if (btn) btn.classList.toggle('active', t.toLowerCase() === type);
@@ -180,6 +194,7 @@ function initDashboardCharts(data) {
     };
 
     switchChart('trend');
+    window.redrawDashboardChart = function () { switchChart(activeType); };
 
     var urlFilter = new URLSearchParams(window.location.search).get('filter');
     if (urlFilter) {
